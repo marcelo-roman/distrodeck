@@ -2,7 +2,7 @@
 
 [English](privacy.md) · **Português**
 
-O Distrodeck não tem conta nem anúncios. O que ele sabe sobre o seu computador fica no seu computador, em `%APPDATA%\Distrodeck`.
+O Distrodeck não tem conta nem anúncios. O que ele sabe sobre o seu computador fica no seu computador, em `%APPDATA%\Distrodeck`, ou em `%USERPROFILE%\.distrodeck` se você o instalou pela Microsoft Store. O pacote da Store copia os dados do app do instalador na primeira vez que abre. Desinstalá-lo deixa essa pasta, que tem a senha das suas cópias: apague-a se não precisar mais dela.
 
 ## Estatísticas de uso
 
@@ -36,12 +36,12 @@ O código está em [StatisticsRecorder.cs](../src/Distrodeck.Application/Statist
 
 | Para | Quando | Por quê |
 | --- | --- | --- |
-| GitHub | Uma vez por dia, a menos que você desligue o aviso de novas versões; e quando você atualiza | Encontrar e baixar novas versões do Distrodeck |
+| GitHub | Uma vez por dia, a menos que você desligue o aviso de novas versões; e quando você atualiza. Nunca no pacote da Microsoft Store | Encontrar e baixar novas versões do Distrodeck |
 | Os sites das ferramentas | Quando você abre Ferramentas ou Atualizações, e quando instala uma | Encontrar e baixar as versões delas |
 | GitHub | Na primeira cópia de arquivos | Baixar o [restic](https://restic.net), que faz as cópias |
 | O armazenamento que você escolhe | Quando uma cópia de arquivos roda | Guardar a sua cópia, criptografada |
 
-O GitHub conta quantas vezes cada instalador foi baixado. Esse número é público e não diz nada sobre quem baixou.
+O GitHub conta quantas vezes cada instalador foi baixado. Esse número é público e não diz nada sobre quem baixou. A Microsoft Store dá ao autor os números dela de instalações e falhas, sob a [política de privacidade da Microsoft](https://privacy.microsoft.com/pt-br/privacystatement).
 
 ## Dúvidas
 

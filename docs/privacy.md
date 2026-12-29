@@ -2,7 +2,7 @@
 
 **English** · [Português](privacy.pt-BR.md)
 
-Distrodeck has no account and no ads. What it knows about your computer stays on your computer, in `%APPDATA%\Distrodeck`.
+Distrodeck has no account and no ads. What it knows about your computer stays on your computer, in `%APPDATA%\Distrodeck`, or in `%USERPROFILE%\.distrodeck` if you installed it from the Microsoft Store. The package of the Store copies the data of the app from the installer the first time it opens. Uninstalling it leaves this folder, which has the password of your copies: delete it if you do not need it anymore.
 
 ## Usage statistics
 
@@ -36,12 +36,12 @@ The code is in [StatisticsRecorder.cs](../src/Distrodeck.Application/Statistics/
 
 | To | When | Why |
 | --- | --- | --- |
-| GitHub | Once a day, unless you turn off the notice of new versions; and when you update | To find and download new versions of Distrodeck |
+| GitHub | Once a day, unless you turn off the notice of new versions; and when you update. Never in the package of the Microsoft Store | To find and download new versions of Distrodeck |
 | The sites of the tools | When you open Tools or Updates, and when you install one | To find and download their versions |
 | GitHub | On the first file copy | To download [restic](https://restic.net), which makes the copies |
 | The storage you choose | When a file copy runs | To store your copy, encrypted |
 
-GitHub counts how many times each installer was downloaded. That number is public and has nothing about who downloaded it.
+GitHub counts how many times each installer was downloaded. That number is public and has nothing about who downloaded it. The Microsoft Store gives the author its own numbers of installs and failures, under the [privacy statement of Microsoft](https://privacy.microsoft.com/privacystatement).
 
 ## Questions
 

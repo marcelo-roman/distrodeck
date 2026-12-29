@@ -5,10 +5,11 @@ using Distrodeck.Presentation.Common;
 using Distrodeck.Presentation.Dialogs;
 using Distrodeck.Presentation.Pages;
 using Distrodeck.Presentation.Resources;
+using Distrodeck.Presentation.Settings;
 
 namespace Distrodeck.Presentation.Distributions;
 
-public sealed class DistributionOptions(ISettingsStore settings, IStartupRegistration startup, IDialogService dialogs)
+public sealed class DistributionOptions(ISettingsStore settings, StartupSwitch startup, IDialogService dialogs)
 {
     public string NoteOf(Distribution d) => settings.Current.Preferences.GetValueOrDefault(d.Name)?.Note ?? "";
 
@@ -40,8 +41,7 @@ public sealed class DistributionOptions(ISettingsStore settings, IStartupRegistr
     private void EnableStart(Distribution d)
     {
         if (!dialogs.Confirm(Strings.StartItWithWindowsTitle.With(d.Name), Strings.StartItWithWindowsMessage, Strings.Continue)) return;
-        startup.IsEnabled = true;
-        SetStart(d, true);
+        if (startup.TrySet(true)) SetStart(d, true);
     }
 
     private void SetStart(Distribution d, bool startsWithApp)

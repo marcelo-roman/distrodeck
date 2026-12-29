@@ -100,7 +100,7 @@ The other folders:
 
 | Project | Folders |
 | --- | --- |
-| `Distrodeck.Application` | `Desktop` (ports to Windows programs), `Settings`, `Errors` (expected failures) |
+| `Distrodeck.Application` | `Desktop` (ports to Windows programs), `Product` (name, version and edition of the app), `Settings`, `Errors` (expected failures) |
 | `Distrodeck.Presentation` | `Pages` (base classes of pages and rows), `Tables` (columns, filters, pages of rows), `Shell` (window, search, list of pages, reading ahead), `Home`, `Settings`, `About`, `Dialogs`, `Notifications`, `Common`, `Resources` |
 | `Distrodeck.Infrastructure` | By what the adapter talks to: `Wsl`, `Machine`, `Desktop`, `Settings`, `Statistics`, `Updates` |
 | `Distrodeck.App` | `Views`, `Controls`, `Services`, `Terminal` (the page of the embedded terminal and its bridge) |
@@ -279,6 +279,24 @@ sequenceDiagram
 - Distributions of Docker Desktop, Rancher Desktop and Podman are listed but cannot be changed.
 - Deleting, overwriting and shutting down ask for confirmation in the view models. Services do not ask.
 
+## Package of the Microsoft Store
+
+The same code runs from the installer and from an MSIX package. `PackageIdentity` is the only place that asks Windows which one it is. `AddInfrastructure` chooses the adapters from the answer, and the pages read it in `AppEdition`.
+
+| | Installer | Package | Why |
+| --- | --- | --- | --- |
+| Data | `%APPDATA%\Distrodeck` | `%USERPROFILE%\.distrodeck` | Windows deletes what a package writes in `AppData` when it is uninstalled, and the password of the copies would go with it |
+| Copies of distributions | `%LOCALAPPDATA%\wsl` | `%USERPROFILE%\wsl` | The same, and WSL cannot see the private `AppData` of a package |
+| Cache of the terminal | `%LOCALAPPDATA%\Distrodeck` | `LocalCache` of the package | WebView2 ignores the private `AppData`. In this folder, the cache leaves with the package |
+| Start with Windows | `Run` key of the registry | Startup task in the manifest, off by default | The registry of a package is private. What the user turns off in Task Manager can only be turned on in Windows, so the app offers to open its settings |
+| New versions | Asks GitHub and downloads | Left to the Store | A rule of the Store |
+| Compact the virtual disk | Yes, as administrator | Hidden | The Store refuses apps that ask for administrator rights in any function |
+| Update WSL | A button | Only shown | `wsl --update` asks for administrator rights |
+
+- The first time the package opens, `DataImport` copies the data of the installer, which keeps its own. After that, each one follows its own path.
+- The two share the lock of a single instance: only one is open at a time.
+- The programs that the app opens, such as an editor or a terminal, run outside the package and write where they always did.
+
 ## Behavior
 
 - Moving, compacting, increasing the disk, or exporting to `.vhdx` shuts down all of WSL: its virtual machine keeps the disks open until it stops. Exporting to `.tar.gz` or `.tar` stops only that distribution.
@@ -290,7 +308,7 @@ sequenceDiagram
 - Closing a tab with a running installation asks first.
 - The embedded terminal opens only `http` and `https` links.
 - WSL turned on or off by another program appears in the audit as observed.
-- Compacting uses `diskpart` and asks for administrator rights.
+- Compacting uses `diskpart` and asks for administrator rights. The package of the Microsoft Store does not offer it.
 - Running MySQL, MariaDB and PostgreSQL containers are copied as SQL dumps. Stopped containers are copied as one archive per volume. Other running containers with volumes are skipped, with a warning.
 - Databases are restored as files, to be imported by hand.
 - [`snapshot-excludes.txt`](../src/Distrodeck.Infrastructure/Wsl/Scripts/snapshot-excludes.txt) lists what is left out of the copies.

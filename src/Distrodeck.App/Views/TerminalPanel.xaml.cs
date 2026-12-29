@@ -18,10 +18,10 @@ public partial class TerminalPanel : UserControl
 
     public TerminalPanel() => InitializeComponent();
 
-    public void Attach(TerminalPanelViewModel panel)
+    public void Attach(TerminalPanelViewModel panel, string cacheFolder)
     {
         DataContext = _panel = panel;
-        BrowserHost.Content = _browser = new(panel);
+        BrowserHost.Content = _browser = new(panel, cacheFolder);
         _browser.FindRequested += (_, _) => OpenFind();
         _browser.Unavailable += (_, _) => (BrowserHost.Visibility, UnavailableText.Visibility) = (Visibility.Collapsed, Visibility.Visible);
     }

@@ -44,6 +44,25 @@ SignPath refuses a file whose product name is not *Distrodeck* or whose product 
 
 A release then waits twice for an approval in SignPath: for the app and for the installer. The job fails if any file ends up without a valid signature. A new certificate still has to earn its reputation, so SmartScreen may warn about the first signed downloads.
 
+## Microsoft Store
+
+The package is built on Windows and sent by hand in [Partner Center](https://aka.ms/submitwindowsapp). The release workflow does not touch it.
+
+1. Set the version in `Directory.Build.props` and, with a `.0` at the end, in [`installer/msix/AppxManifest.xml`](../installer/msix/AppxManifest.xml). A test fails when they differ. The Store only accepts a version higher than the last one, with zero in the fourth part.
+2. Check that `Identity` and `PublisherDisplayName` in the manifest are the ones in **Product management > Product identity** of Partner Center.
+3. Build it with the .NET SDK and [winapp](https://github.com/microsoft/winappcli):
+
+   ```powershell
+   winget install Microsoft.winappcli --source winget
+   ./scripts/build-package.ps1
+   ```
+
+   It leaves `dist/Distrodeck-<version>-store.msixbundle`, for x64 and ARM64. To turn on the question about statistics, put the key in the environment variable `StatisticsKey` first.
+4. Try it. With Developer Mode on, `Add-AppxPackage -Register publish/msix/x64/AppxManifest.xml` installs it from its folder. Close the installed Distrodeck first: only one opens at a time.
+5. Send the `.msixbundle`. It is not signed, because the Store signs it.
+
+After changing the logo, create the icons again with `winapp manifest update-assets docs/images/logo.svg --manifest installer/msix/AppxManifest.xml`, and delete the `app.ico` it adds.
+
 ## Statistics
 
 The variable `STATISTICS_KEY` of the repository has the key of the app in [Aptabase](https://aptabase.com). Without it, neither the installer nor the app asks, and nothing is sent. The key is not a secret: it is inside the app that everyone downloads. What may be sent is in [Privacy](privacy.md).

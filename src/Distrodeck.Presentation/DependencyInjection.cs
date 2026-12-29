@@ -43,6 +43,7 @@ public static class DependencyInjection
         .AddSingleton<AppUpdate>()
         .AddSingleton<ProfileSwitcher>()
         .AddSingleton<VmOptionsEditor>()
+        .AddSingleton<StartupSwitch>()
         .AddSingleton<DistributionOptions>()
         .AddBackgroundJob<DistributionStarter>()
         .AddBackgroundJob<BackupScheduler>()

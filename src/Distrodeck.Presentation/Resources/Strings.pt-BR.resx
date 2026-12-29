@@ -414,6 +414,7 @@
   <data name="OpenSite" xml:space="preserve"><value>Abrir site</value></data>
   <data name="OpenTerminal" xml:space="preserve"><value>Abrir terminal</value></data>
   <data name="OpenTerminalHere" xml:space="preserve"><value>Abrir terminal aqui</value></data>
+  <data name="OpenWindowsSettings" xml:space="preserve"><value>Abrir Configurações do Windows</value></data>
   <data name="OpenedInTerminal" xml:space="preserve"><value>{0}: aberto no Terminal.</value></data>
   <data name="OpeningEditor" xml:space="preserve"><value>Abrindo {0}…</value></data>
   <data name="OpeningTerminal" xml:space="preserve"><value>Abrindo o terminal…</value></data>
@@ -607,6 +608,8 @@
   <data name="StartWithWindowsDetail" xml:space="preserve"><value>Necessário para alertas e cópias automáticas</value></data>
   <data name="StartedDone" xml:space="preserve"><value>{0} iniciado.</value></data>
   <data name="Starting" xml:space="preserve"><value>Iniciando {0}…</value></data>
+  <data name="StartupBlockedMessage" xml:space="preserve"><value>Foi desligado no Gerenciador de Tarefas ou pela sua organização, e só o Windows pode mudar. Procure Distrodeck em Aplicativos de inicialização.</value></data>
+  <data name="StartupBlockedTitle" xml:space="preserve"><value>O Windows não permitiu a mudança</value></data>
   <data name="StartupFailed" xml:space="preserve"><value>O Distrodeck não conseguiu iniciar</value></data>
   <data name="StatisticsAccept" xml:space="preserve"><value>Compartilhar</value></data>
   <data name="StatisticsDetail" xml:space="preserve"><value>Páginas e ações usadas, tipos de erro, versões do app e do Windows, idioma, país e região. Nunca nomes, pastas, comandos ou arquivos.</value></data>
@@ -693,6 +696,7 @@
   <data name="UpdateCheckFailed" xml:space="preserve"><value>Não foi possível verificar a versão mais recente.</value></data>
   <data name="UpdateTitle" xml:space="preserve"><value>Atualizar {0}</value></data>
   <data name="UpdateToVersion" xml:space="preserve"><value>Atualizar para {0}</value></data>
+  <data name="UpdatedByStore" xml:space="preserve"><value>Atualizado pela Microsoft Store</value></data>
   <data name="Updates" xml:space="preserve"><value>Atualizações</value></data>
   <data name="UpdatesNeedRunning" xml:space="preserve"><value>{0} está parada: pacotes não verificados</value></data>
   <data name="UpdatesNotRead" xml:space="preserve"><value>Nada verificado ainda</value></data>

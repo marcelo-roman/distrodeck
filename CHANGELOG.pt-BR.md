@@ -6,6 +6,18 @@ Formato: [Mantenha um Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Vers�
 
 ## [Não lançado]
 
+## [1.2.0] - 2026-12-29
+
+O app está pronto para a Microsoft Store.
+
+### Adicionado
+
+- Pacote para a Microsoft Store, para x64 e ARM64. É o mesmo app, mas é a Store que o atualiza, ele nunca pede permissão de administrador, então não compacta o disco virtual, e os dados ficam em `%USERPROFILE%\.distrodeck`. Na primeira vez que abre, ele copia os dados do app do instalador, que não muda.
+
+### Corrigido
+
+- Um idioma escolhido em Configurações diferente do idioma do Windows agora vale para a janela inteira. Parte dela continuava no idioma do Windows.
+
 ## [1.1.0] - 2026-12-29
 
 O app não para mais quando o WSL para, e a página Consumo é nova.
@@ -59,6 +71,7 @@ Primeira versão.
 - Interface em inglês e português do Brasil, nos temas claro e escuro. Segue o Windows, ou a escolha em Configurações.
 - Instaladores para x64 e ARM64, com o .NET incluído.
 
-[Não lançado]: https://github.com/marcelo-roman/distrodeck/compare/v1.1.0...HEAD
+[Não lançado]: https://github.com/marcelo-roman/distrodeck/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/marcelo-roman/distrodeck/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/marcelo-roman/distrodeck/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/marcelo-roman/distrodeck/releases/tag/v1.0.0

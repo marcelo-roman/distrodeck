@@ -6,6 +6,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Threading;
+using Distrodeck.Application.Product;
 using Distrodeck.Presentation.Dialogs;
 using Distrodeck.Presentation.Pages;
 using Distrodeck.Presentation.Shell;
@@ -20,12 +21,12 @@ public partial class ShellWindow : Window
     private readonly ShellViewModel _shell;
     private bool _isSynchronizing;
 
-    public ShellWindow(ShellViewModel shell)
+    public ShellWindow(ShellViewModel shell, AppEdition edition)
     {
         DataContext = _shell = shell;
         InitializeComponent();
         ShowCurrentPage();
-        Terminal.Attach(shell.Terminal);
+        Terminal.Attach(shell.Terminal, edition.CacheFolder);
 
         shell.PropertyChanged += OnShellChanged;
         shell.Terminal.PropertyChanged += OnTerminalChanged;

@@ -29,6 +29,7 @@ using Distrodeck.Presentation.Maintenance;
 using Distrodeck.Presentation.Notifications;
 using Distrodeck.Presentation.Pages;
 using Distrodeck.Presentation.Resources;
+using Distrodeck.Presentation.Settings;
 using Distrodeck.Presentation.Shell;
 using Distrodeck.Presentation.Snapshots;
 using Distrodeck.Presentation.Terminals;
@@ -414,6 +415,50 @@ public sealed class PresentationTests
         Assert.Contains("clean node_modules:old/app", _gateway.Calls);
     }
 
+    [Theory]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    public async Task The_store_package_never_offers_what_needs_an_administrator(bool isStorePackage, bool canCompact)
+    {
+        TurnOn("Ubuntu");
+        await _session.RefreshAsync();
+        var page = CreateCleanup(isStorePackage ? Fakes.Store : Fakes.Classic);
+        page.Open();
+        Assert.Equal(canCompact, Row(page, Strings.VirtualDisk).Actions.Any(a => a.Label == Strings.Compact));
+        Assert.Single(Row(page, "old/app").Actions);
+    }
+
+    [Fact]
+    public async Task The_store_package_leaves_its_updates_to_the_store()
+    {
+        var feed = new FakeReleaseFeed(new Version(99, 0, 0));
+        var checker = new UpdateChecker(feed, _settings, Fakes.Store, new FakeClock());
+        await checker.OnSampledAsync();
+        await checker.CheckAsync();
+        Assert.Equal((0, null), (feed.Asked, checker.Available));
+
+        var about = CreateAbout(feed, Fakes.Store);
+        await PressAsync(about.UpdateAction);
+        Assert.Equal((0, AppEdition.StoreUpdates), (feed.Asked, _desktop.Addresses[^1]));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Start_with_windows_blocked_by_windows_leads_to_its_settings(bool isAccepted)
+    {
+        (_startup.IsBlocked, _dialogs.Accepts) = (true, isAccepted);
+        var startup = new StartupSwitch(_startup, _desktop, _dialogs);
+        Assert.False(startup.TrySet(true));
+        Assert.False(startup.IsOn);
+        Assert.Equal(isAccepted ? ["ms-settings:startupapps"] : [], _desktop.Addresses);
+
+        _dialogs.Accepts = true;
+        var page = await OpenDistributionsAsync();
+        Run(Row(page, "Ubuntu"), Strings.StartItWithWindows);
+        Assert.False(_settings.Current.GetPreferences("Ubuntu").StartsWithApp);
+    }
+
     [Fact]
     public async Task Due_backup_waits_until_wsl_is_off()
     {
@@ -556,7 +601,7 @@ public sealed class PresentationTests
         var announced = 0;
         for (var run = 0; run < 2; run++)
         {
-            var checker = new UpdateChecker(feed, _settings, clock);
+            var checker = new UpdateChecker(feed, _settings, Fakes.Classic, clock);
             checker.Found += (_, _) => announced++;
             for (var hour = 0; hour < 30; hour++)
             {
@@ -607,15 +652,16 @@ public sealed class PresentationTests
         return new(gateway, new(gateway, _settings, _audit, TimeProvider.System), new Infrastructure.Settings.JsonTemplateFiles(), _settings, _audit);
     }
 
-    private CleanupViewModel CreateCleanup() => new(_maintenance, _distributions, _dialogs, _session, _audit, _notifier, TimeProvider.System);
+    private CleanupViewModel CreateCleanup(AppEdition? edition = null) => new(_maintenance, _distributions, _dialogs, _session, _audit, edition ?? Fakes.Classic, _notifier, TimeProvider.System);
 
     private CommandService CreateCommands() => new([_launcher, new FakeLauncher(CommandTarget.Root), new FakeLauncher(CommandTarget.Windows)], _settings);
 
-    private AboutViewModel CreateAbout(FakeReleaseFeed feed)
+    private AboutViewModel CreateAbout(FakeReleaseFeed feed, AppEdition? edition = null)
     {
-        var checker = new UpdateChecker(feed, _settings, TimeProvider.System);
+        edition ??= Fakes.Classic;
+        var checker = new UpdateChecker(feed, _settings, edition, TimeProvider.System);
         var jobs = new ToolJobs(CreatePanel(), new(new EmptyWorkspaceGateway(), _settings, _audit, TimeProvider.System), _audit, _notifier);
-        return new(_desktop, _notifier, checker, new(checker, new NoInstaller(), new FakeAppHost(), _desktop, _dialogs, jobs, _audit, _notifier));
+        return new(_desktop, _notifier, checker, new(checker, new NoInstaller(), new FakeAppHost(), _desktop, _dialogs, jobs, _audit, _notifier), edition);
     }
 
     private TerminalPanelViewModel CreatePanel() =>
@@ -633,7 +679,7 @@ public sealed class PresentationTests
     private async Task<DistributionsViewModel> OpenDistributionsAsync()
     {
         await _session.RefreshAsync();
-        var page = new DistributionsViewModel(_distributions, CreateTemplates(), new(_settings, _startup, _dialogs), _session, _desktop, _dialogs, CreatePanel(), _notifier, TimeProvider.System);
+        var page = new DistributionsViewModel(_distributions, CreateTemplates(), new(_settings, new(_startup, _desktop, _dialogs), _dialogs), _session, _desktop, _dialogs, CreatePanel(), _notifier, TimeProvider.System);
         page.Refresh();
         return page;
     }
@@ -733,7 +779,9 @@ public sealed class PresentationTests
 
     internal sealed class FakeStartup : IStartupRegistration
     {
-        public bool IsEnabled { get; set; }
+        // As a package that the user turned off in Task Manager.
+        public bool IsBlocked { get; set; }
+        public bool IsEnabled { get; set => field = value && !IsBlocked; }
     }
 
     internal sealed class FakeClipboard : IClipboard

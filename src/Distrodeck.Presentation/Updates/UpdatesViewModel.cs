@@ -2,6 +2,7 @@ using System.Windows.Input;
 using CommunityToolkit.Mvvm.Input;
 using Distrodeck.Application.Audit;
 using Distrodeck.Application.Commands;
+using Distrodeck.Application.Product;
 using Distrodeck.Application.Tools;
 using Distrodeck.Application.Updates;
 using Distrodeck.Domain.Audit;
@@ -34,6 +35,7 @@ public sealed class UpdatesViewModel : ListPageViewModel
     private readonly DistributionSession _session;
     private readonly IDialogService _dialogs;
     private readonly AuditTrail _audit;
+    private readonly AppEdition _edition;
     private readonly Notifier _notifier;
     private readonly TimeProvider _clock;
     private readonly Dictionary<string, (DateTimeOffset ReadAt, IReadOnlyList<PackageUpdate> Updates)> _packages = [];
@@ -42,10 +44,10 @@ public sealed class UpdatesViewModel : ListPageViewModel
 
     public UpdatesViewModel(
         UpdateChecker checker, AppUpdate app, WslUpdates wsl, ToolService tools, ToolInstaller installer, ToolJobs jobs, DistributionSession session,
-        IDialogService dialogs, AuditTrail audit, Notifier notifier, TimeProvider clock)
+        IDialogService dialogs, AuditTrail audit, AppEdition edition, Notifier notifier, TimeProvider clock)
     {
         (_checker, _app, _wsl, _tools, _installer, _jobs, _session) = (checker, app, wsl, tools, installer, jobs, session);
-        (_dialogs, _audit, _notifier, _clock) = (dialogs, audit, notifier, clock);
+        (_dialogs, _audit, _edition, _notifier, _clock) = (dialogs, audit, edition, notifier, clock);
         Table = new(Strings.Name, new TableColumn(Strings.CurrentVersion, 1, 130), new TableColumn(Strings.NewVersion, 1, 130), new TableColumn(Strings.Kind, 0.8, 110, Strings.Kind)) { ActionsWidth = 150 };
         HeaderActions = [Action(Strings.CheckNow, Glyphs.Refresh, new AsyncRelayCommand(CheckNowAsync))];
         MainAction = Action(Strings.UpdateAll, Glyphs.Update, new RelayCommand(UpdateAll));
@@ -94,15 +96,17 @@ public sealed class UpdatesViewModel : ListPageViewModel
     private RowViewModel BuildApp()
     {
         var current = $"{UpdateChecker.CurrentVersion}";
+        if (!_edition.UpdatesItself) return BuildRow(AppKey, "Distrodeck", Logo.Distrodeck, Strings.KindApp, current, Strings.UpdatedByStore, null);
         if (_app.Available is not { } release) return BuildRow(AppKey, "Distrodeck", Logo.Distrodeck, Strings.KindApp, current, DescribeLatest(_checker.Latest is not null), null);
         return BuildRow(AppKey, "Distrodeck", Logo.Distrodeck, Strings.KindApp, current, $"{release.Version}", new AsyncRelayCommand(_app.RunAsync), _app.InstallsItself ? null : Strings.Download);
     }
 
+    // wsl --update asks for administrator rights.
     private IEnumerable<RowViewModel> BuildWsl()
     {
         if (_wsl.Installed is not { } installed) return [];
         if (!_wsl.HasUpdate) return [BuildRow(WslKey, "WSL", Logo.Linux, "Windows", installed, DescribeLatest(_wsl.Latest is not null), null)];
-        return [BuildRow(WslKey, "WSL", Logo.Linux, "Windows", installed, _wsl.Latest!, new RelayCommand(UpdateWsl), job: _jobs.Find(WslKey))];
+        return [BuildRow(WslKey, "WSL", Logo.Linux, "Windows", installed, _wsl.Latest!, _edition.UsesAdministratorRights ? new RelayCommand(UpdateWsl) : null, job: _jobs.Find(WslKey))];
     }
 
     private string DescribeLatest(bool isKnown)

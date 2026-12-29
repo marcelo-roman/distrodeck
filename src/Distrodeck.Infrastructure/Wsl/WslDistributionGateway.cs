@@ -4,6 +4,7 @@ using Distrodeck.Application.Backups;
 using Distrodeck.Application.Distributions;
 using Distrodeck.Application.Errors;
 using Distrodeck.Domain.Distributions;
+using Distrodeck.Infrastructure.Settings;
 using Microsoft.Win32;
 
 namespace Distrodeck.Infrastructure.Wsl;
@@ -148,7 +149,7 @@ internal sealed class WslDistributionGateway(WslCli cli) : IDistributionGateway
 
     private static async Task InNewFolderAsync(string name, Func<string, Task> action)
     {
-        var folder = Directory.CreateDirectory(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "wsl", name));
+        var folder = Directory.CreateDirectory(Path.Combine(AppPaths.Distributions, name));
         try
         {
             await action(folder.FullName);

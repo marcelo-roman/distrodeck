@@ -28,7 +28,8 @@ public partial class App : System.Windows.Application
     private SingleInstance? _instance;
     private bool _isShowingError;
 
-    protected override async void OnStartup(StartupEventArgs e)
+    // Not async: the language set inside an async method is lost when it returns, and part of the window would follow Windows.
+    protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
         _instance = SingleInstance.Claim();
@@ -38,24 +39,42 @@ public partial class App : System.Windows.Application
             return;
         }
 
+        try
+        {
+            _services = BuildServices(_instance);
+            ApplyPreferences(_services);
+        }
+        catch (Exception error)
+        {
+            EndFailedStart(error);
+            return;
+        }
+
+        _ = OpenAsync(_services, _instance, showWindow: !e.Args.Contains(TrayOnlyArgument));
+    }
+
+    private async Task OpenAsync(ServiceProvider services, SingleInstance instance, bool showWindow)
+    {
         SplashWindow? splash = null;
         try
         {
-            var showWindow = !e.Args.Contains(TrayOnlyArgument);
-            _services = BuildServices(_instance);
-            ApplyPreferences(_services);
             if (showWindow) await (splash = new()).ShowAsync();
-            await StartAsync(_services, _instance, showWindow);
+            await StartAsync(services, instance, showWindow);
             splash?.Close();
         }
         catch (Exception error)
         {
             splash?.Close();
-            _services?.Dispose();
-            _services = null;
-            new ErrorWindow(Strings.StartupFailed, error).ShowDialog();
-            Shutdown(1);
+            EndFailedStart(error);
         }
+    }
+
+    private void EndFailedStart(Exception error)
+    {
+        _services?.Dispose();
+        _services = null;
+        new ErrorWindow(Strings.StartupFailed, error).ShowDialog();
+        Shutdown(1);
     }
 
     private async Task StartAsync(ServiceProvider services, SingleInstance instance, bool showWindow)

@@ -1,9 +1,10 @@
+using Distrodeck.Application.Product;
 using Distrodeck.Application.Settings;
 using Distrodeck.Application.VirtualMachine;
 
 namespace Distrodeck.Application.Updates;
 
-public sealed class UpdateChecker(IReleaseFeed feed, ISettingsStore settings, TimeProvider clock) : IBackgroundJob
+public sealed class UpdateChecker(IReleaseFeed feed, ISettingsStore settings, AppEdition edition, TimeProvider clock) : IBackgroundJob
 {
     private static readonly TimeSpan Interval = TimeSpan.FromDays(1);
 
@@ -27,6 +28,7 @@ public sealed class UpdateChecker(IReleaseFeed feed, ISettingsStore settings, Ti
 
     public async Task CheckAsync()
     {
+        if (!edition.UpdatesItself) return;
         _checkedAt = clock.GetUtcNow();
         if (await feed.GetLatestAsync() is not { } latest)
         {

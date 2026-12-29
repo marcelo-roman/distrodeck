@@ -7,6 +7,7 @@ using Distrodeck.Application.Desktop;
 using Distrodeck.Application.Distributions;
 using Distrodeck.Application.Errors;
 using Distrodeck.Application.Maintenance;
+using Distrodeck.Application.Product;
 using Distrodeck.Application.Settings;
 using Distrodeck.Application.Terminals;
 using Distrodeck.Application.Tools;
@@ -24,6 +25,9 @@ namespace Distrodeck.Tests;
 
 internal static class Fakes
 {
+    public static AppEdition Classic { get; } = new(IsStorePackage: false, CacheFolder: "");
+    public static AppEdition Store { get; } = Classic with { IsStorePackage = true };
+
     public static Distribution Distribution(string name, bool isDefault = false, long diskBytes = 100) =>
         new(name, 2, isDefault, false, "", $@"C:\wsl\{name}\ext4.vhdx", diskBytes);
 }

@@ -100,7 +100,7 @@ As outras pastas:
 
 | Projeto | Pastas |
 | --- | --- |
-| `Distrodeck.Application` | `Desktop` (portas para os programas do Windows), `Settings`, `Errors` (falhas esperadas) |
+| `Distrodeck.Application` | `Desktop` (portas para os programas do Windows), `Product` (nome, versão e edição do app), `Settings`, `Errors` (falhas esperadas) |
 | `Distrodeck.Presentation` | `Pages` (classes base das páginas e das linhas), `Tables` (colunas, filtros, páginas de linhas), `Shell` (janela, busca, lista de páginas, leitura antecipada), `Home`, `Settings`, `About`, `Dialogs`, `Notifications`, `Common`, `Resources` |
 | `Distrodeck.Infrastructure` | Pelo que o adaptador acessa: `Wsl`, `Machine`, `Desktop`, `Settings`, `Statistics`, `Updates` |
 | `Distrodeck.App` | `Views`, `Controls`, `Services`, `Terminal` (a página do terminal embutido e sua ponte) |
@@ -279,6 +279,24 @@ sequenceDiagram
 - Distribuições do Docker Desktop, Rancher Desktop e Podman são listadas, mas não podem ser alteradas.
 - Excluir, sobrescrever e desligar pedem confirmação nos view models. Os serviços não perguntam.
 
+## Pacote da Microsoft Store
+
+O mesmo código roda a partir do instalador e de um pacote MSIX. `PackageIdentity` é o único lugar que pergunta ao Windows qual dos dois é. `AddInfrastructure` escolhe os adaptadores pela resposta, e as páginas a leem em `AppEdition`.
+
+| | Instalador | Pacote | Por quê |
+| --- | --- | --- | --- |
+| Dados | `%APPDATA%\Distrodeck` | `%USERPROFILE%\.distrodeck` | O Windows apaga o que um pacote grava em `AppData` quando ele é desinstalado, e a senha das cópias iria junto |
+| Cópias de distribuições | `%LOCALAPPDATA%\wsl` | `%USERPROFILE%\wsl` | O mesmo, e o WSL não enxerga o `AppData` privado de um pacote |
+| Cache do terminal | `%LOCALAPPDATA%\Distrodeck` | `LocalCache` do pacote | O WebView2 ignora o `AppData` privado. Nessa pasta, o cache sai com o pacote |
+| Iniciar com o Windows | Chave `Run` do registro | Tarefa de inicialização no manifesto, desligada por padrão | O registro de um pacote é privado. O que o usuário desliga no Gerenciador de Tarefas só pode ser ligado no Windows, então o app oferece abrir as configurações dele |
+| Novas versões | Consulta o GitHub e baixa | Ficam com a Store | Regra da Store |
+| Compactar o disco virtual | Sim, como administrador | Escondido | A Store recusa apps que pedem permissão de administrador em qualquer função |
+| Atualizar o WSL | Um botão | Só mostrado | `wsl --update` pede permissão de administrador |
+
+- Na primeira vez que o pacote abre, `DataImport` copia os dados do instalador, que mantém os dele. Depois disso, cada um segue o seu caminho.
+- Os dois dividem a trava de instância única: só um fica aberto por vez.
+- Os programas que o app abre, como um editor ou um terminal, rodam fora do pacote e gravam onde sempre gravaram.
+
 ## Comportamento
 
 - Mover, compactar, aumentar o disco ou exportar para `.vhdx` desliga todo o WSL: a máquina virtual mantém os discos abertos até parar. Exportar para `.tar.gz` ou `.tar` para só aquela distribuição.
@@ -290,7 +308,7 @@ sequenceDiagram
 - Fechar uma aba com uma instalação em andamento pede confirmação.
 - O terminal embutido só abre links `http` e `https`.
 - O WSL ligado ou desligado por outro programa aparece na auditoria como observado.
-- Compactar usa o `diskpart` e pede permissão de administrador.
+- Compactar usa o `diskpart` e pede permissão de administrador. O pacote da Microsoft Store não oferece isso.
 - Containers MySQL, MariaDB e PostgreSQL em execução são copiados como SQL. Containers parados são copiados como um arquivo por volume. Outros containers em execução com volumes ficam de fora, com aviso.
 - Bancos são restaurados como arquivos, para importação manual.
 - [`snapshot-excludes.txt`](../src/Distrodeck.Infrastructure/Wsl/Scripts/snapshot-excludes.txt) lista o que fica fora das cópias.

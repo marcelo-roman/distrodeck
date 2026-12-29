@@ -44,6 +44,25 @@ A SignPath recusa um arquivo cujo nome de produto não seja *Distrodeck* ou cuja
 
 A release passa a esperar duas aprovações na SignPath: a do app e a do instalador. O job falha se algum arquivo ficar sem assinatura válida. Um certificado novo ainda precisa ganhar reputação, então o SmartScreen pode avisar nos primeiros downloads assinados.
 
+## Microsoft Store
+
+O pacote é gerado no Windows e enviado à mão no [Partner Center](https://aka.ms/submitwindowsapp). O workflow de release não mexe nele.
+
+1. Defina a versão em `Directory.Build.props` e, com `.0` no fim, em [`installer/msix/AppxManifest.xml`](../installer/msix/AppxManifest.xml). Um teste falha quando elas diferem. A Store só aceita uma versão maior que a última, com zero na quarta parte.
+2. Confira se `Identity` e `PublisherDisplayName` no manifesto são os de **Gerenciamento de produto > Identidade do produto** no Partner Center.
+3. Gere com o SDK do .NET e o [winapp](https://github.com/microsoft/winappcli):
+
+   ```powershell
+   winget install Microsoft.winappcli --source winget
+   ./scripts/build-package.ps1
+   ```
+
+   Ele deixa `dist/Distrodeck-<versão>-store.msixbundle`, para x64 e ARM64. Para ligar a pergunta sobre estatísticas, ponha antes a chave na variável de ambiente `StatisticsKey`.
+4. Experimente. Com o Modo de Desenvolvedor ligado, `Add-AppxPackage -Register publish/msix/x64/AppxManifest.xml` instala a partir da pasta. Feche antes o Distrodeck instalado: só um abre por vez.
+5. Envie o `.msixbundle`. Ele não é assinado, porque quem assina é a Store.
+
+Depois de mudar o logo, gere os ícones de novo com `winapp manifest update-assets docs/images/logo.svg --manifest installer/msix/AppxManifest.xml`, e apague o `app.ico` que ele acrescenta.
+
 ## Estatísticas
 
 A variável `STATISTICS_KEY` do repositório tem a chave do app no [Aptabase](https://aptabase.com). Sem ela, nem o instalador nem o app perguntam, e nada é enviado. A chave não é segredo: ela está dentro do app que todo mundo baixa. O que pode ser enviado está em [Privacidade](privacy.pt-BR.md).
