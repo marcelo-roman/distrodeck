@@ -665,7 +665,7 @@ public sealed class PresentationTests
     }
 
     private TerminalPanelViewModel CreatePanel() =>
-        new(_terminals, CreateCommands(), _session, _settings, _desktop, _dialogs, new FakeClipboard(), new FakeTextFiles(), _notifier);
+        new(_terminals, new FakeTerminalLooks(), CreateCommands(), _session, _settings, _desktop, _dialogs, new FakeClipboard(), new FakeTextFiles(), _notifier);
 
     private CommandRunner CreateRunner() => new(CreateCommands(), _session, CreatePanel(), _audit, _settings, _notifier);
 

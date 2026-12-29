@@ -172,6 +172,12 @@ internal sealed class FakeTextFiles : ITextFiles
     public void Save(string path, string content) => Saved[path] = content;
 }
 
+internal sealed class FakeTerminalLooks : ITerminalLooks
+{
+    public Dictionary<string, TerminalLook> Looks { get; } = [];
+    public TerminalLook Find(string distribution) => Looks.GetValueOrDefault(distribution) ?? new();
+}
+
 internal sealed class FakeTerminalHost : ITerminalHost
 {
     public List<Process> Started { get; } = [];

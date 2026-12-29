@@ -34,9 +34,11 @@ public sealed partial class SettingsViewModel(
 
     public string BusyDetail { get; } = Strings.BusyNotificationDetail.With(VmWatcher.HistorySpan.TotalMinutes);
 
-    public IReadOnlyList<Option<int>> FontSizes { get; } = [.. new[] { 11, 12, 13, 14, 16, 18, 20 }.Select(s => new Option<int>(s, $"{s} px"))];
+    private static Option<int> SameAsTerminal => new(0, Strings.SameAsWindowsTerminal);
 
-    public IReadOnlyList<Option<int>> HistorySizes { get; } = [.. new[] { 1_000, 5_000, 10_000, 50_000 }.Select(l => new Option<int>(l, Strings.Lines.With(l)))];
+    public IReadOnlyList<Option<int>> FontSizes { get; } = [SameAsTerminal, .. new[] { 11, 12, 13, 14, 16, 18, 20 }.Select(s => new Option<int>(s, $"{s} px"))];
+
+    public IReadOnlyList<Option<int>> HistorySizes { get; } = [SameAsTerminal, .. new[] { 1_000, 5_000, 10_000, 50_000 }.Select(l => new Option<int>(l, Strings.Lines.With(l)))];
 
     public IReadOnlyList<Option<int>> AuditPeriods { get; } = [.. new[] { 30, 90, 180, 365 }.Select(d => new Option<int>(d, Strings.Days.With(d)))];
 
@@ -90,8 +92,8 @@ public sealed partial class SettingsViewModel(
     public TerminalApp Terminal { get => Current.Terminal; set => Save(() => Current.Terminal = value); }
     public EditorApp Editor { get => Current.Editor; set => Save(() => Current.Editor = value); }
     public bool RunsCommandsInside { get => Current.RunsCommandsInside; set => Save(() => Current.RunsCommandsInside = value); }
-    public int TerminalFontSize { get => Current.TerminalFontSize; set => Save(() => Current.TerminalFontSize = value); }
-    public int TerminalHistoryLines { get => Current.TerminalHistoryLines; set => Save(() => Current.TerminalHistoryLines = value); }
+    public int TerminalTextSize { get => Current.TerminalTextSize; set => Save(() => Current.TerminalTextSize = value); }
+    public int TerminalLinesKept { get => Current.TerminalLinesKept; set => Save(() => Current.TerminalLinesKept = value); }
 
     public int AuditDays
     {

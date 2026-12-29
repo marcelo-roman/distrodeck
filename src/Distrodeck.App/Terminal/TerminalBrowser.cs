@@ -35,7 +35,7 @@ internal sealed class TerminalBrowser : ContentControl, IDisposable
     public async Task StartAsync()
     {
         if (_view is not null) return;
-        Content = _view = new WebView2 { DefaultBackgroundColor = System.Drawing.ColorTranslator.FromHtml(TerminalColors.ToCss(TerminalColors.Background)) };
+        Content = _view = new WebView2 { DefaultBackgroundColor = System.Drawing.ColorTranslator.FromHtml(FindBackground()) };
         try
         {
             _environment ??= CoreWebView2Environment.CreateAsync(userDataFolder: Path.Combine(_cacheFolder, "WebView2"));
@@ -118,12 +118,15 @@ internal sealed class TerminalBrowser : ContentControl, IDisposable
     private void ShowSessions()
     {
         _isReady = true;
-        SendSettings();
         foreach (var session in _panel.Sessions) Follow(session);
         FocusTerminal();
     }
 
-    private void Follow(TerminalSession session) => _feeds[session.Id] = new(session, Send);
+    private void Follow(TerminalSession session)
+    {
+        SendLook(session, _panel.FindLook(session));
+        _feeds[session.Id] = new(session, Send);
+    }
 
     private void OnSessionsChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
@@ -139,17 +142,21 @@ internal sealed class TerminalBrowser : ContentControl, IDisposable
     private void OnPanelChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName is nameof(TerminalPanelViewModel.Selected)) FocusTerminal();
-        if (e.PropertyName is nameof(TerminalPanelViewModel.IsOpen) && _panel.IsOpen) SendSettings();
+        if (e.PropertyName is nameof(TerminalPanelViewModel.IsOpen) && _panel.IsOpen) SendLooks();
     }
 
-    private void SendSettings() => Send(new
+    private void SendLooks()
     {
-        type = "settings",
-        fontSize = _panel.FontSize,
-        scrollback = _panel.HistoryLines,
-        background = TerminalColors.ToCss(TerminalColors.Background),
-        foreground = TerminalColors.ToCss(TerminalColors.Text),
-    });
+        foreach (var sessions in _panel.Sessions.GroupBy(s => s.Distribution))
+        {
+            var look = _panel.FindLook(sessions.First());
+            foreach (var session in sessions) SendLook(session, look);
+        }
+    }
+
+    private void SendLook(TerminalSession session, TerminalLook look) => Send(new { type = "look", id = session.Id, look });
+
+    private string FindBackground() => _panel.Selected is { } tab ? _panel.FindLook(tab).Background : TerminalColors.ToCss(TerminalColors.Background);
 
     private void Paste()
     {

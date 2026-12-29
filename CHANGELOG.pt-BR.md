@@ -14,8 +14,13 @@ O app está pronto para a Microsoft Store.
 
 - Pacote para a Microsoft Store, para x64 e ARM64. É o mesmo app, mas é a Store que o atualiza, ele nunca pede permissão de administrador, então não compacta o disco virtual, e os dados ficam em `%USERPROFILE%\.distrodeck`. Na primeira vez que abre, ele copia os dados do app do instalador, que não muda.
 
+### Alterado
+
+- O terminal do app fica igual ao Windows Terminal de cada pessoa: fonte, tamanho, cores, cursor, margens e linhas guardadas, lidos do perfil da distribuição. Em Configurações, o tamanho da letra e as linhas guardadas ainda podem ser diferentes.
+
 ### Corrigido
 
+- Os ícones de prompts como Oh My Zsh, Powerlevel10k e Starship aparecem no terminal do app quando a fonte do Windows Terminal os tem. Eram quadrados vazios. Os separadores e as linhas aparecem com qualquer fonte.
 - Um idioma escolhido em Configurações diferente do idioma do Windows agora vale para a janela inteira. Parte dela continuava no idioma do Windows.
 
 ## [1.1.0] - 2026-12-29

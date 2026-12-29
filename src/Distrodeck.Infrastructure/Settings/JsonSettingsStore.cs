@@ -29,7 +29,7 @@ internal sealed class JsonSettingsStore : ISettingsStore
         try
         {
             var settings = JsonSerializer.Deserialize<UserSettings>(File.ReadAllText(_file), JsonFile.Options) ?? new();
-            settings.Backup.Upgrade();
+            settings.Upgrade();
             return settings;
         }
         catch (JsonException)

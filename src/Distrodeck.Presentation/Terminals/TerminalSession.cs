@@ -28,6 +28,7 @@ public sealed partial class TerminalSession : ObservableObject, IDisposable
 
     public string Id { get; } = Guid.NewGuid().ToString("N");
     public string Title { get; }
+    public string Distribution { get; init; } = "";
 
     public bool IsShell { get; init; }
 

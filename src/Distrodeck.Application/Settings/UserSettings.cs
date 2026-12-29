@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Distrodeck.Application.Backups;
 using Distrodeck.Application.Desktop;
 using Distrodeck.Application.Distributions;
@@ -10,6 +11,9 @@ namespace Distrodeck.Application.Settings;
 
 public sealed class UserSettings
 {
+    private const int OldTextSize = 14;
+    private const int OldLinesKept = 10_000;
+
     public bool NotifyWhenIdle { get; set; } = true;
     public int IdleMinutes { get; set; } = 30;
     public bool NotifyWhenBusy { get; set; } = true;
@@ -36,14 +40,30 @@ public sealed class UserSettings
     public string Language { get; set; } = "";
 
     public bool RunsCommandsInside { get; set; } = true;
-    public int TerminalFontSize { get; set; } = 14;
-    public int TerminalHistoryLines { get; set; } = 10_000;
+    // Zero follows the terminal of Windows.
+    public int TerminalTextSize { get; set; }
+    public int TerminalLinesKept { get; set; }
     public double TerminalHeight { get; set; } = 300;
+
+    // Up to 1.1.0. They were saved even by those who never chose them.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? TerminalFontSize { get; set; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? TerminalHistoryLines { get; set; }
 
     public int AuditDays { get; set; } = 90;
 
     // Null until the user answers.
     public bool? SharesStatistics { get; set; }
+
+    public void Upgrade()
+    {
+        Backup.Upgrade();
+        if (TerminalFontSize is { } size and not OldTextSize) TerminalTextSize = size;
+        if (TerminalHistoryLines is { } lines and not OldLinesKept) TerminalLinesKept = lines;
+        (TerminalFontSize, TerminalHistoryLines) = (null, null);
+    }
 
     public void RestorePreferences()
     {
@@ -51,8 +71,8 @@ public sealed class UserSettings
         (NotifyWhenIdle, IdleMinutes, NotifyWhenBusy, NotifyNewVersion) = (defaults.NotifyWhenIdle, defaults.IdleMinutes, defaults.NotifyWhenBusy, defaults.NotifyNewVersion);
         BusyPercent = defaults.BusyPercent;
         (Terminal, Editor, Theme, Language) = (defaults.Terminal, defaults.Editor, defaults.Theme, defaults.Language);
-        (RunsCommandsInside, TerminalFontSize, TerminalHistoryLines, TerminalHeight) =
-            (defaults.RunsCommandsInside, defaults.TerminalFontSize, defaults.TerminalHistoryLines, defaults.TerminalHeight);
+        (RunsCommandsInside, TerminalTextSize, TerminalLinesKept, TerminalHeight) =
+            (defaults.RunsCommandsInside, defaults.TerminalTextSize, defaults.TerminalLinesKept, defaults.TerminalHeight);
         AuditDays = defaults.AuditDays;
     }
 

@@ -515,6 +515,7 @@
   <data name="RunningNow" xml:space="preserve"><value>Em execução agora: {0}.</value></data>
   <data name="RunsIn" xml:space="preserve"><value>Roda em</value></data>
   <data name="SameAsWindows" xml:space="preserve"><value>Igual ao Windows</value></data>
+  <data name="SameAsWindowsTerminal" xml:space="preserve"><value>Igual ao Windows Terminal</value></data>
   <data name="Save" xml:space="preserve"><value>Salvar</value></data>
   <data name="SaveLog" xml:space="preserve"><value>Salvar log…</value></data>
   <data name="SaveTemplate" xml:space="preserve"><value>Salvar modelo…</value></data>
