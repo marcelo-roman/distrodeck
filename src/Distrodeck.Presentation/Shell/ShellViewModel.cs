@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Distrodeck.Application.Statistics;
 using Distrodeck.Application.VirtualMachine;
 using Distrodeck.Presentation.Activity;
 using Distrodeck.Presentation.Common;
@@ -16,16 +17,23 @@ namespace Distrodeck.Presentation.Shell;
 public sealed partial class ShellViewModel : ObservableObject
 {
     private readonly VmWatcher _watcher;
+    private readonly WslConnection _connection;
+    private readonly ReadAhead _readAhead;
+    private readonly StatisticsRecorder _statistics;
     private readonly ShellSearch _search;
     private readonly PageCatalog _pages;
+    private bool _hasRestartFailed;
 
-    public ShellViewModel(VmWatcher watcher, DistributionSession session, Notifier notifier, ShellSearch search, PageCatalog pages, TerminalPanelViewModel terminal)
+    public ShellViewModel(
+        VmWatcher watcher, WslConnection connection, DistributionSession session, Notifier notifier, ShellSearch search, PageCatalog pages, TableMemory tables, ReadAhead readAhead, StatisticsRecorder statistics, TerminalPanelViewModel terminal)
     {
-        (_watcher, _search, _pages) = (watcher, search, pages);
+        (_watcher, _connection, _readAhead, _statistics, _search, _pages) = (watcher, connection, readAhead, statistics, search, pages);
         (Session, Notifier, Terminal) = (session, notifier, terminal);
         CurrentPage = pages.Home;
+        tables.Follow(pages.All);
         session.WorkspaceChanged += (_, _) => CurrentPage.Open();
         session.DistributionsChanged += (_, _) => RefreshDistributionPages();
+        connection.Changed += (_, _) => _ = OnConnectionChangedAsync();
     }
 
     public DistributionSession Session { get; }
@@ -42,6 +50,8 @@ public sealed partial class ShellViewModel : ObservableObject
     [ObservableProperty, NotifyPropertyChangedFor(nameof(IsPageVisible))] public partial FormViewModel? Form { get; private set; }
     [ObservableProperty] public partial bool IsOn { get; private set; }
     [ObservableProperty] public partial string Status { get; private set; } = "";
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(IsResponding))] public partial string? SilenceDetail { get; private set; }
+    public bool IsResponding => SilenceDetail is null;
     [ObservableProperty] public partial bool IsSearchOpen { get; set; }
     [ObservableProperty] public partial string SearchText { get; set; } = "";
     [ObservableProperty] public partial IReadOnlyList<RowViewModel> SearchResults { get; private set; } = [];
@@ -52,7 +62,7 @@ public sealed partial class ShellViewModel : ObservableObject
         ShowStatus();
         await Session.RefreshAsync();
         CurrentPage.Refresh();
-        await Session.RefreshWorkspaceAsync();
+        await Session.RefreshWorkspaceIfOldAsync();
     }
 
     public async Task OnSampledAsync(bool isWindowActive)
@@ -60,6 +70,7 @@ public sealed partial class ShellViewModel : ObservableObject
         ShowStatus();
         CurrentPage.OnSampled(isWindowActive);
         if (isWindowActive || !_watcher.Current.IsRunning) await Session.RefreshAsync();
+        if (isWindowActive) await _readAhead.RunAsync();
     }
 
     public void OpenPageAt(int index)
@@ -77,6 +88,17 @@ public sealed partial class ShellViewModel : ObservableObject
     }
 
     public void LeaveForm() => Form?.Cancel();
+
+    [RelayCommand]
+    private Task CheckConnection() => _connection.CheckAsync();
+
+    [RelayCommand]
+    private async Task RestartWsl()
+    {
+        await Session.RestartWslAsync();
+        _hasRestartFailed = !_connection.IsResponding;
+        ShowStatus();
+    }
 
     [RelayCommand]
     private void OpenSearch()
@@ -112,7 +134,30 @@ public sealed partial class ShellViewModel : ObservableObject
     private void ShowStatus()
     {
         IsOn = _watcher.Current.IsRunning;
-        Status = IsOn ? Strings.StatusOn.With(_watcher.Current.MemoryBytes.ToGigabytes()) : Strings.StatusOff;
+        SilenceDetail = DescribeSilence();
+        Status = DescribeStatus();
+    }
+
+    private string DescribeStatus()
+    {
+        if (!IsResponding) return Strings.StatusSilent;
+        return IsOn ? Strings.StatusOn.With(_watcher.Current.MemoryBytes.ToGigabytes()) : Strings.StatusOff;
+    }
+
+    private string? DescribeSilence()
+    {
+        if (_connection.SilentSince is not { } since) return null;
+        return (_hasRestartFailed ? Strings.WslSilentAfterRestart : Strings.WslSilentDetail).With(since.LocalDateTime);
+    }
+
+    private async Task OnConnectionChangedAsync()
+    {
+        if (_connection.IsResponding) _hasRestartFailed = false;
+        ShowStatus();
+        CurrentPage.Refresh();
+        if (!_connection.IsResponding) return;
+        await Session.RefreshAsync();
+        CurrentPage.Open();
     }
 
     private void ShowResults()
@@ -124,6 +169,7 @@ public sealed partial class ShellViewModel : ObservableObject
     partial void OnCurrentPageChanged(PageViewModel value)
     {
         LeaveForm();
+        _statistics.CountPage(value.GetType().Name.Replace("ViewModel", ""));
         value.Open();
     }
 

@@ -45,7 +45,10 @@
           <Ellipse.Style>
             <Style TargetType="Ellipse">
               <Setter Property="Fill" Value="{StaticResource InactiveBrush}" />
-              <Style.Triggers><DataTrigger Binding="{Binding IsOn}" Value="True"><Setter Property="Fill" Value="{StaticResource ActiveBrush}" /></DataTrigger></Style.Triggers>
+              <Style.Triggers>
+                <DataTrigger Binding="{Binding IsOn}" Value="True"><Setter Property="Fill" Value="{StaticResource ActiveBrush}" /></DataTrigger>
+                <DataTrigger Binding="{Binding IsResponding}" Value="False"><Setter Property="Fill" Value="{StaticResource WarningBrush}" /></DataTrigger>
+              </Style.Triggers>
             </Style>
           </Ellipse.Style>
         </Ellipse>
@@ -61,6 +64,19 @@
         <Grid>
           <controls:ToneGlow Glyph="{Binding CurrentPage.Glyph}" Height="260" VerticalAlignment="Top" />
           <DockPanel>
+            <Border DockPanel.Dock="Top" Style="{StaticResource Card}" Padding="16,12" Margin="36,16,36,0" BorderBrush="{StaticResource WarningBrush}" Visibility="{Binding SilenceDetail, Converter={StaticResource TextToVisibility}}">
+              <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
+                  <Button Content="{x:Static res:Strings.TryAgain}" Command="{Binding CheckConnectionCommand}" Margin="0,0,8,0" />
+                  <Button Content="{x:Static res:Strings.RestartWsl}" Command="{Binding RestartWslCommand}" Style="{DynamicResource AccentButtonStyle}" />
+                </StackPanel>
+                <TextBlock Text="&#xE7BA;" Style="{StaticResource GlyphText}" FontSize="20" Foreground="{StaticResource WarningBrush}" Margin="0,0,14,0" />
+                <StackPanel VerticalAlignment="Center">
+                  <TextBlock Text="{x:Static res:Strings.WslSilent}" FontWeight="SemiBold" />
+                  <TextBlock Text="{Binding SilenceDetail}" Style="{StaticResource CaptionText}" TextWrapping="Wrap" Margin="0,2,0,0" AutomationProperties.LiveSetting="Assertive" />
+                </StackPanel>
+              </DockPanel>
+            </Border>
             <Border DockPanel.Dock="Top" Style="{StaticResource Card}" Padding="16,12" Margin="36,16,36,0" Visibility="{Binding Notifier.Operation, Converter={StaticResource TextToVisibility}}">
               <StackPanel>
                 <TextBlock Text="{Binding Notifier.Operation}" AutomationProperties.LiveSetting="Polite" />

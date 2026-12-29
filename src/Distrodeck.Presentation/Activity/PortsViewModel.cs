@@ -37,11 +37,12 @@ public sealed class PortsViewModel : LiveListPageViewModel<PortsSnapshot>
 
     protected override TimeSpan MaximumAge => TimeSpan.FromSeconds(15);
     protected override bool FollowsChanges => true;
+    protected override bool ReadsAhead => true;
     protected override EmptyState EmptyData => new(Glyph, Strings.NoPorts);
 
     protected override Task<PortsSnapshot> ReadAsync(string distribution) => _activity.ReadPortsAsync(distribution);
 
-    protected override string DescribePage() => Data is { Address.Length: > 0 } data ? Strings.PortsSubtitle.With(Session.SelectedName, data.Address) : "";
+    protected override string DescribeData(PortsSnapshot data) => data.Address.Length > 0 ? Strings.PortsSubtitle.With(Session.SelectedName, data.Address) : "";
 
     protected override IEnumerable<RowViewModel> BuildRows() => (Data?.Ports ?? [])
         .Where(p => (IsFilterOn || !p.IsSystem) && Matches($"{p.Number}", p.DisplayName, p.Container, p.Directory))
@@ -73,6 +74,6 @@ public sealed class PortsViewModel : LiveListPageViewModel<PortsSnapshot>
     private async Task EndAsync(ListeningPort p)
     {
         if (!_dialogs.Confirm(Strings.EndProcessTitle.With(p.DisplayName), Strings.EndProcessMessage, Strings.EndProcess)) return;
-        await ChangeAsync(d => _audit.TrackAsync(AuditAction.ProcessEnded, p.DisplayName, () => _activity.EndProcessAsync(d, p.ProcessId!.Value, p.Program), d), Strings.EndingProcess.With(p.DisplayName), Strings.EndProcessDone.With(p.DisplayName));
+        await ChangeAsync(d => _audit.TrackAsync(AuditAction.ProcessEnded, p.DisplayName, () => _activity.EndProcessesAsync(d, [(p.ProcessId!.Value, p.Program)]), d), Strings.EndingProcess.With(p.DisplayName), Strings.EndProcessDone.With(p.DisplayName));
     }
 }

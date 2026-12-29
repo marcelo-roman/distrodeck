@@ -1,48 +1,97 @@
 cd "$ROOT" 2>/dev/null || exit 0
-
-hints() {
-  if [ -f "$1/package.json" ]; then
-    if [ -f "$1/pnpm-lock.yaml" ]; then printf 'runner:pnpm '
-    elif [ -f "$1/yarn.lock" ]; then printf 'runner:yarn '
-    elif [ -f "$1/bun.lock" ] || [ -f "$1/bun.lockb" ]; then printf 'runner:bun '
-    fi
-    tr -d '\n' < "$1/package.json" | sed -n 's/.*"scripts"[[:space:]]*:[[:space:]]*{\([^}]*\)}.*/\1/p' | grep -oE '"(dev|start|test|build|lint)"[[:space:]]*:' | sed 's/"\([a-z]*\)".*/script:\1/' | sort -u | tr '\n' ' '
-  fi
-  for file in compose.yaml compose.yml docker-compose.yaml docker-compose.yml; do
-    if [ -f "$1/$file" ]; then printf 'compose '; break; fi
-  done
-  for file in "$1"/*.sln "$1"/*.slnx "$1"/*.csproj; do
-    if [ -f "$file" ]; then printf 'dotnet '; break; fi
-  done
-  if [ -f "$1/go.mod" ]; then printf 'go '; fi
-  if [ -f "$1/Cargo.toml" ]; then printf 'cargo '; fi
-  if [ -f "$1/Makefile" ]; then printf 'make '; fi
-  if [ -f "$1/package.json" ]; then printf 'node '; fi
-  if [ -f "$1/pyproject.toml" ] || [ -f "$1/requirements.txt" ]; then printf 'python '; fi
-  if [ -f "$1/pom.xml" ] || [ -f "$1/build.gradle" ] || [ -f "$1/build.gradle.kts" ]; then printf 'java '; fi
-  if [ -f "$1/composer.json" ]; then printf 'php '; fi
-  if [ -f "$1/Gemfile" ]; then printf 'ruby '; fi
-  for file in "$1"/*.tf; do
-    if [ -f "$file" ]; then printf 'terraform '; break; fi
-  done
-}
-
-last_use() {
-  stat -c %Y "$1/.git/index" "$1/.git/logs/HEAD" "$1/.git/HEAD" 2>/dev/null | sort -rn | head -n 1
-}
+folder=$(mktemp -d) || exit 1
+trap 'rm -rf "$folder"' EXIT
+trap 'exit 1' HUP INT TERM PIPE # sh only cleans up on its own way out
+renice -n 10 $$ >/dev/null 2>&1
+tab=$(printf '\t')
 
 {
   find . -mindepth 1 -maxdepth 1 -type d ! -name '.*'
   find . -mindepth 2 -maxdepth 5 \( -name node_modules -o -name '.worktrees' -o -name '.wt-*' -o -name _wt -o -name '.terraform*' -o -name '.build' \) -prune \
     -o -type d -name .git -print -prune | sed 's#/\.git$##'
-} | sort -u | while IFS= read -r path; do
+} | sort -u > "$folder/projects"
+
+while IFS= read -r path; do
   branch=
   if [ -f "$path/.git/HEAD" ]; then
     read -r head < "$path/.git/HEAD"
     case $head in
       "ref: refs/heads/"*) branch=${head#ref: refs/heads/} ;;
-      *) branch=$(printf %.7s "$head") ;;
+      *) branch=${head%"${head#???????}"} ;;
     esac
+    printf '%s\n' "$path/.git/index" "$path/.git/logs/HEAD" "$path/.git/HEAD" >&4
   fi
-  printf '%s\t%s\t%s\t%s\n' "${path#./}" "$branch" "$(hints "$path")" "$(last_use "$path")"
-done
+  hints=
+  for file in "$path"/*; do
+    case ${file##*/} in
+      package.json) hints="$hints node"; printf '%s\n' "$file" >&3 ;;
+      pnpm-lock.yaml) hints="$hints runner:pnpm" ;;
+      yarn.lock) hints="$hints runner:yarn" ;;
+      bun.lock | bun.lockb) hints="$hints runner:bun" ;;
+      compose.yaml | compose.yml | docker-compose.yaml | docker-compose.yml) hints="$hints compose" ;;
+      *.sln | *.slnx | *.csproj) hints="$hints dotnet" ;;
+      go.mod) hints="$hints go" ;;
+      Cargo.toml) hints="$hints cargo" ;;
+      Makefile) hints="$hints make" ;;
+      pyproject.toml | requirements.txt | setup.py) hints="$hints python" ;;
+      pom.xml | build.gradle | build.gradle.kts) hints="$hints java" ;;
+      composer.json) hints="$hints php" ;;
+      Gemfile) hints="$hints ruby" ;;
+      pubspec.yaml) hints="$hints dart" ;;
+      Package.swift) hints="$hints swift" ;;
+      *.tf) hints="$hints terraform" ;;
+    esac
+  done
+  printf '%s\t%s\t%s\n' "$path" "$branch" "$hints"
+done < "$folder/projects" > "$folder/list" 3> "$folder/packages" 4> "$folder/git"
+
+# One program for all the projects, instead of several for each one, takes a tenth of the time.
+in_all() { tr '\n' '\000' | xargs -0 "$@" /dev/null 2>/dev/null; }
+
+in_all stat -c "%Y$tab%n" < "$folder/git" > "$folder/uses"
+
+in_all head -v -c 100000 < "$folder/packages" | awk '
+  function finish(  count, names, i) {
+    if (path == "" || !match(text, /"scripts"[ \t]*:[ \t]*[{][^}]*[}]/)) return
+    text = substr(text, RSTART, RLENGTH)
+    count = split("dev start build test lint", names, " ")
+    printf "%s\t", path
+    for (i = 1; i <= count; i++) if (text ~ ("\"" names[i] "\"[ \t]*:")) printf "script:%s ", names[i]
+    print ""
+  }
+  /^==> .* <==$/ { finish(); text = ""; path = ($0 ~ /\/package\.json <==$/) ? substr($0, 5, length($0) - 21) : ""; next }
+  { text = text " " $0 }
+  END { finish() }' > "$folder/scripts"
+
+# The files that Git follows tell the language even when nothing in the root of the project does. The first ones are enough.
+grep '/index$' "$folder/git" | in_all head -v -c 200000 | tr '\000' '\n' |
+  LC_ALL=C grep -aoE '^==> .*/\.git/index <==$|\.(tsx?|jsx?|mjs|cjs|vue|cs|fs|vb|go|py|rs|java|kts?|php|rb|dart|swift|c|cc|cpp|cxx|hpp|tf|sh|bash|ps1|html|css|scss)$' |
+  LC_ALL=C awk '
+  BEGIN {
+    known = "ts typescript tsx typescript js javascript jsx javascript mjs javascript cjs javascript vue vue cs dotnet fs dotnet vb dotnet go go py python rs rust java java"
+    known = known " kt kotlin kts kotlin php php rb ruby dart dart swift swift c c cc cpp cpp cpp cxx cpp hpp cpp tf terraform"
+    count = split(known, pair, " "); for (i = 1; i < count; i += 2) language[pair[i]] = pair[i + 1]
+    count = split("sh shell bash shell ps1 powershell html html css css scss css", pair, " "); for (i = 1; i < count; i += 2) support[pair[i]] = pair[i + 1]
+  }
+  function most(files,  name, best) { for (name in files) if (best == "" || files[name] > files[best]) best = name; return best }
+  function finish(  name, total, i, first) {
+    if (path == "") return
+    for (name in files) total += files[name]
+    printf "%s\t", path
+    for (i = 0; i < 3 && (name = most(files)) != "" && files[name] * 5 >= total; i++) { printf "lang:%s ", name; delete files[name] }
+    if (total == 0 && (name = most(others)) != "") printf "lang:%s ", name
+    print ""
+    for (name in files) delete files[name]
+    for (name in others) delete others[name]
+  }
+  /^==> / { finish(); path = substr($0, 5, length($0) - 19); next }
+  { extension = substr($0, 2) }
+  extension in language { files[language[extension]]++; next }
+  { others[support[extension]]++ }
+  END { finish() }' > "$folder/languages"
+
+awk -F "$tab" '
+  FILENAME ~ /uses$/ { sub(/\/\.git\/.*$/, "", $2); if ($1 > used[$2] + 0) used[$2] = $1; next }
+  FILENAME ~ /list$/ { sub(/^\.\//, "", $1); printf "%s\t%s\t%s%s%s\t%s\n", $1, $2, more["./" $1], languages["./" $1], $3, used["./" $1]; next }
+  FILENAME ~ /scripts$/ { more[$1] = $2; next }
+  { languages[$1] = $2 }' "$folder/uses" "$folder/scripts" "$folder/languages" "$folder/list"

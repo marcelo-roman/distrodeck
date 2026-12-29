@@ -29,6 +29,7 @@ internal static partial class TrayIconFactory
     {
         TrayState.On => Color.FromArgb(46, 160, 67),
         TrayState.Busy => Color.FromArgb(232, 120, 23),
+        TrayState.Silent => Color.FromArgb(196, 43, 28),
         _ => Color.Gray,
     };
 

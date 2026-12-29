@@ -11,7 +11,8 @@ public static class Glyphs
     public const string Tag = "\uE8EC";
     public const string Settings = "\uE713";
     public const string Play = "\uE768";
-    public const string Stop = "\uE71A";
+    public const string Stop = "\uE7E8";
+    public const string Interrupted = "\uE71A";
     public const string Copy = "\uE8C8";
     public const string Edit = "\uE70F";
     public const string Delete = "\uE74D";
@@ -62,5 +63,9 @@ public static class Glyphs
     public const string Language = "\uF2B7";
     public const string TextSize = "\uE8E9";
     public const string Reset = "\uE777";
+    public const string Ascending = "\uE74A";
+    public const string Descending = "\uE74B";
+    public const string Left = "\uE72B";
+    public const string Right = "\uE72A";
     public const string Branch = "\uE8AD";
 }

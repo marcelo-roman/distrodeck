@@ -12,7 +12,7 @@ App para Windows 11 que monitora, faz backup e gerencia distribuições WSL.
 
 ## Recursos
 
-- **Consumo:** memória e CPU por projeto, container e programa. Horas sem uso nos últimos 7 dias.
+- **Consumo:** memória e CPU por programa, projeto e container, com nomes e logos conhecidos. Dali você encerra, para, lê os logs ou abre a pasta. Horas sem uso nos últimos 7 dias.
 - **Cópia de arquivos:** criptografada e incremental, para uma pasta, como a de outro disco. Restaura um arquivo, uma pasta ou tudo.
 - **Backups:** uma ou mais distribuições inteiras, com agendamento. Cada backup é relido antes de apagar os antigos.
 - **Limpeza:** caches, `node_modules` de projetos parados, arquivos `Zone.Identifier` e o disco virtual.
@@ -20,11 +20,12 @@ App para Windows 11 que monitora, faz backup e gerencia distribuições WSL.
 - **Perfis:** troca os limites de memória e processadores do WSL, a rede e quando ele devolve memória.
 - **Diagnóstico:** verifica DNS, relógio, interoperabilidade, Docker, observação de arquivos e espaço em disco. Corrige relógio, interoperabilidade, Docker e observação de arquivos.
 - **Distribuições:** criar, clonar, abrir, reiniciar, parar, exportar, importar, mover, aumentar o disco e excluir. Cada uma pode ter uma anotação e iniciar com o Windows. As do Docker Desktop, Rancher Desktop e Podman são protegidas.
-- **Repositórios:** branch, linguagem e último uso de cada repositório Git. Abre no editor, no terminal ou no navegador.
+- **Repositórios:** branch, linguagens e último uso de cada repositório Git. Abre no editor, no terminal ou no navegador.
 - **Ferramentas:** instala, atualiza e remove Docker, kubectl, Node.js, Go, .NET, Terraform e outras. Funciona com `apt`, `dnf`, `pacman`, `zypper` e `apk`.
 - **Atualizações:** novas versões do app, do WSL, das ferramentas e dos pacotes da distribuição, em uma página.
 - **Terminal:** dentro da janela, com abas, busca e os logs dos containers e do sistema. Ctrl+J abre.
 - **Auditoria:** o que foi feito, quando, por quem e com que resultado. Filtros e exportação para CSV.
+- **Resiliência:** quando o WSL trava, o app não trava. Ele avisa, continua mostrando a última leitura e pode reiniciar o WSL.
 - **Atalhos:** portas, comandos salvos e aliases. Ctrl+K busca comandos, repositórios e páginas.
 
 A interface está em inglês e em português do Brasil. Segue o idioma e o tema do Windows, ou os escolhidos em Configurações.
@@ -34,7 +35,7 @@ Comandos e aliases usam o shell do usuário: `bash`, `zsh`, `sh`, `dash`, `ash`,
 ## Quando ele inicia o WSL
 
 - **Monitoramento:** nunca.
-- **Páginas e ações:** pergunta antes de iniciar uma distribuição parada.
+- **Páginas e ações:** pergunta antes de iniciar uma distribuição parada. Consumo e Portas são lidos antes só se ela já estiver ligada e a janela estiver em uso.
 - **Iniciar com o Windows:** inicia as distribuições que você escolher, uma vez, quando o app abre.
 - **Backup automático:** inicia o WSL quando o backup está no prazo e o WSL está desligado.
 - **Cópia automática de arquivos:** só roda com a distribuição ligada.
@@ -46,7 +47,7 @@ Requer Windows 11 e WSL 2. Os comandos rodam no terminal do app, ou no que você
 Baixe o instalador na [versão mais recente](https://github.com/marcelo-roman/distrodeck/releases/latest): `x64` para a maioria dos computadores, `arm64` para Windows em ARM.
 Não exige permissão de administrador.
 
-Os instaladores não são assinados: o Windows pode mostrar um aviso do SmartScreen. Os hashes estão em `SHA256SUMS.txt`.
+Os instaladores ainda não são assinados: o Windows pode mostrar um aviso do SmartScreen. Veja a [política de assinatura de código](docs/code-signing.pt-BR.md). Os hashes estão em `SHA256SUMS.txt`.
 
 Opcionais:
 
@@ -55,7 +56,7 @@ Opcionais:
 
 ## Privacidade
 
-- Sem telemetria e sem conta.
+- Sem conta. Estatísticas anônimas de uso só se você disser sim, e você pode ver [tudo o que é enviado](docs/privacy.pt-BR.md).
 - Configurações e histórico ficam em `%APPDATA%\Distrodeck`. As senhas são criptografadas pelo Windows para o seu usuário.
 - As cópias de arquivos vão só para o destino que você escolher.
 - Uma vez por dia, o app consulta no GitHub o número da versão mais recente. Não envia nada sobre você, e pode ser desligado em Configurações.

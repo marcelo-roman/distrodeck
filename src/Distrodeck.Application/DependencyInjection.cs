@@ -4,6 +4,7 @@ using Distrodeck.Application.Backups;
 using Distrodeck.Application.Commands;
 using Distrodeck.Application.Distributions;
 using Distrodeck.Application.Snapshots;
+using Distrodeck.Application.Statistics;
 using Distrodeck.Application.Tools;
 using Distrodeck.Application.Updates;
 using Distrodeck.Application.VirtualMachine;
@@ -24,6 +25,7 @@ public static class DependencyInjection
         .AddSingleton<CommandService>()
         .AddSingleton<VmWatcher>()
         .AddSingleton<DistributionMonitor>()
+        .AddBackgroundJob<WslConnection>()
         .AddSingleton<BackgroundJobs>()
         .AddBackgroundJob<UsageRecorder>()
         .AddBackgroundJob<WslObserver>()
@@ -31,6 +33,7 @@ public static class DependencyInjection
         .AddSingleton<BackupService>()
         .AddSingleton<TemplateService>()
         .AddSingleton<SnapshotService>()
+        .AddBackgroundJob<StatisticsRecorder>()
         .AddBackgroundJob<UpdateChecker>();
 
     public static IServiceCollection AddBackgroundJob<T>(this IServiceCollection services) where T : class, IBackgroundJob => services

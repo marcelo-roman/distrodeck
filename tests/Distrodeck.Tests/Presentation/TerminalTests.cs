@@ -33,8 +33,8 @@ public sealed class TerminalTests
         _workspaces = new(new PresentationTests.EmptyWorkspaceGateway(), _settings, _audit, TimeProvider.System);
         List<string> calls = [];
         var distributions = new DistributionService(
-            new FakeDistributionGateway(Fakes.Distribution("Ubuntu", isDefault: true)), new FakeDiskSpace(1), new FakeVirtualDisk(calls), new FakeMaintenanceGateway(calls), _settings, _audit);
-        var session = new DistributionSession(distributions, _workspaces, new VmWatcher(new PresentationTests.FakeVm(), new FixedLimits(), _settings, TimeProvider.System), _settings, _dialogs, _notifier);
+            new FakeDistributionGateway(Fakes.Distribution("Ubuntu", isDefault: true)), new FakeDiskSpace(1), new FakeVirtualDisk(calls), new FakeMaintenanceGateway(calls), _settings, _audit, TimeProvider.System);
+        var session = new DistributionSession(distributions, _workspaces, new VmWatcher(new PresentationTests.FakeVm(), new FixedLimits(), _settings, TimeProvider.System), new(new FakeProbe(), TimeProvider.System), _settings, _dialogs, _notifier);
         var commands = new CommandService([new FakeLauncher(), new FakeLauncher(CommandTarget.Root), new FakeLauncher(CommandTarget.Windows)], _settings);
         _panel = new(_host, commands, session, _settings, _desktop, _dialogs, new PresentationTests.FakeClipboard(), _files, _notifier);
     }

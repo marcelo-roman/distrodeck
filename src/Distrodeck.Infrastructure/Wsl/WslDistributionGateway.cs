@@ -14,6 +14,7 @@ internal sealed class WslDistributionGateway(WslCli cli) : IDistributionGateway
     private const string RegistryPath = @"Software\Microsoft\Windows\CurrentVersion\Lxss";
     private const string PartialFilePrefix = "partial-";
 
+    private static readonly TimeSpan ListTimeout = TimeSpan.FromSeconds(10);
     private static readonly TimeSpan PowerOff = TimeSpan.FromSeconds(10);
     private static readonly TimeSpan ShortOperation = TimeSpan.FromMinutes(1);
     private static readonly TimeSpan LongOperation = TimeSpan.FromHours(6);
@@ -31,18 +32,18 @@ internal sealed class WslDistributionGateway(WslCli cli) : IDistributionGateway
     {
         try
         {
-            return OutputParser.Lines(await cli.RunAsync(["--list", "--running", "--quiet"])).Select(l => l.Trim()).ToHashSet();
+            return OutputParser.Names(await cli.ReadAsync(WslArguments.ListRunning, ListTimeout)).ToHashSet();
         }
-        catch (WslException e) when (e is not WslTimeoutException)
+        catch (WslException e) when (e is not (WslTimeoutException or WslNotRespondingException))
         {
             return new HashSet<string>(); // wsl.exe fails when nothing is running
         }
     }
 
     public async Task<IReadOnlyList<OnlineDistribution>> GetOnlineCatalogAsync() =>
-        OutputParser.OnlineCatalog(await cli.RunAsync(["--list", "--online"]));
+        OutputParser.OnlineCatalog(await cli.ReadAsync(["--list", "--online"]));
 
-    public Task InstallAsync(string onlineId, string name) => cli.RunAsync(["--install", onlineId, "--name", name, "--no-launch"], LongOperation);
+    public Task InstallAsync(string onlineId, string name) => cli.ManageAsync(["--install", onlineId, "--name", name, "--no-launch"], LongOperation);
 
     public Task CreateUserAsync(string name, string user, string password) =>
         cli.RunScriptAsync(name, ShellScripts.CreateUser(user, password), ShortOperation, asRoot: true);
@@ -63,20 +64,37 @@ internal sealed class WslDistributionGateway(WslCli cli) : IDistributionGateway
     public async Task<long> GetDiskCapacityAsync(string name) =>
         long.Parse(await cli.RunScriptAsync(name, ShellScripts.ReadDiskCapacity, ShortOperation), CultureInfo.InvariantCulture);
 
-    public Task ResizeDiskAsync(string name, int gigabytes) => cli.RunAsync(["--manage", name, "--resize", $"{gigabytes}GB"], LongOperation);
+    public Task ResizeDiskAsync(string name, int gigabytes) => cli.ManageAsync(["--manage", name, "--resize", $"{gigabytes}GB"], LongOperation);
 
     public Task StartAsync(string name) => cli.RunInAsync(name, ["true"], ShortOperation);
 
     public Task SetDefaultAsync(string name) => cli.RunAsync(["--set-default", name]);
 
-    public Task TerminateAsync(string name) => cli.RunAsync(["--terminate", name], ShortOperation);
+    public Task TerminateAsync(string name) => cli.RecoverAsync(["--terminate", name], ShortOperation);
 
-    public Task ShutdownAsync() => cli.RunAsync(["--shutdown"], ShortOperation);
+    public async Task ShutdownAsync(bool isForced = false)
+    {
+        if (!isForced || !await TryForceShutdownAsync()) await cli.RecoverAsync(["--shutdown"], ShortOperation);
+    }
+
+    // The older versions of WSL do not know how to force it.
+    private async Task<bool> TryForceShutdownAsync()
+    {
+        try
+        {
+            await cli.RecoverAsync(["--shutdown", "--force"], ShortOperation);
+            return true;
+        }
+        catch (WslException e) when (e is not WslTimeoutException)
+        {
+            return false;
+        }
+    }
 
     public async Task UnregisterAsync(string name)
     {
         if ((await GetRunningNamesAsync()).Contains(name)) await PowerOffAsync(name);
-        await cli.RunAsync(["--unregister", name], TimeSpan.FromMinutes(10));
+        await cli.ManageAsync(["--unregister", name], TimeSpan.FromMinutes(10));
     }
 
     // WSL gives systemd ten seconds to stop, and no command for any distribution runs in the meantime. One that turned itself off
@@ -85,14 +103,14 @@ internal sealed class WslDistributionGateway(WslCli cli) : IDistributionGateway
     {
         try
         {
-            await cli.RunScriptAsync(name, ShellScripts.PowerOff, PowerOff, asRoot: true);
+            await cli.TryScriptAsync(name, ShellScripts.PowerOff, PowerOff, asRoot: true);
         }
         catch (WslException)
         {
         }
     }
 
-    public Task MoveAsync(string name, string folder) => cli.RunAsync(["--manage", name, "--move", folder], LongOperation);
+    public Task MoveAsync(string name, string folder) => cli.ManageAsync(["--manage", name, "--move", folder], LongOperation);
 
     public async Task ExportAsync(string name, string filePath)
     {
@@ -100,7 +118,7 @@ internal sealed class WslDistributionGateway(WslCli cli) : IDistributionGateway
         File.Delete(partial);
         try
         {
-            await cli.RunAsync(WslArguments.Export(name, partial, BackupFormat.FromPath(filePath)), LongOperation);
+            await cli.ManageAsync(WslArguments.Export(name, partial, BackupFormat.FromPath(filePath)), LongOperation);
             File.Move(partial, filePath, overwrite: true);
         }
         finally
@@ -110,9 +128,9 @@ internal sealed class WslDistributionGateway(WslCli cli) : IDistributionGateway
     }
 
     public Task ImportAsync(string name, string filePath) =>
-        InNewFolderAsync(name, folder => cli.RunAsync(WslArguments.Import(name, folder, filePath), LongOperation));
+        InNewFolderAsync(name, folder => cli.ManageAsync(WslArguments.Import(name, folder, filePath), LongOperation));
 
-    public Task ImportInPlaceAsync(string name, string filePath) => cli.RunAsync(["--import-in-place", name, filePath], ShortOperation);
+    public Task ImportInPlaceAsync(string name, string filePath) => cli.ManageAsync(["--import-in-place", name, filePath], ShortOperation);
 
     public Task CloneAsync(string name, string newName) => InNewFolderAsync(newName, async folder =>
     {

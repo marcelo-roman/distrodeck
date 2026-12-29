@@ -30,13 +30,31 @@ public abstract partial class ListPageViewModel : PageViewModel
 
     public TableViewModel? Table
     {
-        get;
+        get => SelectedTab?.Table ?? field;
         protected init
         {
             field = value;
             if (value is not null) value.Changed += (_, _) => Refresh();
         }
     }
+
+    public IReadOnlyList<PageTab> Tabs
+    {
+        get;
+        protected init
+        {
+            field = value;
+            foreach (var tab in value) tab.Table.Changed += (_, _) => Refresh();
+            SelectedTab = value[0];
+        }
+    } = [];
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Table), nameof(FilterLabel))]
+    public partial PageTab? SelectedTab { get; private set; }
+
+    public IEnumerable<(string Name, TableViewModel Table)> Tables =>
+        Tabs.Count > 0 ? Tabs.Select(t => ($"{GetType().Name}.{t.Key}", t.Table)) : Table is { } table ? [(GetType().Name, table)] : [];
 
     public abstract string SearchPrompt { get; }
 
@@ -80,6 +98,19 @@ public abstract partial class ListPageViewModel : PageViewModel
     protected bool Matches(params ReadOnlySpan<string?> texts) => Formatting.Matches(SearchText, texts);
 
     protected static ActionViewModel Action(string label, string glyph, ICommand command) => new(label, glyph, command);
+
+    [RelayCommand]
+    private void SelectTab(PageTab tab)
+    {
+        SelectedTab = tab;
+        Refresh();
+    }
+
+    partial void OnSelectedTabChanged(PageTab? oldValue, PageTab? newValue)
+    {
+        oldValue?.IsSelected = false;
+        newValue?.IsSelected = true;
+    }
 
     partial void OnSearchTextChanged(string value)
     {

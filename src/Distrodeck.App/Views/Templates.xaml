@@ -96,7 +96,7 @@
     <DockPanel>
       <controls:IconTile Glyph="{Binding Glyph}" Logo="{Binding Logo}" Image="{Binding Image}" Width="32" Height="32" Margin="0,0,12,0" />
       <StackPanel VerticalAlignment="Center">
-        <TextBlock Text="{Binding Name}" ToolTip="{Binding Name}" Style="{StaticResource BodyText}" />
+        <TextBlock Text="{Binding Name}" ToolTip="{Binding Hint}" Style="{StaticResource BodyText}" />
         <TextBlock Text="{Binding Description}" ToolTip="{Binding Description}" Visibility="{Binding Description, Converter={StaticResource TextToVisibility}}" Style="{StaticResource CaptionText}" Margin="0,1,0,0" />
       </StackPanel>
     </DockPanel>
@@ -113,7 +113,26 @@
     </DataTemplate.Triggers>
   </DataTemplate>
 
-  <controls:TableCellSelector x:Key="TableCells" Name="{StaticResource NameCell}" Value="{StaticResource ValueCell}" />
+  <DataTemplate x:Key="IconsCell" DataType="{x:Type tables:TableCell}">
+    <ItemsControl ItemsSource="{Binding Icons}" VerticalAlignment="Center" Focusable="False" AutomationProperties.Name="{Binding Text}">
+      <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate DataType="{x:Type tables:TableIcon}"><controls:IconTile Logo="{Binding Logo}" Letters="{Binding Letters}" ToolTip="{Binding Name}" Width="26" Height="26" Margin="0,0,6,0" AutomationProperties.Name="{Binding Name}" /></DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+  </DataTemplate>
+
+  <DataTemplate x:Key="MeterCell" DataType="{x:Type tables:TableCell}">
+    <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+      <TextBlock Text="{Binding Text}" FontSize="13" TextTrimming="CharacterEllipsis" />
+      <controls:Meter x:Name="Meter" Share="{Binding Share}" Height="4" Margin="0,5,0,0" Fill="{DynamicResource AccentFillColorDefaultBrush}" Track="{DynamicResource ControlStrokeColorDefaultBrush}" />
+    </StackPanel>
+    <DataTemplate.Triggers>
+      <DataTrigger Binding="{Binding IsHigh}" Value="True"><Setter TargetName="Meter" Property="Fill" Value="{StaticResource WarningBrush}" /></DataTrigger>
+    </DataTemplate.Triggers>
+  </DataTemplate>
+
+  <controls:TableCellSelector x:Key="TableCells" Name="{StaticResource NameCell}" Value="{StaticResource ValueCell}" Icons="{StaticResource IconsCell}" Meter="{StaticResource MeterCell}" />
 
   <DataTemplate x:Key="TableRowTemplate" DataType="{x:Type pages:RowViewModel}">
     <DockPanel>

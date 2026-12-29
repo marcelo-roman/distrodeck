@@ -14,12 +14,13 @@ using Distrodeck.Presentation.Distributions;
 using Distrodeck.Presentation.Notifications;
 using Distrodeck.Presentation.Pages;
 using Distrodeck.Presentation.Resources;
+using Distrodeck.Presentation.Statistics;
 
 namespace Distrodeck.Presentation.Home;
 
 public sealed partial class HomeViewModel(
     VmWatcher watcher, DistributionMonitor monitor, UsageRecorder usage, DistributionSession session, CommandService commands, CommandRunner runner, ContainerListViewModel containers,
-    IVmConfiguration configuration, IDiskSpace diskSpace, IDesktop desktop, Notifier notifier) : PageViewModel
+    IVmConfiguration configuration, IDiskSpace diskSpace, IDesktop desktop, StatisticsViewModel statistics, Notifier notifier) : PageViewModel
 {
     private const double UnlimitedChartMargin = 1.2;
     private const string NotMeasured = "—";
@@ -29,6 +30,7 @@ public sealed partial class HomeViewModel(
     public override string Title => Strings.Home;
     public override string Glyph => Glyphs.Home;
     public ContainerListViewModel Containers { get; } = containers;
+    public StatisticsViewModel Statistics { get; } = statistics;
 
     [ObservableProperty] public partial bool IsOn { get; private set; }
     [ObservableProperty] public partial bool IsWslOn { get; private set; }
@@ -72,7 +74,7 @@ public sealed partial class HomeViewModel(
 
     private async Task MeasureAsync()
     {
-        if (_isMeasuring || !IsOn || session.SelectedName is not { } name) return;
+        if (_isMeasuring || !IsOn || !session.IsResponding || session.SelectedName is not { } name) return;
         _isMeasuring = true;
         try
         {

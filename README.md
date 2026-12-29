@@ -12,7 +12,7 @@ Windows 11 app to monitor, back up and manage WSL distributions.
 
 ## Features
 
-- **Usage:** memory and CPU by project, container and program. Idle hours in the last 7 days.
+- **Usage:** memory and CPU by program, project and container, with names and logos people know. End, stop, read the logs or open the folder from there. Idle hours in the last 7 days.
 - **File copies:** encrypted and incremental, to a folder, such as one on another disk. Restore a file, a folder or everything.
 - **Backups:** one or more whole distributions, on a schedule. Each backup is read back before old ones are deleted.
 - **Cleanup:** caches, `node_modules` of idle projects, `Zone.Identifier` files and the virtual disk.
@@ -20,11 +20,12 @@ Windows 11 app to monitor, back up and manage WSL distributions.
 - **Profiles:** switch the memory and processor limits of WSL, its network and when it returns memory.
 - **Health:** checks DNS, clock, interop, Docker, file watchers and disk space. Fixes clock, interop, Docker and file watchers.
 - **Distributions:** create, clone, open, restart, stop, export, import, move, increase the disk and delete. Each one can have a note and start with Windows. Those of Docker Desktop, Rancher Desktop and Podman are protected.
-- **Repositories:** branch, language and last use of each Git repository. Opens it in the editor, terminal or browser.
+- **Repositories:** branch, languages and last use of each Git repository. Opens it in the editor, terminal or browser.
 - **Tools:** installs, updates and removes Docker, kubectl, Node.js, Go, .NET, Terraform and others. Works with `apt`, `dnf`, `pacman`, `zypper` and `apk`.
 - **Updates:** new versions of the app, of WSL, of the tools and of the packages of the distribution, in one page.
 - **Terminal:** built into the window, with tabs, search and the logs of containers and of the system. Ctrl+J opens it.
 - **Audit:** what was done, when, by whom and with what result. Filters and export to CSV.
+- **Resilience:** when WSL hangs, the app does not. It says so, keeps showing the last reading and can restart WSL.
 - **Shortcuts:** ports, saved commands and aliases. Ctrl+K searches commands, repositories and pages.
 
 The interface is in English or Brazilian Portuguese. It follows the language and the theme of Windows, or the ones chosen in Settings.
@@ -34,7 +35,7 @@ Commands and aliases use the shell of the user: `bash`, `zsh`, `sh`, `dash`, `as
 ## When it starts WSL
 
 - **Monitoring:** never.
-- **Pages and actions:** asks before starting a stopped distribution.
+- **Pages and actions:** asks before starting a stopped distribution. Usage and Ports are read ahead only if it is already on and the window is in use.
 - **Start with Windows:** starts the distributions you choose, once, when the app opens.
 - **Automatic backup:** starts WSL when the backup is due and WSL is off.
 - **Automatic file copy:** runs only while the distribution is on.
@@ -46,7 +47,7 @@ Requires Windows 11 and WSL 2. Commands run in the terminal of the app, or in th
 Download the installer from the [latest release](https://github.com/marcelo-roman/distrodeck/releases/latest): `x64` for most computers, `arm64` for Windows on ARM.
 It needs no administrator rights.
 
-The installers are not signed: Windows may show a SmartScreen warning. Hashes are in `SHA256SUMS.txt`.
+The installers are not signed yet: Windows may show a SmartScreen warning. See the [code signing policy](docs/code-signing.md). Hashes are in `SHA256SUMS.txt`.
 
 Optional:
 
@@ -55,7 +56,7 @@ Optional:
 
 ## Privacy
 
-- No telemetry and no account.
+- No account. Anonymous usage statistics only if you say yes, and you can see [everything that is sent](docs/privacy.md).
 - Settings and history stay in `%APPDATA%\Distrodeck`. Passwords are encrypted by Windows for your user.
 - File copies go only to the destination you choose.
 - Once a day, the app asks GitHub for the number of the latest version. It sends nothing about you, and can be turned off in Settings.

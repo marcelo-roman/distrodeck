@@ -131,21 +131,6 @@ public sealed class HomeTests : IDisposable
         _home.Open();
     }
 
-    private sealed class FakeActivity : IActivityGateway
-    {
-        public List<string> Measured { get; } = [];
-
-        public Task<DistributionLoad> MeasureAsync(string distribution)
-        {
-            Measured.Add(distribution);
-            return Task.FromResult(new DistributionLoad(distribution == "Ubuntu" ? 2L << 30 : 1L << 30, 1));
-        }
-
-        public Task<ActivitySnapshot> ReadAsync(string distribution) => Task.FromResult(new ActivitySnapshot([], []));
-        public Task<PortsSnapshot> ReadPortsAsync(string distribution) => Task.FromResult(new PortsSnapshot([], ""));
-        public Task EndProcessAsync(string distribution, int id, string name) => Task.CompletedTask;
-    }
-
     private sealed class NoContainers : IContainerGateway
     {
         public Task<IReadOnlyList<Container>> GetContainersAsync(string distribution) => Task.FromResult<IReadOnlyList<Container>>([]);

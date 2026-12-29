@@ -26,6 +26,8 @@ public sealed class UserSettings
 
     public Dictionary<string, DistributionPreferences> Preferences { get; set; } = [];
 
+    public Dictionary<string, TablePreferences> Tables { get; set; } = [];
+
     public bool NotifyNewVersion { get; set; } = true;
     public string? AnnouncedVersion { get; set; }
 
@@ -39,6 +41,9 @@ public sealed class UserSettings
     public double TerminalHeight { get; set; } = 300;
 
     public int AuditDays { get; set; } = 90;
+
+    // Null until the user answers.
+    public bool? SharesStatistics { get; set; }
 
     public void RestorePreferences()
     {

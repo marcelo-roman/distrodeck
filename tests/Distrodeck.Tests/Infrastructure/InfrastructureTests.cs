@@ -65,7 +65,7 @@ public sealed class InfrastructureTests : IDisposable
     private string ToolsWithoutEngines()
     {
         var folder = Directory.CreateDirectory($"{_home}/tools").FullName;
-        foreach (var tool in new[] { "sh", "sed", "grep", "timeout", "cat" })
+        foreach (var tool in new[] { "sh", "sed", "grep", "timeout", "cat", "mktemp", "rm", "awk", "find", "sort", "head", "cut", "stat", "tr", "getconf", "sleep", "xargs" })
         {
             if (!File.Exists($"{folder}/{tool}")) File.CreateSymbolicLink($"{folder}/{tool}", $"/usr/bin/{tool}");
         }
@@ -76,7 +76,7 @@ public sealed class InfrastructureTests : IDisposable
     [Fact]
     public void Container_usage_is_read() =>
         Assert.Equal([new("web", 1_658_847, 0.005), new("job", 213_000, 0.0095, ContainerEngine.Podman)],
-            ContainerParser.Usage("Docker\tweb\t1.582MiB / 62.67GiB\t0.50%\nPodman\tjob\t213kB / 67.29GB\t0.95%\nnoise\n"));
+            ContainerParser.Usage("#Docker\tweb\t1.582MiB / 62.67GiB\t0.50%\n1\tsh\tme\t10\t0\t/\tsh\n#Podman\tjob\t213kB / 67.29GB\t0.95%\n#noise\n"));
 
     [Fact]
     public void Online_catalog_skips_the_text_before_the_table() =>
@@ -302,13 +302,42 @@ public sealed class InfrastructureTests : IDisposable
         Assert.All(processes, p => Assert.InRange(p.Cores, 0, Environment.ProcessorCount + 1));
     }
 
+    [Theory]
+    [InlineData("bash")]
+    [InlineData("sh")]
+    public void Containers_without_a_known_group_are_measured_by_the_engine(string shell)
+    {
+        Directory.CreateDirectory($"{_home}/bin");
+        var path = $"{_home}/bin/docker";
+        File.WriteAllText(path, "#!/bin/sh\ncase $1 in\n  --version) echo Docker ;;\n  ps) printf 'Docker\\t%064d\\tweb\\tnginx:1\\n' 7 ;;\n  stats) printf '#Docker\\tweb\\t12.5MiB / 1GiB\\t150.0%%\\n' ;;\nesac\n");
+        Run($"chmod +x '{path}'");
+
+        var (exitCode, output) = Run($"PATH={_home}/bin:{ToolsWithoutEngines()}\n" + ShellScripts.ReadActivity, shell);
+        Assert.Equal(0, exitCode);
+        Assert.Equal([new("web", 12_800L << 10, 1.5)], ContainerParser.Usage(output));
+        Assert.Contains(ActivityParser.Processes(output), p => p.Id == Environment.ProcessId);
+    }
+
+    [Theory]
+    [InlineData("bash")]
+    [InlineData("sh")]
+    public void Language_is_the_one_of_most_files_in_git(string shell)
+    {
+        CreateRepository("api", "src/a.cs", "src/b.cs", "src/c.cs", "readme.md", "x.ts");
+        CreateRepository("mixed", "a.ts", "b.tsx", "c.py", "d.py", "e.go", "f.ts");
+        CreateRepository("scripts", "a.sh", "b.sh", "c.css");
+        CreateRepository("notes", "a.md");
+        var projects = OutputParser.Projects(Run(ShellScripts.ReadProjects(ProjectsFolder.Default), shell).Output);
+        Assert.Equal(["api: .NET, TypeScript", "mixed: TypeScript, Python", "notes: ", "scripts: Shell"], projects.Select(p => $"{p.Path}: {string.Join(", ", p.Languages)}"));
+    }
+
     [Fact]
     public void Only_the_process_with_the_expected_name_is_ended()
     {
         using var target = Process.Start("sleep", "60");
-        Assert.NotEqual(0, Run(ShellScripts.EndProcess(target.Id, "other")).ExitCode);
+        Assert.NotEqual(0, Run(ShellScripts.EndProcesses([(target.Id, "other")])).ExitCode);
         Assert.False(target.HasExited);
-        Assert.Equal(0, Run(ShellScripts.EndProcess(target.Id, "sleep")).ExitCode);
+        Assert.Equal(0, Run(ShellScripts.EndProcesses([(1, "other"), (target.Id, "sleep")])).ExitCode);
         Assert.True(target.WaitForExit(5000));
     }
 
@@ -364,7 +393,7 @@ public sealed class InfrastructureTests : IDisposable
     [InlineData("sh")]
     public void Error_of_a_script_is_shown_in_its_place(string shell)
     {
-        Assert.NotEqual(0, Run($"exec 2>&1\n{ShellScripts.EndProcess(1, "other")}", shell).ExitCode);
+        Assert.NotEqual(0, Run($"exec 2>&1\n{ShellScripts.EndProcesses([(1, "other")])}", shell).ExitCode);
         var (exitCode, output) = Run($"exec 2>&1\n{ShellScripts.RemoveTool("k9s", "/nowhere/100%s")}", shell);
         Assert.Equal(1, exitCode);
         Assert.Contains("✗ /nowhere/100%s: ", output);
@@ -515,6 +544,18 @@ public sealed class InfrastructureTests : IDisposable
     [Fact]
     public void Disk_path_cannot_inject_diskpart_commands() =>
         Assert.Throws<ArgumentException>(() => Infrastructure.Machine.VirtualDisk.BuildScript("C:\\a\"\r\nclean"));
+
+    private void CreateRepository(string name, params string[] files)
+    {
+        var folder = $"{_home}/projects/{name}";
+        foreach (var file in files)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName($"{folder}/{file}")!);
+            File.WriteAllText($"{folder}/{file}", "");
+        }
+
+        Assert.Equal(0, Run($"cd '{folder}' && git init -q . && git add .").ExitCode);
+    }
 
     private void CreateProject(string name, bool isIdle)
     {

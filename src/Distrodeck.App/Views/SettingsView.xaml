@@ -66,6 +66,12 @@
         <controls:SettingCard Style="{StaticResource SettingCard}" Glyph="&#xE81C;" Title="{x:Static res:Strings.AuditKept}">
           <ComboBox ItemsSource="{Binding AuditPeriods}" SelectedValuePath="Value" SelectedValue="{Binding AuditDays}" Width="120" AutomationProperties.Name="{x:Static res:Strings.AuditKept}" />
         </controls:SettingCard>
+        <controls:SettingCard Style="{StaticResource SettingCard}" Glyph="&#xE9D9;" Title="{x:Static res:Strings.StatisticsShare}" Detail="{x:Static res:Strings.StatisticsDetail}" Visibility="{Binding Statistics.IsAvailable, Converter={StaticResource BoolToVisibility}}">
+          <StackPanel Orientation="Horizontal">
+            <Button Content="{x:Static res:Strings.StatisticsReadMore}" Command="{Binding Statistics.ReadMoreCommand}" Margin="0,0,16,0" />
+            <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding Statistics.IsOn}" AutomationProperties.Name="{x:Static res:Strings.StatisticsShare}" />
+          </StackPanel>
+        </controls:SettingCard>
         <controls:SettingCard Style="{StaticResource SettingCard}" Glyph="&#xE838;" Title="{x:Static res:Strings.DataFolder}" Detail="{x:Static res:Strings.DataFolderDetail}">
           <Button Content="{x:Static res:Strings.OpenFolder}" Command="{Binding OpenDataFolderCommand}" />
         </controls:SettingCard>

@@ -31,7 +31,23 @@ flowchart LR
 
 ## Assinatura
 
-Os instaladores não são assinados. O SmartScreen pode mostrar um aviso na primeira execução.
+O workflow assina o app, o desinstalador e o instalador quando o repositório tem um certificado na [SignPath](https://signpath.org). Sem ele, gera tudo sem assinatura e o SmartScreen pode mostrar um aviso. Veja a [política de assinatura de código](code-signing.pt-BR.md).
+
+Para ligar:
+
+1. [Inscreva o projeto](https://signpath.org/apply) na SignPath Foundation, gratuita para código aberto. É preciso ter autenticação em dois fatores no GitHub e na SignPath.
+2. Na SignPath, crie o projeto `distrodeck`, a política de assinatura `release-signing` e as configurações de artefato `app` e `setup`, a partir dos arquivos em [`installer/signpath`](../installer/signpath). Ligue o projeto ao GitHub como sistema de build confiável.
+3. No repositório, crie a variável `SIGNPATH_ORGANIZATION_ID` e o segredo `SIGNPATH_API_TOKEN`.
+
+A release passa a esperar duas aprovações na SignPath: a do app e a do instalador. O job falha se algum arquivo ficar sem assinatura válida. Um certificado novo ainda precisa ganhar reputação, então o SmartScreen pode avisar nos primeiros downloads assinados.
+
+## Estatísticas
+
+A variável `STATISTICS_KEY` do repositório tem a chave do app no [Aptabase](https://aptabase.com). Sem ela, o app não pergunta nem envia nada. O que pode ser enviado está em [Privacidade](privacy.pt-BR.md).
+
+`scripts/downloads.sh` mostra quantas vezes cada arquivo foi baixado.
+
+## Atestado
 
 Com o repositório público, cada arquivo também recebe um [atestado de build](https://docs.github.com/actions/security-for-github-actions/using-artifact-attestations). Para verificar:
 

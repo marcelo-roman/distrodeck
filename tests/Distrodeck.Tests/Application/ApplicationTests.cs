@@ -168,7 +168,7 @@ public class ApplicationTests
     }
 
     private DistributionService CreateService(FakeDistributionGateway gateway, long freeBytes = 1000) =>
-        new(gateway, new FakeDiskSpace(freeBytes), new FakeVirtualDisk(gateway.Calls), new FakeMaintenanceGateway(gateway.Calls), _settings, new(new FakeAuditStore(), _settings, TimeProvider.System));
+        new(gateway, new FakeDiskSpace(freeBytes), new FakeVirtualDisk(gateway.Calls), new FakeMaintenanceGateway(gateway.Calls), _settings, new(new FakeAuditStore(), _settings, TimeProvider.System), TimeProvider.System);
 
     private sealed class IdleMonitor : IVmMonitor
     {

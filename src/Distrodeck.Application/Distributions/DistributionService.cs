@@ -8,8 +8,15 @@ using Distrodeck.Domain.Distributions;
 
 namespace Distrodeck.Application.Distributions;
 
-public sealed class DistributionService(IDistributionGateway gateway, IDiskSpace diskSpace, IVirtualDisk virtualDisk, IMaintenanceGateway maintenance, ISettingsStore settings, AuditTrail audit)
+public sealed class DistributionService(IDistributionGateway gateway, IDiskSpace diskSpace, IVirtualDisk virtualDisk, IMaintenanceGateway maintenance, ISettingsStore settings, AuditTrail audit, TimeProvider clock)
 {
+    private static readonly TimeSpan CatalogMaximumAge = TimeSpan.FromHours(1);
+
+    private IReadOnlyList<OnlineDistribution> _catalog = [];
+    private DateTimeOffset _catalogReadAt;
+
+    public IReadOnlyList<Distribution> GetRegistered() => gateway.ReadRegistered();
+
     public async Task<IReadOnlyList<Distribution>> GetAllAsync(bool isVmRunning)
     {
         var registered = gateway.ReadRegistered();
@@ -18,13 +25,19 @@ public sealed class DistributionService(IDistributionGateway gateway, IDiskSpace
         return [.. registered.Select(d => d with { IsRunning = running.Contains(d.Name) })];
     }
 
-    public Task<IReadOnlyList<OnlineDistribution>> GetOnlineCatalogAsync() => gateway.GetOnlineCatalogAsync();
-
-    public Task ShutdownAsync() => audit.TrackAsync(AuditAction.WslShutDown, "", TurnWslOffAsync);
-
-    public Task RestartWslAsync(string name) => audit.TrackAsync(AuditAction.WslRestarted, "", async () =>
+    public async Task<IReadOnlyList<OnlineDistribution>> GetOnlineCatalogAsync()
     {
-        await TurnWslOffAsync();
+        if (_catalog.Count > 0 && clock.GetUtcNow() - _catalogReadAt < CatalogMaximumAge) return _catalog;
+        _catalog = await gateway.GetOnlineCatalogAsync();
+        _catalogReadAt = clock.GetUtcNow();
+        return _catalog;
+    }
+
+    public Task ShutdownAsync(bool isForced = false) => audit.TrackAsync(AuditAction.WslShutDown, "", () => TurnWslOffAsync(isForced));
+
+    public Task RestartWslAsync(string name, bool isForced = false) => audit.TrackAsync(AuditAction.WslRestarted, "", async () =>
+    {
+        await TurnWslOffAsync(isForced);
         await gateway.StartAsync(name);
     });
 
@@ -140,10 +153,10 @@ public sealed class DistributionService(IDistributionGateway gateway, IDiskSpace
         if (distribution.ManagedBy is { } owner) throw new ManagedDistributionException(owner);
     }
 
-    private async Task TurnWslOffAsync()
+    private async Task TurnWslOffAsync(bool isForced = false)
     {
         audit.ExpectShutdown();
-        await gateway.ShutdownAsync();
+        await gateway.ShutdownAsync(isForced);
     }
 
     private async Task ReleaseDiskAsync(Distribution distribution)

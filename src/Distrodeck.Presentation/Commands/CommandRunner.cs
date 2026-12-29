@@ -3,6 +3,7 @@ using Distrodeck.Application.Commands;
 using Distrodeck.Application.Settings;
 using Distrodeck.Domain.Audit;
 using Distrodeck.Domain.Commands;
+using Distrodeck.Domain.Workspaces;
 using Distrodeck.Presentation.Common;
 using Distrodeck.Presentation.Distributions;
 using Distrodeck.Presentation.Notifications;
@@ -31,6 +32,9 @@ public sealed class CommandRunner(CommandService commands, DistributionSession s
         if (settings.Current.RunsCommandsInside) panel.ShowLog(title, distribution, text, target);
         else await OpenAsync(title, distribution, new(text, target));
     }
+
+    public Task FollowLogsAsync(ContainerEngine engine, string container) => FollowAsync(
+        Strings.LogsTitle.With(container), $"{engine.Command()} logs --tail 200 -f {container}", engine is ContainerEngine.Wsl ? CommandTarget.Windows : CommandTarget.Linux);
 
     public async Task RunAsync(string title, string distribution, TerminalStep step, AuditAction action, string? target = null, string detail = "")
     {

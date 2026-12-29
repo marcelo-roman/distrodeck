@@ -20,18 +20,18 @@ internal static class ShellScripts
     public static string InstallRunner { get; } = $"DETECT_SHELL='{ToBase64(Load("detect-shell.sh"))}'\n" + Load("install-runner.sh");
     public static string RunCommand(string command) => $"COMMAND='{ToBase64(command)}'\n" + WithShellDetection("run-command.sh");
 
-    public static string ReadActivity { get; } = Load("read-activity.sh");
+    public static string ReadActivity { get; } = Load("container-engines.sh") + Load("read-activity.sh");
     public static string ReadLoad { get; } = Load("read-load.sh");
     public static string ReadPorts => LoadMessages() + Load("read-ports.sh");
     public static string ReadCleanup(string projectsFolder) => $"IDLE_DAYS={CleanupItem.IdleProjectDays}\n" + WithProjectsFolder(projectsFolder, "read-cleanup.sh");
     public static string ReadHealth { get; } = WindowsDrives + Load("read-health.sh");
 
     public static string ReadContainers { get; } = Load("container-engines.sh") + Load("read-containers.sh");
-    public static string ReadContainerUsage { get; } = Load("container-engines.sh") + Load("read-container-usage.sh");
 
     public static string ReadDiskCapacity { get; } = "device=$(df -P / | awk 'NR == 2 { print $1 }')\nsectors=$(cat \"/sys/class/block/${device##*/}/size\") && echo $((sectors * 512))";
 
-    public static string EndProcess(int id, string name) => $"ID={id}\nNAME='{ToBase64(name)}'\n" + LoadMessages() + Load("end-process.sh");
+    public static string EndProcesses(IReadOnlyList<(int Id, string Name)> processes) =>
+        $"PROCESSES='{string.Join(' ', processes.Select(p => $"{p.Id}:{ToBase64(p.Name)}"))}'\n" + LoadMessages() + Load("end-processes.sh");
 
     public static string CreateUser(string user, string password) => $"LOGIN='{ToBase64(user)}'\nPASSWORD='{ToBase64(password)}'\n" + Load("create-user.sh");
 

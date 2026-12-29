@@ -9,7 +9,7 @@ internal sealed class WslMaintenanceGateway(WslCli cli) : IMaintenanceGateway
     private static readonly TimeSpan CleanTimeout = TimeSpan.FromMinutes(15);
 
     public async Task<CleanupReport> FindReclaimableAsync(string distribution, string projectsFolder) =>
-        ActivityParser.Cleanup(await cli.RunScriptAsync(distribution, ShellScripts.ReadCleanup(projectsFolder), ScanTimeout));
+        ActivityParser.Cleanup(await cli.ReadScriptAsync(distribution, ShellScripts.ReadCleanup(projectsFolder), ScanTimeout));
 
     public Task CleanAsync(string distribution, CleanupItem item, string projectsFolder) =>
         cli.RunScriptAsync(distribution, ShellScripts.Clean(item.Id, projectsFolder), CleanTimeout, item.NeedsRoot);
@@ -17,7 +17,7 @@ internal sealed class WslMaintenanceGateway(WslCli cli) : IMaintenanceGateway
     public Task TrimAsync(string distribution) => cli.RunScriptAsync(distribution, "fstrim /", CleanTimeout, asRoot: true);
 
     public async Task<IReadOnlyDictionary<string, string>> ReadHealthAsync(string distribution) =>
-        ActivityParser.Facts(await cli.RunScriptAsync(distribution, ShellScripts.ReadHealth));
+        ActivityParser.Facts(await cli.ReadScriptAsync(distribution, ShellScripts.ReadHealth));
 
     public Task RepairAsync(string distribution, HealthTopic topic) =>
         cli.RunScriptAsync(distribution, ShellScripts.Repair(topic), asRoot: true);

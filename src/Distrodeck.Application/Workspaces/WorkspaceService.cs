@@ -7,21 +7,30 @@ namespace Distrodeck.Application.Workspaces;
 
 public sealed class WorkspaceService(IWorkspaceGateway gateway, ISettingsStore settings, AuditTrail audit, TimeProvider clock)
 {
+    private static readonly TimeSpan MaximumAge = TimeSpan.FromMinutes(10);
+
     public async Task RefreshAsync(string distribution)
     {
         var workspace = settings.Current.GetWorkspace(distribution);
-        var home = gateway.GetHomeAsync(distribution);
-        var projects = gateway.GetProjectsAsync(distribution, workspace.ProjectsFolder);
-        var aliasFile = gateway.ReadAliasFileAsync(distribution);
-        var allAliases = gateway.GetAllAliasesAsync(distribution);
-        await Task.WhenAll(home, projects, aliasFile, allAliases);
-
-        workspace.Home = await home;
-        workspace.Projects = await projects;
-        workspace.OwnAliases = [.. (await aliasFile).Aliases];
-        workspace.AllAliases = await allAliases;
-        settings.Save();
+        try
+        {
+            await Task.WhenAll(
+                KeepAsync(gateway.GetHomeAsync(distribution), home => workspace.Home = home),
+                KeepAsync(gateway.GetProjectsAsync(distribution, workspace.ProjectsFolder), projects => workspace.Projects = projects),
+                KeepAsync(gateway.ReadAliasFileAsync(distribution), file => workspace.OwnAliases = [.. file.Aliases]),
+                KeepAsync(gateway.GetAllAliasesAsync(distribution), aliases => workspace.AllAliases = aliases));
+            workspace.ReadAt = clock.GetUtcNow();
+        }
+        finally
+        {
+            settings.Save();
+        }
     }
+
+    public bool IsOld(WorkspaceSnapshot workspace) => workspace.ReadAt is not { } readAt || clock.GetUtcNow() - readAt >= MaximumAge;
+
+    // What one reading brought stays, even if another one fails.
+    private static async Task KeepAsync<T>(Task<T> reading, Action<T> keep) => keep(await reading);
 
     public async Task ChangeProjectsFolderAsync(string distribution, string folder)
     {

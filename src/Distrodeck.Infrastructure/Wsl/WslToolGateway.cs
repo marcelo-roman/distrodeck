@@ -9,7 +9,7 @@ internal sealed class WslToolGateway(WslCli cli) : IToolGateway
     private static readonly TimeSpan UpdatesTimeout = TimeSpan.FromMinutes(3);
 
     public async Task<IReadOnlyList<PackageUpdate>> GetPackageUpdatesAsync(string distribution) =>
-        OutputParser.PackageUpdates(await cli.RunScriptAsync(distribution, ShellScripts.ReadPackageUpdates, UpdatesTimeout, asRoot: true));
+        OutputParser.PackageUpdates(await cli.ReadScriptAsync(distribution, ShellScripts.ReadPackageUpdates, UpdatesTimeout, asRoot: true));
 
     public string BuildPreparation(string tool, string home) => ShellScripts.PrepareTool(Check(tool), home);
     public string BuildInstallation(string tool, string folder) => ShellScripts.InstallTool(Check(tool), folder);

@@ -11,6 +11,7 @@ using Distrodeck.Presentation.Notifications;
 using Distrodeck.Presentation.Settings;
 using Distrodeck.Presentation.Shell;
 using Distrodeck.Presentation.Snapshots;
+using Distrodeck.Presentation.Statistics;
 using Distrodeck.Presentation.Terminals;
 using Distrodeck.Presentation.Tools;
 using Distrodeck.Presentation.Updates;
@@ -27,10 +28,13 @@ public static class DependencyInjection
         .AddPages()
         .AddSingleton<PageCatalog>()
         .AddSingleton<ShellSearch>()
+        .AddSingleton<ReadAhead>()
+        .AddSingleton<TableMemory>()
         .AddSingleton<ShellViewModel>();
 
     private static IServiceCollection AddPresentationServices(this IServiceCollection services) => services
         .AddSingleton<Notifier>()
+        .AddSingleton<StatisticsViewModel>()
         .AddSingleton<DistributionSession>()
         .AddSingleton<TerminalPanelViewModel>()
         .AddSingleton<CommandRunner>()

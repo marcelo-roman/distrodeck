@@ -16,18 +16,21 @@ internal sealed class TrayIcon : IDisposable
 
     private readonly NotifyIcon _icon = new();
     private readonly VmWatcher _watcher;
+    private readonly WslConnection _connection;
     private readonly WindowManager _windows;
     private readonly ShellViewModel _shell;
     private TrayState? _state;
     private Action? _openAnnouncement;
 
-    public TrayIcon(VmWatcher watcher, WindowManager windows, ShellViewModel shell, TrayMenu menu, BackupScheduler backups, SnapshotRunner snapshots, UpdateChecker updates)
+    public TrayIcon(
+        VmWatcher watcher, WslConnection connection, WindowManager windows, ShellViewModel shell, TrayMenu menu, BackupScheduler backups, SnapshotRunner snapshots, UpdateChecker updates)
     {
-        (_watcher, _windows, _shell) = (watcher, windows, shell);
+        (_watcher, _connection, _windows, _shell) = (watcher, connection, windows, shell);
         _icon.ContextMenuStrip = menu.Create();
         _icon.MouseClick += OnClick;
         _icon.BalloonTipClicked += (_, _) => OpenFromNotification();
         watcher.Sampled += (_, _) => ShowSample();
+        connection.Changed += (_, _) => ShowConnection();
         watcher.IdleDetected += (_, _) => AnnounceIdle();
         watcher.BusyDetected += (_, _) => Announce(Strings.BusyTitle, Strings.BusyMessage.With(watcher.AveragePercent, VmWatcher.HistorySpan.TotalMinutes), () => Open(_shell.ActivityPage));
         backups.Announced += (_, text) => Announce(Strings.Backups, text);
@@ -67,9 +70,21 @@ internal sealed class TrayIcon : IDisposable
 
     private void ShowSample()
     {
+        _icon.Text = DescribeState();
+        ShowState(TrayStates.Of(_watcher, _connection));
+    }
+
+    private string DescribeState()
+    {
+        if (!_connection.IsResponding) return Strings.WslSilent;
         var vm = _watcher.Current;
-        _icon.Text = vm.IsRunning ? Strings.TrayOn.With(vm.MemoryBytes.ToGigabytes(), vm.Cores) : Strings.TrayOff;
-        ShowState(TrayStates.Of(_watcher));
+        return vm.IsRunning ? Strings.TrayOn.With(vm.MemoryBytes.ToGigabytes(), vm.Cores) : Strings.TrayOff;
+    }
+
+    private void ShowConnection()
+    {
+        ShowSample();
+        if (_connection.SilentSince is { } since && !_windows.IsActive) Announce(Strings.WslSilent, Strings.WslSilentDetail.With(since.LocalDateTime));
     }
 
     private void ShowState(TrayState state)

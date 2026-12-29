@@ -8,5 +8,5 @@ public interface IActivityGateway
     Task<DistributionLoad> MeasureAsync(string distribution);
     Task<PortsSnapshot> ReadPortsAsync(string distribution);
 
-    Task EndProcessAsync(string distribution, int id, string name);
+    Task EndProcessesAsync(string distribution, IReadOnlyList<(int Id, string Name)> processes);
 }

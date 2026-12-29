@@ -72,7 +72,7 @@ internal static class AuditTexts
     public static string GlyphOf(AuditOutcome outcome) => outcome switch
     {
         AuditOutcome.Failed => Glyphs.Error,
-        AuditOutcome.Stopped => Glyphs.Stop,
+        AuditOutcome.Stopped => Glyphs.Interrupted,
         AuditOutcome.Opened => Glyphs.Terminal,
         _ => Glyphs.Success,
     };

@@ -10,7 +10,9 @@
   <data name="AboutProblem" xml:space="preserve"><value>Relatar um problema</value></data>
   <data name="AboutSource" xml:space="preserve"><value>Código no GitHub</value></data>
   <data name="AboutVersion" xml:space="preserve"><value>Versão {0}</value></data>
+  <data name="ActiveProjects" xml:space="preserve"><value>Projetos</value></data>
   <data name="Activity" xml:space="preserve"><value>Consumo</value></data>
+  <data name="ActivitySubtitle" xml:space="preserve"><value>WSL inteiro: {0} · {1} da CPU</value></data>
   <data name="AliasDeleted" xml:space="preserve"><value>Alias {0} excluído.</value></data>
   <data name="AliasInvalidName" xml:space="preserve"><value>Use só letras, números, . - e _</value></data>
   <data name="AliasMultiline" xml:space="preserve"><value>Use uma única linha.</value></data>
@@ -86,13 +88,11 @@
   <data name="Backups" xml:space="preserve"><value>Backups</value></data>
   <data name="Browse" xml:space="preserve"><value>Procurar…</value></data>
   <data name="BrowseFiles" xml:space="preserve"><value>Ver arquivos</value></data>
-  <data name="Busy" xml:space="preserve"><value>CPU alta</value></data>
   <data name="BusyLimit" xml:space="preserve"><value>Limite de CPU</value></data>
   <data name="BusyMessage" xml:space="preserve"><value>Média de {0:0}% da CPU nos últimos {1:0} minutos.</value></data>
   <data name="BusyNotification" xml:space="preserve"><value>Alerta de CPU alta</value></data>
   <data name="BusyNotificationDetail" xml:space="preserve"><value>Uso médio em {0:0} minutos</value></data>
   <data name="BusyTitle" xml:space="preserve"><value>CPU alta no WSL</value></data>
-  <data name="ByProject" xml:space="preserve"><value>Por projeto</value></data>
   <data name="CacheApt" xml:space="preserve"><value>Cache do apt</value></data>
   <data name="CacheDockerBuild" xml:space="preserve"><value>Cache de build do Docker</value></data>
   <data name="CacheDockerImages" xml:space="preserve"><value>Imagens do Docker sem tag</value></data>
@@ -146,6 +146,7 @@
   <data name="ConfigureSnapshots" xml:space="preserve"><value>Configurar cópia</value></data>
   <data name="ConfigureWithEllipsis" xml:space="preserve"><value>Configurar…</value></data>
   <data name="Connecting" xml:space="preserve"><value>Conectando a {0}…</value></data>
+  <data name="Container" xml:space="preserve"><value>Container</value></data>
   <data name="ContainerName" xml:space="preserve"><value>Container {0}</value></data>
   <data name="Containers" xml:space="preserve"><value>Containers</value></data>
   <data name="ContainersWhenOn" xml:space="preserve"><value>Distribuição parada</value></data>
@@ -215,6 +216,8 @@
   <data name="EndProcessDone" xml:space="preserve"><value>{0}: encerramento pedido.</value></data>
   <data name="EndProcessMessage" xml:space="preserve"><value>O que não foi salvo será perdido.</value></data>
   <data name="EndProcessTitle" xml:space="preserve"><value>Encerrar {0}?</value></data>
+  <data name="EndProcessesMessage" xml:space="preserve"><value>São {0} processos, e todos são encerrados.</value></data>
+  <data name="EndProjectProcesses" xml:space="preserve"><value>Encerrar os processos</value></data>
   <data name="EndingProcess" xml:space="preserve"><value>Encerrando {0}…</value></data>
   <data name="Error" xml:space="preserve"><value>Erro</value></data>
   <data name="ErrorDamagedBackup" xml:space="preserve"><value>Backup danificado e apagado. Os anteriores foram mantidos.</value></data>
@@ -225,6 +228,7 @@
   <data name="ErrorGeneric" xml:space="preserve"><value>Falha: {0}</value></data>
   <data name="ErrorHelp" xml:space="preserve"><value>Relate em {0}</value></data>
   <data name="ErrorManaged" xml:space="preserve"><value>Gerenciada por {0}. Altere nesse programa.</value></data>
+  <data name="ErrorNotResponding" xml:space="preserve"><value>O WSL não responde desde {0:t}.</value></data>
   <data name="ErrorProgramNotFound" xml:space="preserve"><value>{0} não encontrado.</value></data>
   <data name="ErrorSpace" xml:space="preserve"><value>Espaço insuficiente: precisa de {0}, há {1}.</value></data>
   <data name="ErrorTemplate" xml:space="preserve"><value>Modelo inválido.</value></data>
@@ -241,6 +245,7 @@
   <data name="FindPrevious" xml:space="preserve"><value>Anterior</value></data>
   <data name="Folder" xml:space="preserve"><value>Pasta</value></data>
   <data name="FolderRequired" xml:space="preserve"><value>Escolha uma pasta.</value></data>
+  <data name="ForceRestartMessage" xml:space="preserve"><value>O WSL não está respondendo, então ele é encerrado à força. O trabalho não salvo nas distribuições se perde.</value></data>
   <data name="ForgottenMessage" xml:space="preserve"><value>Sem uso há {0}, ocupando {1}.</value></data>
   <data name="ForgottenTitle" xml:space="preserve"><value>WSL ligado sem uso</value></data>
   <data name="FreeMemory" xml:space="preserve"><value>Memória que o Linux não usa mais</value></data>
@@ -253,6 +258,7 @@
   <data name="GrowDiskTitle" xml:space="preserve"><value>Aumentar o disco de {0}</value></data>
   <data name="GrowDiskWithEllipsis" xml:space="preserve"><value>Aumentar disco…</value></data>
   <data name="GrowingDisk" xml:space="preserve"><value>Aumentando o disco de {0}…</value></data>
+  <data name="HeaderHint" xml:space="preserve"><value>Clique para ordenar. Arraste para mover a coluna, ou use Ctrl e as setas.</value></data>
   <data name="Health" xml:space="preserve"><value>Diagnóstico</value></data>
   <data name="HealthClock" xml:space="preserve"><value>Relógio</value></data>
   <data name="HealthClockAdvice" xml:space="preserve"><value>Diferente da hora do Windows</value></data>
@@ -285,6 +291,7 @@
   <data name="IdleProjectDetail" xml:space="preserve"><value>node_modules · parado há {0} dias</value></data>
   <data name="IdleProjects" xml:space="preserve"><value>Projetos parados</value></data>
   <data name="IdleTime" xml:space="preserve"><value>Tempo sem uso</value></data>
+  <data name="Image" xml:space="preserve"><value>Imagem</value></data>
   <data name="Import" xml:space="preserve"><value>Importar</value></data>
   <data name="ImportBackup" xml:space="preserve"><value>Importar backup</value></data>
   <data name="ImportDone" xml:space="preserve"><value>{0} importada.</value></data>
@@ -341,6 +348,8 @@
   <data name="Mine" xml:space="preserve"><value>Meus</value></data>
   <data name="Minutes" xml:space="preserve"><value>{0} min</value></data>
   <data name="MoreOptions" xml:space="preserve"><value>Mais opções</value></data>
+  <data name="MoveColumnLeft" xml:space="preserve"><value>Mover coluna para a esquerda</value></data>
+  <data name="MoveColumnRight" xml:space="preserve"><value>Mover coluna para a direita</value></data>
   <data name="MoveDisk" xml:space="preserve"><value>Mover para…</value></data>
   <data name="MoveDone" xml:space="preserve"><value>{0} movida para {1}</value></data>
   <data name="Moving" xml:space="preserve"><value>Movendo {0}…</value></data>
@@ -367,6 +376,7 @@
   <data name="NewVersionNotification" xml:space="preserve"><value>Alerta de versão nova</value></data>
   <data name="NewVersionTitle" xml:space="preserve"><value>Versão nova do Distrodeck</value></data>
   <data name="NextPage" xml:space="preserve"><value>Próxima página</value></data>
+  <data name="NoActiveProjects" xml:space="preserve"><value>Nenhum projeto com programas em execução</value></data>
   <data name="NoAliases" xml:space="preserve"><value>Nenhum alias ainda</value></data>
   <data name="NoAudit" xml:space="preserve"><value>Nada registrado ainda</value></data>
   <data name="NoBackups" xml:space="preserve"><value>Nenhum backup ainda</value></data>
@@ -409,7 +419,6 @@
   <data name="OpeningTerminal" xml:space="preserve"><value>Abrindo o terminal…</value></data>
   <data name="OperationInProgress" xml:space="preserve"><value>Há outra operação em andamento.</value></data>
   <data name="OptionsApplied" xml:space="preserve"><value>Opções salvas.</value></data>
-  <data name="OrderByProcessor" xml:space="preserve"><value>Ordenar por CPU</value></data>
   <data name="Origin" xml:space="preserve"><value>Origem</value></data>
   <data name="OriginAutomatic" xml:space="preserve"><value>Automático</value></data>
   <data name="OriginOutside" xml:space="preserve"><value>Fora do Distrodeck</value></data>
@@ -426,7 +435,10 @@
   <data name="Ports" xml:space="preserve"><value>Portas</value></data>
   <data name="PortsSubtitle" xml:space="preserve"><value>IP de {0}: {1}</value></data>
   <data name="PreviousPage" xml:space="preserve"><value>Página anterior</value></data>
+  <data name="PrivacyDocument" xml:space="preserve"><value>docs/privacy.pt-BR.md</value></data>
   <data name="ProcessCount" xml:space="preserve"><value>Processos: {0}</value></data>
+  <data name="ProcessNumber" xml:space="preserve"><value>PID {0}</value></data>
+  <data name="Processes" xml:space="preserve"><value>Processos</value></data>
   <data name="ProfileApplied" xml:space="preserve"><value>Perfil {0} salvo.</value></data>
   <data name="ProfileDetail" xml:space="preserve"><value>{0} GB · {1} núcleos</value></data>
   <data name="ProfileFull" xml:space="preserve"><value>Trabalho</value></data>
@@ -440,6 +452,7 @@
   <data name="ProfilesSubtitle" xml:space="preserve"><value>Limites de memória e CPU</value></data>
   <data name="Program" xml:space="preserve"><value>Programa</value></data>
   <data name="Programs" xml:space="preserve"><value>Programas</value></data>
+  <data name="Project" xml:space="preserve"><value>Projeto</value></data>
   <data name="Projects" xml:space="preserve"><value>Repositórios</value></data>
   <data name="ProjectsFolderIn" xml:space="preserve"><value>Pasta em {0}</value></data>
   <data name="ProjectsFolderInvalid" xml:space="preserve"><value>Use uma pasta dentro da pessoal, como ~/projects, ou um caminho completo.</value></data>
@@ -448,6 +461,7 @@
   <data name="ProjectsSubtitle" xml:space="preserve"><value>{0} repositórios em {1}</value></data>
   <data name="Purpose" xml:space="preserve"><value>Descrição</value></data>
   <data name="ReadAgain" xml:space="preserve"><value>Recarregar</value></data>
+  <data name="ReadAt" xml:space="preserve"><value>lido às {0:t}</value></data>
   <data name="Reading" xml:space="preserve"><value>Lendo…</value></data>
   <data name="ReadingDistribution" xml:space="preserve"><value>Lendo {0}…</value></data>
   <data name="ReadingVersions" xml:space="preserve"><value>Lendo versões…</value></data>
@@ -472,10 +486,12 @@
   <data name="RestartDone" xml:space="preserve"><value>{0} reiniciou.</value></data>
   <data name="RestartTitle" xml:space="preserve"><value>Reiniciar {0}?</value></data>
   <data name="RestartWithEllipsis" xml:space="preserve"><value>Reiniciar o WSL…</value></data>
+  <data name="RestartWsl" xml:space="preserve"><value>Reiniciar o WSL…</value></data>
   <data name="Restarting" xml:space="preserve"><value>Reiniciando {0}…</value></data>
   <data name="Restore" xml:space="preserve"><value>Restaurar</value></data>
   <data name="RestoreAll" xml:space="preserve"><value>Restaurar tudo…</value></data>
   <data name="RestoreAsNew" xml:space="preserve"><value>Restaurar como nova distribuição</value></data>
+  <data name="RestoreColumns" xml:space="preserve"><value>Restaurar colunas</value></data>
   <data name="RestoreDone" xml:space="preserve"><value>Restaurado em {0}</value></data>
   <data name="RestoreMessage" xml:space="preserve"><value>Cópia de {0}. No local original, substitui os arquivos atuais.</value></data>
   <data name="RestoreOriginal" xml:space="preserve"><value>Local original</value></data>
@@ -507,7 +523,7 @@
   <data name="SavingTemplate" xml:space="preserve"><value>Salvando modelo…</value></data>
   <data name="ScheduleBackup" xml:space="preserve"><value>Agendar backup</value></data>
   <data name="ScheduleWithEllipsis" xml:space="preserve"><value>Agendar…</value></data>
-  <data name="SearchActivity" xml:space="preserve"><value>Buscar programa</value></data>
+  <data name="SearchActivity" xml:space="preserve"><value>Buscar programa, projeto ou container</value></data>
   <data name="SearchAlias" xml:space="preserve"><value>Buscar alias</value></data>
   <data name="SearchAudit" xml:space="preserve"><value>Buscar no histórico</value></data>
   <data name="SearchBackup" xml:space="preserve"><value>Buscar backup</value></data>
@@ -530,6 +546,7 @@
   <data name="SectionTerminal" xml:space="preserve"><value>Terminal da janela</value></data>
   <data name="Settings" xml:space="preserve"><value>Configurações</value></data>
   <data name="Shortcuts" xml:space="preserve"><value>Atalhos</value></data>
+  <data name="ShowEachProcess" xml:space="preserve"><value>Mostrar cada processo</value></data>
   <data name="ShowLogs" xml:space="preserve"><value>Ver logs</value></data>
   <data name="ShowOnHome" xml:space="preserve"><value>Mostrar no Início</value></data>
   <data name="ShowPluginAliases" xml:space="preserve"><value>Incluir plugins</value></data>
@@ -575,6 +592,10 @@
   <data name="SnapshotsPlace" xml:space="preserve"><value>{0} para {1}.</value></data>
   <data name="SnapshotsReady" xml:space="preserve"><value>Destino conectado.</value></data>
   <data name="SnapshotsSoon" xml:space="preserve"><value>A primeira cópia começa em breve.</value></data>
+  <data name="SortAscending" xml:space="preserve"><value>Ordenar crescente</value></data>
+  <data name="SortDescending" xml:space="preserve"><value>Ordenar decrescente</value></data>
+  <data name="SortedAscending" xml:space="preserve"><value>{0}, em ordem crescente</value></data>
+  <data name="SortedDescending" xml:space="preserve"><value>{0}, em ordem decrescente</value></data>
   <data name="Start" xml:space="preserve"><value>Iniciar</value></data>
   <data name="StartAndOpenTerminal" xml:space="preserve"><value>Iniciar e abrir terminal</value></data>
   <data name="StartItWithWindows" xml:space="preserve"><value>Iniciar com o Windows…</value></data>
@@ -587,8 +608,15 @@
   <data name="StartedDone" xml:space="preserve"><value>{0} iniciado.</value></data>
   <data name="Starting" xml:space="preserve"><value>Iniciando {0}…</value></data>
   <data name="StartupFailed" xml:space="preserve"><value>O Distrodeck não conseguiu iniciar</value></data>
+  <data name="StatisticsAccept" xml:space="preserve"><value>Compartilhar</value></data>
+  <data name="StatisticsDetail" xml:space="preserve"><value>Páginas e ações usadas, tipos de erro, versões do app e do Windows, idioma, país e região. Nunca nomes, pastas, comandos ou arquivos.</value></data>
+  <data name="StatisticsQuestion" xml:space="preserve"><value>Compartilhar estatísticas anônimas de uso?</value></data>
+  <data name="StatisticsReadMore" xml:space="preserve"><value>Ver o que é enviado</value></data>
+  <data name="StatisticsRefuse" xml:space="preserve"><value>Não, obrigado</value></data>
+  <data name="StatisticsShare" xml:space="preserve"><value>Estatísticas anônimas de uso</value></data>
   <data name="StatusOff" xml:space="preserve"><value>Desligado</value></data>
   <data name="StatusOn" xml:space="preserve"><value>Ligado · {0}</value></data>
+  <data name="StatusSilent" xml:space="preserve"><value>Sem resposta</value></data>
   <data name="Stop" xml:space="preserve"><value>Parar</value></data>
   <data name="StopAndContinue" xml:space="preserve"><value>Parar e continuar</value></data>
   <data name="StopForOperation" xml:space="preserve"><value>Necessário para esta operação. Encerra os terminais e containers dela.</value></data>
@@ -697,5 +725,9 @@
   <data name="WslOffDetail" xml:space="preserve"><value>WSL desligado</value></data>
   <data name="WslOn" xml:space="preserve"><value>WSL ligado</value></data>
   <data name="WslOnDetail" xml:space="preserve"><value>WSL ligado desde {0:HH:mm} · {1} de {2} distribuições em execução</value></data>
+  <data name="WslSilent" xml:space="preserve"><value>O WSL não está respondendo</value></data>
+  <data name="WslSilentAfterRestart" xml:space="preserve"><value>Sem resposta desde {0:t}, e reiniciar não funcionou. Reinicie o Windows se ele não voltar.</value></data>
+  <data name="WslSilentDetail" xml:space="preserve"><value>Sem resposta desde {0:t}. Você vê a última leitura, e o Distrodeck continua tentando.</value></data>
+  <data name="WslSilentEmpty" xml:space="preserve"><value>Esta página carrega assim que o WSL responder.</value></data>
   <data name="YesterdayAt" xml:space="preserve"><value>Ontem, {0:t}</value></data>
 </root>

@@ -12,17 +12,21 @@ public enum IconTileKind { Plain, Tinted, Vivid }
 
 public sealed class IconTile : FrameworkElement
 {
-    private const double GlyphShare = 0.5, LogoShare = 0.62, RadiusShare = 0.24, TintOpacity = 0.14;
+    private const double GlyphShare = 0.5, LettersShare = 0.44, LogoShare = 0.62, RadiusShare = 0.24, TintOpacity = 0.14;
 
     private static readonly Typeface GlyphFont = new(new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"), FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
+    private static readonly Typeface TextFont = new(new FontFamily("Segoe UI Variable Text, Segoe UI"), FontStyles.Normal, FontWeights.Bold, FontStretches.Normal);
+    private static readonly Color LettersBackground = Color.FromRgb(0x5B, 0x66, 0x77);
     private static readonly Dictionary<string, ImageSource?> Images = [];
 
     public static readonly DependencyProperty GlyphProperty = Register<string?>(nameof(Glyph), null);
+    public static readonly DependencyProperty LettersProperty = Register<string?>(nameof(Letters), null);
     public static readonly DependencyProperty LogoProperty = Register<Logo?>(nameof(Logo), null);
     public static readonly DependencyProperty ImageProperty = Register<string?>(nameof(Image), null);
     public static readonly DependencyProperty KindProperty = Register(nameof(Kind), IconTileKind.Tinted);
 
     public string? Glyph { get => (string?)GetValue(GlyphProperty); set => SetValue(GlyphProperty, value); }
+    public string? Letters { get => (string?)GetValue(LettersProperty); set => SetValue(LettersProperty, value); }
     public Logo? Logo { get => (Logo?)GetValue(LogoProperty); set => SetValue(LogoProperty, value); }
     public string? Image { get => (string?)GetValue(ImageProperty); set => SetValue(ImageProperty, value); }
     public IconTileKind Kind { get => (IconTileKind)GetValue(KindProperty); set => SetValue(KindProperty, value); }
@@ -32,6 +36,7 @@ public sealed class IconTile : FrameworkElement
         var area = new Rect(RenderSize);
         if (Logo is null or Presentation.Common.Logo.Linux && Image is { } path && Load(path) is { } image) drawing.DrawImage(image, area);
         else if (Logo is { } logo && TryFindResource($"Logo.{logo}") is LogoDrawing shape) DrawLogo(drawing, shape, area);
+        else if (Letters is not null) DrawLetters(drawing, Letters, area);
         else if (Glyph is not null) DrawGlyph(drawing, Glyph, area);
     }
 
@@ -47,6 +52,13 @@ public sealed class IconTile : FrameworkElement
         drawing.Pop();
     }
 
+    private void DrawLetters(DrawingContext drawing, string letters, Rect area)
+    {
+        var radius = area.Width * RadiusShare;
+        drawing.DrawRoundedRectangle(new SolidColorBrush(LettersBackground), null, area, radius, radius);
+        DrawCentered(drawing, letters, TextFont, area.Width * LettersShare, Brushes.White, area);
+    }
+
     private void DrawGlyph(DrawingContext drawing, string glyph, Rect area)
     {
         var color = Tones.Of(glyph);
@@ -56,7 +68,12 @@ public sealed class IconTile : FrameworkElement
 
         var size = Kind == IconTileKind.Plain ? area.Width : area.Width * GlyphShare;
         var foreground = Kind == IconTileKind.Vivid ? Brushes.White : new SolidColorBrush(color);
-        var text = new FormattedText(glyph, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, GlyphFont, size, foreground, VisualTreeHelper.GetDpi(this).PixelsPerDip);
+        DrawCentered(drawing, glyph, GlyphFont, size, foreground, area);
+    }
+
+    private void DrawCentered(DrawingContext drawing, string value, Typeface font, double size, Brush foreground, Rect area)
+    {
+        var text = new FormattedText(value, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, font, size, foreground, VisualTreeHelper.GetDpi(this).PixelsPerDip);
         drawing.DrawText(text, new((area.Width - text.Width) / 2, (area.Height - text.Height) / 2));
     }
 

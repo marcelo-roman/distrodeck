@@ -28,8 +28,8 @@ public sealed class CleanupViewModel(
 
     protected override Task<CleanupReport> ReadAsync(string distribution) => maintenance.FindReclaimableAsync(distribution, Session.Workspace.ProjectsFolder);
 
-    protected override string DescribePage() =>
-        Data is null ? "" : Strings.CleanupSubtitle.With(Items.Sum(i => i.Bytes).ToSize());
+    protected override string DescribeData(CleanupReport data) =>
+        Strings.CleanupSubtitle.With(Items.Sum(i => i.Bytes).ToSize());
 
     protected override IEnumerable<RowViewModel> BuildRows()
     {

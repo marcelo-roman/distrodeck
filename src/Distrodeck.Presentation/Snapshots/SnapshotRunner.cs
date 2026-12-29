@@ -121,7 +121,7 @@ public sealed class SnapshotRunner : IBackgroundJob
     private async Task CheckAsync()
     {
         var now = _clock.GetUtcNow();
-        if (IsRunning || now < _nextCheckAt || !_watcher.Current.IsRunning || !_snapshots.IsDue) return;
+        if (IsRunning || now < _nextCheckAt || !_watcher.Current.IsRunning || !_session.IsResponding || !_snapshots.IsDue) return;
         _nextCheckAt = now + LookupInterval;
         await _session.RefreshAsync();
         if (_session.IsRunning(_snapshots.Plan.Distribution)) await RunAsync(isAutomatic: true);
