@@ -23,6 +23,7 @@ namespace Distrodeck.App;
 public partial class App : System.Windows.Application
 {
     private const string TrayOnlyArgument = "--tray";
+    private const string ExitArgument = "--exit"; // used by the uninstaller
 
     private ServiceProvider? _services;
     private SingleInstance? _instance;
@@ -32,6 +33,13 @@ public partial class App : System.Windows.Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        if (e.Args.Contains(ExitArgument))
+        {
+            SingleInstance.EndOther();
+            Shutdown();
+            return;
+        }
+
         _instance = SingleInstance.Claim();
         if (_instance is null)
         {
@@ -88,6 +96,7 @@ public partial class App : System.Windows.Application
 
         DispatcherUnhandledException += ShowUnhandledError;
         instance.ActivationRequested += (_, _) => Dispatcher.BeginInvoke(windows.Show);
+        instance.ExitRequested += (_, _) => Dispatcher.BeginInvoke(services.GetRequiredService<TrayMenu>().Exit);
         StartSampling(watcher, services.GetRequiredService<ShellViewModel>(), windows);
         await Dispatcher.Yield(DispatcherPriority.ContextIdle);
     }
