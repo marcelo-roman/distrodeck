@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Distrodeck.Application.Audit;
 using Distrodeck.Application.Desktop;
+using Distrodeck.Application.Product;
 using Distrodeck.Application.Settings;
 using Distrodeck.Application.VirtualMachine;
 using Distrodeck.Presentation.Common;
@@ -16,7 +17,7 @@ using Distrodeck.Presentation.Statistics;
 namespace Distrodeck.Presentation.Settings;
 
 public sealed partial class SettingsViewModel(
-    ISettingsStore settings, IStartupRegistration startup, IInstalledPrograms programs, IAppHost host, IDesktop desktop, IDialogService dialogs, AuditTrail audit, StatisticsViewModel statistics, Notifier notifier) : PageViewModel
+    ISettingsStore settings, StartupSwitch startup, AppEdition edition, IInstalledPrograms programs, IAppHost host, IDesktop desktop, IDialogService dialogs, AuditTrail audit, StatisticsViewModel statistics, Notifier notifier) : PageViewModel
 {
     public override string Title => Strings.Settings;
     public override string Glyph => Glyphs.Settings;
@@ -72,14 +73,15 @@ public sealed partial class SettingsViewModel(
 
     public bool StartWithWindows
     {
-        get => startup.IsEnabled;
+        get => startup.IsOn;
         set
         {
-            startup.IsEnabled = value;
+            startup.TrySet(value);
             OnPropertyChanged();
         }
     }
 
+    public bool AnnouncesVersions => edition.UpdatesItself;
     public bool NotifyNewVersion { get => Current.NotifyNewVersion; set => Save(() => Current.NotifyNewVersion = value); }
     public bool NotifyWhenIdle { get => Current.NotifyWhenIdle; set => Save(() => Current.NotifyWhenIdle = value); }
     public int IdleMinutes { get => Current.IdleMinutes; set => Save(() => Current.IdleMinutes = value); }

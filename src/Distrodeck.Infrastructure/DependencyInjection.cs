@@ -28,7 +28,22 @@ namespace Distrodeck.Infrastructure;
 public static class DependencyInjection
 {
     [SupportedOSPlatform("windows")]
-    public static IServiceCollection AddInfrastructure(this IServiceCollection services) => services
+    public static IServiceCollection AddInfrastructure(this IServiceCollection services)
+    {
+        if (PackageIdentity.Exists) DataImport.Run(AppPaths.ClassicData, AppPaths.Data);
+        return services.AddAdapters().AddEdition(PackageIdentity.Exists);
+    }
+
+    // What changes in the package of the Microsoft Store.
+    [SupportedOSPlatform("windows")]
+    internal static IServiceCollection AddEdition(this IServiceCollection services, bool isPackaged)
+    {
+        services.AddSingleton(new AppEdition(isPackaged));
+        return isPackaged ? services.AddSingleton<IStartupRegistration, PackageStartup>() : services.AddSingleton<IStartupRegistration, RegistryStartup>();
+    }
+
+    [SupportedOSPlatform("windows")]
+    private static IServiceCollection AddAdapters(this IServiceCollection services) => services
         .AddSingleton(_ => new WslProgram())
         .AddSingleton<WslCli>()
         .AddSingleton<IWslProbe, WslProbe>()
@@ -62,6 +77,5 @@ public static class DependencyInjection
         .AddSingleton<IStatisticsSender>(_ => new AptabaseSender(ProductInfo.StatisticsKey))
         .AddSingleton<IWslVersion, WslVersionReader>()
         .AddSingleton<IAppInstaller>(_ => new SetupInstaller(AppContext.BaseDirectory))
-        .AddSingleton<IStartupRegistration, RegistryStartup>()
         .AddSingleton<ISettingsStore, JsonSettingsStore>();
 }

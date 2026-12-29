@@ -16,10 +16,11 @@ public sealed class AboutViewModel : PageViewModel
     private readonly Notifier _notifier;
     private readonly UpdateChecker _checker;
     private readonly AppUpdate _update;
+    private readonly AppEdition _edition;
 
-    public AboutViewModel(IDesktop desktop, Notifier notifier, UpdateChecker checker, AppUpdate update)
+    public AboutViewModel(IDesktop desktop, Notifier notifier, UpdateChecker checker, AppUpdate update, AppEdition edition)
     {
-        (_desktop, _notifier, _checker, _update) = (desktop, notifier, checker, update);
+        (_desktop, _notifier, _checker, _update, _edition) = (desktop, notifier, checker, update, edition);
         checker.Found += (_, _) => Refresh();
         SiteLink = Link(new Uri(ProductInfo.AuthorSite).Host, Glyphs.Globe, ProductInfo.AuthorSite);
         Links =
@@ -49,6 +50,12 @@ public sealed class AboutViewModel : PageViewModel
 
     private async Task CheckAsync()
     {
+        if (!_edition.UpdatesItself)
+        {
+            await _notifier.RunAsync(() => _desktop.OpenUrl(AppEdition.StoreUpdates));
+            return;
+        }
+
         if (!await _notifier.RunAsync(_checker.CheckAsync, Strings.CheckingUpdates)) return;
         Refresh();
         if (_checker.Latest is null) _notifier.Show(Strings.UpdateCheckFailed, NotificationKind.Error);

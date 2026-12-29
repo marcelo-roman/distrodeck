@@ -36,7 +36,7 @@
             <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding NotifyWhenBusy}" AutomationProperties.Name="{x:Static res:Strings.BusyNotification}" />
           </StackPanel>
         </controls:SettingCard>
-        <controls:SettingCard Style="{StaticResource SettingCard}" Glyph="&#xE789;" Title="{x:Static res:Strings.NewVersionNotification}">
+        <controls:SettingCard Style="{StaticResource SettingCard}" Glyph="&#xE789;" Title="{x:Static res:Strings.NewVersionNotification}" Visibility="{Binding AnnouncesVersions, Converter={StaticResource BoolToVisibility}}">
           <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding NotifyNewVersion}" AutomationProperties.Name="{x:Static res:Strings.NewVersionNotification}" />
         </controls:SettingCard>
       </controls:ColumnsPanel>

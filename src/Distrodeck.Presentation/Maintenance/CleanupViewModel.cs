@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.Input;
 using Distrodeck.Application.Audit;
 using Distrodeck.Application.Distributions;
 using Distrodeck.Application.Maintenance;
+using Distrodeck.Application.Product;
 using Distrodeck.Domain.Audit;
 using Distrodeck.Domain.Distributions;
 using Distrodeck.Domain.Maintenance;
@@ -15,7 +16,7 @@ using Distrodeck.Presentation.Resources;
 namespace Distrodeck.Presentation.Maintenance;
 
 public sealed class CleanupViewModel(
-    IMaintenanceGateway maintenance, DistributionService distributions, IDialogService dialogs, DistributionSession session, AuditTrail audit, Notifier notifier, TimeProvider clock)
+    IMaintenanceGateway maintenance, DistributionService distributions, IDialogService dialogs, DistributionSession session, AuditTrail audit, AppEdition edition, Notifier notifier, TimeProvider clock)
     : LiveListPageViewModel<CleanupReport>(session, notifier, clock)
 {
     private const long SmallestItem = 20 << 20;
@@ -52,7 +53,7 @@ public sealed class CleanupViewModel(
             Group = Strings.VirtualDisk,
             Description = Strings.VirtualDiskUse.With(d.DiskBytes.ToSize(), usedBytes.ToSize()),
             Detail = Math.Max(0, d.DiskBytes - usedBytes).ToSize(),
-            Actions = [compact],
+            Actions = edition.UsesAdministratorRights ? [compact] : [],
         };
     }
 
