@@ -1,0 +1,176 @@
+<UserControl x:Class="Distrodeck.App.Views.HomeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:Distrodeck.App.Controls"
+             xmlns:common="clr-namespace:Distrodeck.Presentation.Common;assembly=Distrodeck.Presentation"
+             xmlns:res="clr-namespace:Distrodeck.Presentation.Resources;assembly=Distrodeck.Presentation">
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Margin="36,20,36,24">
+      <Grid Margin="0,0,0,12">
+        <Border Style="{StaticResource Card}" CornerRadius="12" />
+        <controls:ToneGlow Radius="12" Strength="0.42">
+          <controls:ToneGlow.Style>
+            <Style TargetType="controls:ToneGlow">
+              <Setter Property="Glyph" Value="{x:Static common:Glyphs.Info}" />
+              <Style.Triggers><DataTrigger Binding="{Binding IsOn}" Value="True"><Setter Property="Glyph" Value="{x:Static common:Glyphs.Terminal}" /></DataTrigger></Style.Triggers>
+            </Style>
+          </controls:ToneGlow.Style>
+        </controls:ToneGlow>
+        <DockPanel Margin="28,26">
+          <controls:IconTile DockPanel.Dock="Right" Logo="{Binding Logo}" Image="{Binding LogoImage}" Width="96" Height="96" Margin="16,0,0,0">
+            <controls:IconTile.Style>
+              <Style TargetType="controls:IconTile">
+                <Style.Triggers><DataTrigger Binding="{Binding IsOn}" Value="False"><Setter Property="Opacity" Value="0.4" /></DataTrigger></Style.Triggers>
+              </Style>
+            </controls:IconTile.Style>
+          </controls:IconTile>
+          <StackPanel VerticalAlignment="Center">
+            <TextBlock Text="{Binding State}" Style="{StaticResource TitleText}" FontSize="32" />
+            <TextBlock Text="{Binding StateDetail}" Style="{StaticResource CaptionText}" FontSize="14" Margin="1,2,0,0" />
+            <WrapPanel Margin="0,18,0,0">
+              <Button Content="{Binding TerminalLabel}" Tag="{x:Static common:Glyphs.Terminal}" ContentTemplate="{StaticResource GlyphAndLabel}" Command="{Binding OpenTerminalCommand}" Style="{DynamicResource AccentButtonStyle}" Margin="0,0,8,0" />
+              <Button Content="{x:Static res:Strings.Restart}" Tag="{x:Static common:Glyphs.Refresh}" ContentTemplate="{StaticResource GlyphAndLabel}" Command="{Binding RestartCommand}" Margin="0,0,8,0" Visibility="{Binding IsOn, Converter={StaticResource BoolToVisibility}}" />
+              <Button Content="{x:Static res:Strings.ShutdownWithEllipsis}" Tag="{x:Static common:Glyphs.Power}" ContentTemplate="{StaticResource GlyphAndLabel}" Command="{Binding ShutdownCommand}" Visibility="{Binding IsWslOn, Converter={StaticResource BoolToVisibility}}" />
+            </WrapPanel>
+          </StackPanel>
+        </DockPanel>
+      </Grid>
+
+      <Border Style="{StaticResource Card}" Padding="16,12" Margin="0,0,0,12" BorderBrush="{StaticResource WarningBrush}" Visibility="{Binding ForgottenMessage, Converter={StaticResource TextToVisibility}}">
+        <DockPanel>
+          <TextBlock Text="&#xE7BA;" Style="{StaticResource GlyphText}" Foreground="{StaticResource WarningBrush}" Margin="0,0,12,0" />
+          <TextBlock Text="{Binding ForgottenMessage}" TextWrapping="Wrap" VerticalAlignment="Center" />
+        </DockPanel>
+      </Border>
+
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition /><ColumnDefinition Width="8" /><ColumnDefinition /><ColumnDefinition Width="8" /><ColumnDefinition />
+        </Grid.ColumnDefinitions>
+        <Border Grid.Column="0" Style="{StaticResource Card}">
+          <StackPanel>
+            <DockPanel>
+              <controls:IconTile DockPanel.Dock="Right" Glyph="{x:Static common:Glyphs.Memory}" Width="36" Height="36" VerticalAlignment="Top" />
+              <StackPanel>
+                <TextBlock Text="{x:Static res:Strings.Memory}" Style="{StaticResource CaptionText}" />
+                <TextBlock Text="{Binding Memory}" Style="{StaticResource NumberText}" />
+                <TextBlock Text="{Binding MemoryDetail}" Style="{StaticResource CaptionText}" TextWrapping="Wrap" />
+              </StackPanel>
+            </DockPanel>
+            <controls:TrendChart Series="{Binding MemoryChart}" Stroke="{StaticResource MemoryBrush}" GridBrush="{DynamicResource CardStrokeColorDefaultBrush}" Height="64" Margin="0,12,0,0" />
+          </StackPanel>
+        </Border>
+        <Border Grid.Column="2" Style="{StaticResource Card}">
+          <StackPanel>
+            <DockPanel>
+              <controls:IconTile DockPanel.Dock="Right" Glyph="{x:Static common:Glyphs.Processor}" Width="36" Height="36" VerticalAlignment="Top" />
+              <StackPanel>
+                <TextBlock Text="{x:Static res:Strings.Cpu}" Style="{StaticResource CaptionText}" />
+                <TextBlock Text="{Binding Cpu}" Style="{StaticResource NumberText}" />
+                <TextBlock Text="{Binding CpuDetail}" Style="{StaticResource CaptionText}" TextWrapping="Wrap" />
+              </StackPanel>
+            </DockPanel>
+            <controls:TrendChart Series="{Binding CpuChart}" Stroke="{StaticResource ActiveBrush}" GridBrush="{DynamicResource CardStrokeColorDefaultBrush}" Height="64" Margin="0,12,0,0" />
+          </StackPanel>
+        </Border>
+        <Border Grid.Column="4" Style="{StaticResource Card}">
+          <DockPanel LastChildFill="False">
+            <DockPanel DockPanel.Dock="Top">
+              <controls:IconTile DockPanel.Dock="Right" Glyph="{x:Static common:Glyphs.Disk}" Width="36" Height="36" VerticalAlignment="Top" />
+              <StackPanel>
+                <TextBlock Text="{x:Static res:Strings.VirtualDisks}" Style="{StaticResource CaptionText}" />
+                <TextBlock Text="{Binding Disk}" Style="{StaticResource NumberText}" />
+                <TextBlock Text="{Binding DiskDetail}" Style="{StaticResource CaptionText}" TextWrapping="Wrap" />
+              </StackPanel>
+            </DockPanel>
+            <TextBlock DockPanel.Dock="Bottom" Text="{Binding DiskFree}" Style="{StaticResource CaptionText}" Margin="0,8,0,0" />
+            <ProgressBar DockPanel.Dock="Bottom" Maximum="1" Value="{Binding DiskUsage, Mode=OneWay}" AutomationProperties.Name="{Binding DiskFree}" />
+          </DockPanel>
+        </Border>
+      </Grid>
+
+      <controls:ColumnsPanel MinColumnWidth="620" MaxColumns="2" ColumnGap="12">
+        <StackPanel>
+          <TextBlock Text="{Binding Week.Title}" Style="{StaticResource SectionText}" />
+          <Border Style="{StaticResource Card}">
+            <DockPanel DataContext="{Binding Week}">
+              <DockPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="16,0,0,0">
+                  <Rectangle Width="10" Height="10" RadiusX="2" RadiusY="2" Fill="{StaticResource InUseBrush}" Margin="0,0,6,0" />
+                  <TextBlock Text="{x:Static res:Strings.LegendInUse}" Style="{StaticResource CaptionText}" Margin="0,0,14,0" />
+                  <Rectangle Width="10" Height="10" RadiusX="2" RadiusY="2" Fill="{StaticResource IdleBrush}" Margin="0,0,6,0" />
+                  <TextBlock Text="{x:Static res:Strings.LegendIdle}" Style="{StaticResource CaptionText}" />
+                </StackPanel>
+                <TextBlock Text="{Binding Summary}" Style="{StaticResource CaptionText}" TextWrapping="Wrap" />
+              </DockPanel>
+              <ListBox ItemsSource="{Binding Days}" Style="{StaticResource InlineList}" Focusable="False" AutomationProperties.Name="{Binding Title}">
+                <ListBox.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate></ListBox.ItemsPanel>
+                <ListBox.ItemContainerStyle>
+                  <Style TargetType="ListBoxItem">
+                    <Setter Property="Focusable" Value="False" />
+                    <Setter Property="ToolTip" Value="{Binding Description}" />
+                    <Setter Property="ToolTipService.InitialShowDelay" Value="150" />
+                    <Setter Property="AutomationProperties.Name" Value="{Binding Description}" />
+                    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem"><ContentPresenter /></ControlTemplate></Setter.Value></Setter>
+                  </Style>
+                </ListBox.ItemContainerStyle>
+                <ListBox.ItemTemplate>
+                  <DataTemplate>
+                    <StackPanel>
+                      <TextBlock Text="{Binding Total}" FontSize="12" Height="16" HorizontalAlignment="Center" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                      <controls:UsageBar InUse="{Binding InUse}" Idle="{Binding Idle}" Maximum="{Binding Maximum}" Height="72" Margin="0,2,0,4"
+                                         InUseBrush="{StaticResource InUseBrush}" IdleBrush="{StaticResource IdleBrush}" BaselineBrush="{DynamicResource DividerStrokeColorDefaultBrush}" />
+                      <TextBlock Text="{Binding Label}" Style="{StaticResource CaptionText}" HorizontalAlignment="Center" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+            </DockPanel>
+          </Border>
+        </StackPanel>
+        <StackPanel>
+          <StackPanel>
+            <StackPanel.Style>
+              <Style TargetType="StackPanel">
+                <Style.Triggers><DataTrigger Binding="{Binding Shortcuts.Count}" Value="0"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger></Style.Triggers>
+              </Style>
+            </StackPanel.Style>
+            <TextBlock Text="{x:Static res:Strings.Shortcuts}" Style="{StaticResource SectionText}" />
+            <ListBox ItemsSource="{Binding Shortcuts}" Style="{StaticResource InlineList}" Focusable="False" AutomationProperties.Name="{x:Static res:Strings.Shortcuts}">
+              <ListBox.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ListBox.ItemsPanel>
+              <ListBox.ItemContainerStyle>
+                <Style TargetType="ListBoxItem">
+                  <Setter Property="Focusable" Value="False" />
+                  <Setter Property="AutomationProperties.Name" Value="{Binding Label}" />
+                  <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem"><ContentPresenter /></ControlTemplate></Setter.Value></Setter>
+                </Style>
+              </ListBox.ItemContainerStyle>
+              <ListBox.ItemTemplate>
+                <DataTemplate>
+                  <Button Command="{Binding Command}" Margin="0,0,8,8" Padding="8,7,14,7" AutomationProperties.Name="{Binding Label}">
+                    <StackPanel Orientation="Horizontal">
+                      <controls:IconTile Glyph="{Binding Glyph}" Width="24" Height="24" Margin="0,0,10,0" />
+                      <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </Button>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </StackPanel>
+
+          <TextBlock Text="{x:Static res:Strings.Containers}" Style="{StaticResource SectionText}" Margin="1,16,0,8" />
+          <Border Style="{StaticResource Card}" Visibility="{Binding Containers.EmptyState, Converter={StaticResource TextToVisibility}}">
+            <DockPanel HorizontalAlignment="Center">
+              <controls:IconTile Glyph="{Binding Containers.EmptyState.Glyph}" Width="48" Height="48" Margin="0,0,16,0" />
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="{Binding Containers.EmptyState.Title}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding Containers.EmptyState.Text}" Style="{StaticResource CaptionText}" TextWrapping="Wrap" Margin="0,4,0,0" />
+              </StackPanel>
+            </DockPanel>
+          </Border>
+          <controls:RowList ItemsSource="{Binding Containers.Rows}" Style="{StaticResource InlineList}" ItemTemplate="{StaticResource RowTemplate}" AutomationProperties.Name="{x:Static res:Strings.Containers}" />
+        </StackPanel>
+      </controls:ColumnsPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

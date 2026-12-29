@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <!-- The product name. Shortcuts and saved settings depend on it. -->
+    <AssemblyName>Distrodeck</AssemblyName>
+    <Product>Distrodeck</Product>
+    <AssemblyTitle>Distrodeck</AssemblyTitle>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <NoWarn>$(NoWarn);WPF0001</NoWarn>
+    <SatelliteResourceLanguages>en;pt-BR</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="app.ico" />
+    <!-- Windows Forms is only used by the tray icon; its names clash with WPF. -->
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4443.33" />
+    <EmbeddedResource Include="Terminal/**/*.html;Terminal/**/*.css;Terminal/**/*.js" />
+    <ProjectReference Include="../Distrodeck.Infrastructure/Distrodeck.Infrastructure.csproj" />
+    <ProjectReference Include="../Distrodeck.Presentation/Distrodeck.Presentation.csproj" />
+  </ItemGroup>
+  <!-- The licenses come from the packages themselves, so they always match the versions that are shipped. -->
+  <Target Name="AddLicenses" BeforeTargets="ComputeResolvedFilesToPublishList" DependsOnTargets="ResolveFrameworkReferences;ResolvePackageAssets">
+    <ItemGroup>
+      <LicenseSource Include="@(ResolvedRuntimePack->'%(PackageDirectory)')" Package="%(ResolvedRuntimePack.NuGetPackageId)" Condition="'%(ResolvedRuntimePack.FrameworkName)' != 'Microsoft.AspNetCore.App'" />
+      <LicenseSource Include="@(RuntimeCopyLocalItems->'%(RootDir)%(Directory)../..')" Package="%(RuntimeCopyLocalItems.NuGetPackageId)" />
+      <LicenseCandidate Include="%(LicenseSource.Identity)/LICENSE*;%(LicenseSource.Identity)/License*;%(LicenseSource.Identity)/THIRD-PARTY-NOTICES*;%(LicenseSource.Identity)/ThirdPartyNotices*;%(LicenseSource.Identity)/NOTICE*" Package="%(LicenseSource.Package)" />
+    </ItemGroup>
+    <!-- Windows ignores case, so there each file matches more than one pattern. -->
+    <RemoveDuplicates Inputs="@(LicenseCandidate)"><Output TaskParameter="Filtered" ItemName="LicenseText" /></RemoveDuplicates>
+    <ItemGroup>
+      <ResolvedFileToPublish Include="@(LicenseText)" RelativePath="licenses/%(LicenseText.Package)/%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" />
+      <ResolvedFileToPublish Include="../../installer/third-party.txt" RelativePath="licenses/README.txt" CopyToPublishDirectory="PreserveNewest" />
+      <ResolvedFileToPublish Include="Terminal/lib/LICENSE" RelativePath="licenses/xterm.js/LICENSE" CopyToPublishDirectory="PreserveNewest" />
+      <ResolvedFileToPublish Include="../../LICENSE" RelativePath="LICENSE" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
+</Project>

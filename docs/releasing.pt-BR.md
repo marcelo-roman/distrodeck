@@ -1,0 +1,40 @@
+# Publicação de versões
+
+[English](releasing.md) · **Português**
+
+As versões seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/). A tag define a versão: não é preciso alterar o código.
+
+1. Em um pull request, mova os itens de `Unreleased` e `Não lançado` para uma seção com a nova versão e a data, no [CHANGELOG.md](../CHANGELOG.md) e no [CHANGELOG.pt-BR.md](../CHANGELOG.pt-BR.md).
+2. Depois do merge, crie a tag em `main` e envie:
+
+   ```bash
+   git switch main && git pull
+   git tag -a v1.1.0 -m "Distrodeck 1.1.0"
+   git push origin v1.1.0
+   ```
+
+O [workflow de release](../.github/workflows/release.yml) faz o resto:
+
+```mermaid
+flowchart LR
+    tag[Tag v*] --> ci[Testes, estilo<br/>e build no Windows]
+    tag --> notes[Verifica as notas]
+    ci --> installer[Gera instaladores<br/>e .zip x64 e ARM64]
+    notes --> installer
+    installer --> test[Instala, abre e<br/>desinstala o x64]
+    test --> publish[Publica a versão<br/>e SHA256SUMS.txt]
+```
+
+- As notas da versão vêm do `CHANGELOG.md`, em inglês.
+- Uma tag com sufixo, como `v1.1.0-beta.1`, cria uma pré-versão. Sem seção própria, ela usa as notas da versão final ou as de `Unreleased`.
+- Nunca mova nem reutilize uma tag. Se uma versão estiver com defeito, publique outra.
+
+## Assinatura
+
+Os instaladores não são assinados. O SmartScreen pode mostrar um aviso na primeira execução.
+
+Com o repositório público, cada arquivo também recebe um [atestado de build](https://docs.github.com/actions/security-for-github-actions/using-artifact-attestations). Para verificar:
+
+```bash
+gh attestation verify <arquivo> --repo marcelo-roman/distrodeck
+```

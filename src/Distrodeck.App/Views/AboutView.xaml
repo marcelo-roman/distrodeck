@@ -1,0 +1,23 @@
+<UserControl x:Class="Distrodeck.App.Views.AboutView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:Distrodeck.App.Controls">
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel VerticalAlignment="Center" Margin="36,24" MaxWidth="560">
+      <Image Source="{x:Static controls:AppIcon.Large}" Width="112" Height="112" RenderOptions.BitmapScalingMode="HighQuality" />
+      <TextBlock Text="Distrodeck" Style="{StaticResource TitleText}" FontSize="36" HorizontalAlignment="Center" Margin="0,16,0,0" />
+      <TextBlock Text="{Binding Version}" Style="{StaticResource CaptionText}" HorizontalAlignment="Center" Margin="0,2,0,0" />
+      <Button Content="{Binding UpdateAction.Label}" Tag="{Binding UpdateAction.Glyph}" Command="{Binding UpdateAction.Command}" ContentTemplate="{StaticResource GlyphAndLabel}"
+              HorizontalAlignment="Center" Margin="0,12,0,0" />
+      <TextBlock Text="{Binding Message}" FontSize="18" TextWrapping="Wrap" TextAlignment="Center" Margin="0,22,0,0" />
+      <Button Content="{Binding SiteLink.Label}" Tag="{Binding SiteLink.Glyph}" Command="{Binding SiteLink.Command}" ContentTemplate="{StaticResource GlyphAndLabel}"
+              Style="{DynamicResource AccentButtonStyle}" FontSize="15" Padding="20,9" HorizontalAlignment="Center" Margin="0,20,0,0" />
+      <ItemsControl ItemsSource="{Binding Links}" Focusable="False" HorizontalAlignment="Center" Margin="0,16,0,0">
+        <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel HorizontalAlignment="Center" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate><Button Content="{Binding Label}" Tag="{Binding Glyph}" Command="{Binding Command}" ContentTemplate="{StaticResource GlyphAndLabel}" Margin="4" /></DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

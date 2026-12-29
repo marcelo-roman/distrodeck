@@ -1,0 +1,27 @@
+name: Bug
+description: Something does not work · Algo não funciona
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened · O que aconteceu
+      description: |
+        What you did, what you expected and what you got.
+        O que você fez, o que esperava e o que ocorreu.
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes:
+      label: Distrodeck version · Versão do Distrodeck
+      description: At the bottom of the Settings page. · No fim da página Configurações.
+    validations: { required: true }
+  - type: textarea
+    id: wsl
+    attributes:
+      label: WSL
+      description: |
+        Output of `wsl --version` and `wsl -l -v`. Remove private data.
+        Saída de `wsl --version` e `wsl -l -v`. Remova dados privados.
+      render: text
+    validations: { required: true }

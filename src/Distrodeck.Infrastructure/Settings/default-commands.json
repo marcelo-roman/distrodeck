@@ -1,0 +1,7 @@
+[
+  {"name": "Containers", "text": "docker ps -a", "group": "Docker"},
+  {"name": "Docker disk usage", "text": "docker system df", "group": "Docker", "isFavorite": true},
+  {"name": "Memory and CPU", "text": "top", "group": "System", "isFavorite": true},
+  {"name": "Disk usage", "text": "df -h /", "group": "System"},
+  {"name": "WSL version", "text": "wsl --version", "group": "Windows", "target": "Windows"}
+]

@@ -1,0 +1,74 @@
+<UserControl x:Class="Distrodeck.App.Views.TerminalPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:terminal="clr-namespace:Distrodeck.App.Terminal"
+             xmlns:res="clr-namespace:Distrodeck.Presentation.Resources;assembly=Distrodeck.Presentation"
+             xmlns:terminals="clr-namespace:Distrodeck.Presentation.Terminals;assembly=Distrodeck.Presentation">
+  <UserControl.Resources>
+    <DataTemplate x:Key="Tab" DataType="{x:Type terminals:TerminalSession}">
+      <StackPanel Orientation="Horizontal">
+        <Ellipse x:Name="Dot" Width="8" Height="8" Margin="0,1,8,0" Fill="{StaticResource InactiveBrush}" />
+        <TextBlock Text="{Binding Title}" MaxWidth="220" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+        <Button Style="{StaticResource IconButton}" Content="&#xE711;" FontSize="10" Width="24" Height="24" Margin="6,0,0,0" ToolTip="{x:Static res:Strings.CloseTab}"
+                Command="{Binding DataContext.CloseCommand, RelativeSource={RelativeSource AncestorType=ListBox}}" CommandParameter="{Binding}" />
+      </StackPanel>
+      <DataTemplate.Triggers>
+        <DataTrigger Binding="{Binding State}" Value="Running"><Setter TargetName="Dot" Property="Fill" Value="{StaticResource InUseBrush}" /></DataTrigger>
+        <DataTrigger Binding="{Binding State}" Value="Succeeded"><Setter TargetName="Dot" Property="Fill" Value="{StaticResource ActiveBrush}" /></DataTrigger>
+        <DataTrigger Binding="{Binding State}" Value="Failed"><Setter TargetName="Dot" Property="Fill" Value="{StaticResource WarningBrush}" /></DataTrigger>
+      </DataTemplate.Triggers>
+    </DataTemplate>
+    <Style x:Key="TabItem" TargetType="ListBoxItem">
+      <Setter Property="AutomationProperties.Name" Value="{Binding Title}" />
+      <Setter Property="ToolTip" Value="{Binding StateText}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ListBoxItem">
+            <Border x:Name="Surface" CornerRadius="4" Padding="10,0,4,0" Height="32" Margin="0,0,4,0" Background="Transparent"><ContentPresenter VerticalAlignment="Center" /></Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Surface" Property="Background" Value="{DynamicResource SubtleFillColorTertiaryBrush}" /></Trigger>
+              <Trigger Property="IsSelected" Value="True"><Setter TargetName="Surface" Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" /></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+  </UserControl.Resources>
+  <DockPanel>
+    <DockPanel DockPanel.Dock="Top" Height="44" Margin="12,0,8,0">
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+        <TextBlock Text="{Binding Selected.StateText}" Style="{StaticResource CaptionText}" VerticalAlignment="Center" Margin="12,0,8,0" AutomationProperties.LiveSetting="Polite" />
+        <Button Content="{x:Static res:Strings.Stop}" Tag="&#xE71A;" ContentTemplate="{StaticResource GlyphAndLabel}" Command="{Binding StopSelectedCommand}" Margin="0,0,4,0" Visibility="{Binding CanStop, Converter={StaticResource BoolToVisibility}}" />
+        <Button Content="{x:Static res:Strings.RunAgain}" Tag="&#xE72C;" ContentTemplate="{StaticResource GlyphAndLabel}" Command="{Binding RepeatSelectedCommand}" Margin="0,0,4,0" Visibility="{Binding CanRepeat, Converter={StaticResource BoolToVisibility}}" />
+        <StackPanel Orientation="Horizontal" Visibility="{Binding HasSelection, Converter={StaticResource BoolToVisibility}}">
+          <Button Style="{StaticResource IconButton}" Content="&#xE721;" ToolTip="{x:Static res:Strings.FindInTerminal}" Click="OnFind" />
+          <Button Style="{StaticResource IconButton}" Content="&#xE74E;" ToolTip="{x:Static res:Strings.SaveLog}" Click="OnSave" />
+          <Button Style="{StaticResource IconButton}" Content="&#xE75C;" ToolTip="{x:Static res:Strings.ClearScreen}" Click="OnClear" />
+        </StackPanel>
+        <Button x:Name="SizeButton" Style="{StaticResource IconButton}" Content="&#xE740;" ToolTip="{x:Static res:Strings.Maximize}" Command="{Binding ToggleSizeCommand}" />
+        <Button Style="{StaticResource IconButton}" Content="&#xE70D;" ToolTip="{x:Static res:Strings.ClosePanel}" Command="{Binding ToggleCommand}" />
+      </StackPanel>
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+        <Button Style="{StaticResource IconButton}" Content="&#xE710;" ToolTip="{x:Static res:Strings.NewTerminal}" Command="{Binding OpenShellCommand}" />
+        <Button Content="{x:Static res:Strings.Logs}" Tag="&#xE8A5;" ContentTemplate="{StaticResource GlyphAndLabel}" Click="OnChooseLog" Margin="6,0,0,0" />
+      </StackPanel>
+      <ListBox x:Name="Tabs" ItemsSource="{Binding Sessions}" SelectedItem="{Binding Selected}" ItemTemplate="{StaticResource Tab}" ItemContainerStyle="{StaticResource TabItem}" Background="Transparent" BorderThickness="0" Padding="0"
+               VerticalAlignment="Center" ScrollViewer.HorizontalScrollBarVisibility="Hidden" ScrollViewer.VerticalScrollBarVisibility="Disabled" AutomationProperties.Name="{x:Static res:Strings.Terminal}" SelectionChanged="OnTabSelected">
+        <ListBox.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ListBox.ItemsPanel>
+      </ListBox>
+    </DockPanel>
+    <DockPanel x:Name="FindBar" DockPanel.Dock="Top" Margin="12,0,8,8" Visibility="Collapsed">
+      <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="&#xE711;" ToolTip="{x:Static res:Strings.Close}" Click="OnCloseFind" />
+      <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="&#xE70D;" ToolTip="{x:Static res:Strings.FindNext}" Click="OnFindNext" />
+      <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="&#xE70E;" ToolTip="{x:Static res:Strings.FindPrevious}" Click="OnFindPrevious" />
+      <TextBox x:Name="FindText" KeyDown="OnFindKeyDown" AutomationProperties.Name="{x:Static res:Strings.FindInTerminal}" />
+    </DockPanel>
+    <Border Background="{x:Static terminal:TerminalColors.Background}">
+      <Grid>
+        <ContentPresenter x:Name="BrowserHost" />
+        <TextBlock x:Name="UnavailableText" Text="{x:Static res:Strings.TerminalUnavailable}" Foreground="{x:Static terminal:TerminalColors.Text}" TextWrapping="Wrap" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="24" Visibility="Collapsed" />
+      </Grid>
+    </Border>
+  </DockPanel>
+</UserControl>

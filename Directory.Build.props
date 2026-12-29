@@ -1,0 +1,20 @@
+<Project>
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <!-- Releases take the version from the tag. -->
+    <Version>1.0.0</Version>
+    <NeutralLanguage>en</NeutralLanguage>
+    <Authors>Marcelo Roman</Authors>
+    <Copyright>Copyright (c) 2026 Marcelo Roman</Copyright>
+    <AuthorUrl>https://marceloroman.com.br</AuthorUrl>
+    <RepositoryUrl>https://github.com/marcelo-roman/distrodeck</RepositoryUrl>
+  </PropertyGroup>
+  <ItemGroup>
+    <AssemblyMetadata Include="AuthorUrl" Value="$(AuthorUrl)" />
+  </ItemGroup>
+</Project>

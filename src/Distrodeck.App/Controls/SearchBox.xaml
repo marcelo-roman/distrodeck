@@ -1,0 +1,22 @@
+<UserControl x:Class="Distrodeck.App.Controls.SearchBox"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Name="Root" Focusable="False">
+  <Grid>
+    <TextBox x:Name="Input" Padding="36,7,10,7" FontSize="14" PreviewKeyDown="OnInputKeyDown"
+             Text="{Binding Text, ElementName=Root, UpdateSourceTrigger=PropertyChanged}"
+             AutomationProperties.Name="{Binding Prompt, ElementName=Root}" />
+    <TextBlock Text="&#xE721;" Style="{StaticResource GlyphText}" FontSize="14" HorizontalAlignment="Left" Margin="12,0,0,0" Opacity="0.7" IsHitTestVisible="False" />
+    <TextBlock Text="{Binding Prompt, ElementName=Root}" VerticalAlignment="Center" Margin="38,0,0,0" FontSize="14" IsHitTestVisible="False"
+               Foreground="{DynamicResource TextFillColorSecondaryBrush}">
+      <TextBlock.Style>
+        <Style TargetType="TextBlock">
+          <Setter Property="Visibility" Value="Collapsed" />
+          <Style.Triggers>
+            <DataTrigger Binding="{Binding Text, ElementName=Root}" Value=""><Setter Property="Visibility" Value="Visible" /></DataTrigger>
+          </Style.Triggers>
+        </Style>
+      </TextBlock.Style>
+    </TextBlock>
+  </Grid>
+</UserControl>

@@ -1,0 +1,65 @@
+<UserControl x:Class="Distrodeck.App.Views.ListPageView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:Distrodeck.App.Controls"
+             xmlns:tables="clr-namespace:Distrodeck.Presentation.Tables;assembly=Distrodeck.Presentation"
+             xmlns:res="clr-namespace:Distrodeck.Presentation.Resources;assembly=Distrodeck.Presentation">
+  <UserControl.Resources>
+    <CollectionViewSource x:Key="GroupedRows" Source="{Binding Rows}">
+      <CollectionViewSource.GroupDescriptions><PropertyGroupDescription PropertyName="Group" /></CollectionViewSource.GroupDescriptions>
+    </CollectionViewSource>
+  </UserControl.Resources>
+  <DockPanel Margin="36,20,20,0">
+    <DockPanel DockPanel.Dock="Top" Margin="0,0,16,16">
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+        <CheckBox Content="{Binding FilterLabel}" IsChecked="{Binding IsFilterOn}" Margin="0,0,12,0" Visibility="{Binding FilterLabel, Converter={StaticResource TextToVisibility}}" />
+        <ItemsControl ItemsSource="{Binding HeaderActions}" Focusable="False">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate><Button Content="{Binding Label}" Tag="{Binding Glyph}" Command="{Binding Command}" ContentTemplate="{StaticResource GlyphAndLabel}" Margin="0,0,8,0" /></DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <Button Content="{Binding HeaderMainAction.Label}" Tag="{Binding HeaderMainAction.Glyph}" Command="{Binding HeaderMainAction.Command}" ContentTemplate="{StaticResource GlyphAndLabel}" Style="{DynamicResource AccentButtonStyle}"
+                Visibility="{Binding HeaderMainAction, Converter={StaticResource TextToVisibility}, FallbackValue=Collapsed}" />
+      </StackPanel>
+      <controls:IconTile Glyph="{Binding Glyph}" Kind="Vivid" Width="46" Height="46" Margin="0,0,14,0" />
+      <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+        <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left"><TextBlock Text="{Binding Title}" Style="{StaticResource TitleText}" /></Viewbox>
+        <TextBlock Text="{Binding Subtitle}" Visibility="{Binding Subtitle, Converter={StaticResource TextToVisibility}}" Style="{StaticResource CaptionText}" Margin="1,2,0,0" />
+      </StackPanel>
+    </DockPanel>
+    <controls:ToolbarPanel DockPanel.Dock="Top" Margin="0,0,16,10">
+      <controls:SearchBox x:Name="Search" Text="{Binding SearchText}" Prompt="{Binding SearchPrompt}" />
+      <ItemsControl ItemsSource="{Binding Table.Filters}" Focusable="False">
+        <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate>
+            <ComboBox ItemsSource="{Binding Options}" SelectedItem="{Binding Selected}" MinWidth="150" MaxWidth="260" Margin="0,0,8,0" AutomationProperties.Name="{Binding Label}" Visibility="{Binding IsUseful, Converter={StaticResource BoolToVisibility}}" />
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </controls:ToolbarPanel>
+    <DockPanel DockPanel.Dock="Bottom" Height="52" Margin="0,0,16,0" LastChildFill="False" Visibility="{Binding Table.Summary, Converter={StaticResource TextToVisibility}, FallbackValue=Collapsed}">
+      <TextBlock Text="{Binding Table.Summary}" Style="{StaticResource CaptionText}" VerticalAlignment="Center" Margin="2,0,0,0" AutomationProperties.LiveSetting="Polite" />
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Visibility="{Binding Table.HasManyPages, Converter={StaticResource BoolToVisibility}, FallbackValue=Collapsed}">
+        <Button Style="{StaticResource IconButton}" Content="&#xE76B;" ToolTip="{x:Static res:Strings.PreviousPage}" Command="{Binding Table.PreviousPageCommand}" />
+        <Button Style="{StaticResource IconButton}" Content="&#xE76C;" ToolTip="{x:Static res:Strings.NextPage}" Command="{Binding Table.NextPageCommand}" />
+      </StackPanel>
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,12,0" Visibility="{Binding Table.HasManyRows, Converter={StaticResource BoolToVisibility}, FallbackValue=Collapsed}">
+        <TextBlock Text="{x:Static res:Strings.RowsPerPage}" Style="{StaticResource CaptionText}" VerticalAlignment="Center" Margin="0,0,10,0" />
+        <ComboBox ItemsSource="{x:Static tables:TableViewModel.PageSizes}" SelectedItem="{Binding Table.PageSize}" Width="76" AutomationProperties.Name="{x:Static res:Strings.RowsPerPage}" />
+      </StackPanel>
+    </DockPanel>
+    <Grid>
+      <controls:RowList x:Name="Rows" Padding="0,0,16,16" Style="{StaticResource PageRows}" ItemsSource="{Binding Source={StaticResource GroupedRows}}" SelectedItem="{Binding SelectedRow}"
+                        AutomationProperties.Name="{Binding Title}">
+        <controls:RowList.GroupStyle><GroupStyle HeaderTemplate="{StaticResource GroupHeader}" ContainerStyle="{StaticResource RowGroup}" /></controls:RowList.GroupStyle>
+      </controls:RowList>
+      <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False" Visibility="{Binding EmptyState, Converter={StaticResource TextToVisibility}}">
+        <ContentControl Content="{Binding EmptyState}" Focusable="False" VerticalAlignment="Center" Margin="24,8,40,48" />
+      </ScrollViewer>
+    </Grid>
+  </DockPanel>
+</UserControl>

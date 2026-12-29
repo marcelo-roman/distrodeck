@@ -1,0 +1,45 @@
+Distrodeck is distributed under the MIT License (see LICENSE in the folder of the app).
+It includes the components below. Their license texts are in this folder.
+
+.NET Runtime and Windows Desktop Runtime (WPF, Windows Forms)
+  Copyright (c) .NET Foundation and Contributors. MIT License.
+  These files have other Microsoft licenses:
+  - coreclr.dll, Microsoft.DiaSymReader.Native, PresentationNative_cor3.dll, vcruntime140_cor3.dll, wpfgfx_cor3.dll
+    .NET Library License: https://dotnet.microsoft.com/dotnet_library_license.htm
+  - D3DCompiler_47_cor3.dll
+    Windows SDK License: https://learn.microsoft.com/legal/windows-sdk/license
+  Source: https://github.com/dotnet/core/blob/main/license-information-windows.md
+
+Microsoft.Extensions.DependencyInjection, System.IO.Hashing, System.Security.Cryptography.ProtectedData
+  Copyright (c) .NET Foundation and Contributors. MIT License.
+
+Microsoft Edge WebView2 SDK
+  Copyright (C) Microsoft Corporation. BSD-style license.
+
+xterm.js 6.0.0, with its addons fit 0.11.0, search 0.16.0 and web-links 0.12.0
+  Copyright (c) The xterm.js authors, SourceLair Private Company and Christopher Jeffrey. MIT License.
+  Source: https://github.com/xtermjs/xterm.js
+
+CommunityToolkit.Mvvm
+  Copyright (c) .NET Foundation and Contributors. MIT License.
+
+Logos of the Linux distributions and of Linux
+  Drawings from Simple Icons, https://simpleicons.org. CC0 1.0 Universal.
+  The logos are trademarks of their owners. They only identify each distribution: no owner sponsors or endorses Distrodeck.
+  - Debian: Copyright (c) Software in the Public Interest, Inc. CC BY-SA 3.0. https://www.debian.org/logos/
+  - Rocky Linux: Copyright (c) Rocky Enterprise Software Foundation. CC BY-SA 4.0. https://github.com/rocky-linux/branding
+  - NixOS: Copyright (c) NixOS contributors. CC BY 4.0. https://github.com/NixOS/branding
+  - Tux, the penguin: Larry Ewing (lewing@isc.tamu.edu), with The GIMP.
+  Changes: drawn in white over a color.
+
+Logos of the tools
+  Drawings from Simple Icons, https://simpleicons.org. CC0 1.0 Universal.
+  The logos are trademarks of their owners. They only identify each tool: no owner sponsors or endorses Distrodeck.
+  - Git: Jason Long. CC BY 3.0. https://git-scm.com/community/logos
+  - GNU: Aurelio A. Heckert. CC BY-SA 2.0. https://www.gnu.org/graphics/heckert_gnu.html
+  - Neovim: Jason Long. CC BY-SA 3.0. https://neovim.io
+  - Rust: Rust Foundation. CC BY-SA 4.0. https://www.rust-lang.org/policies/media-guide
+  Changes: drawn in one color.
+
+Not included. File copies download it from its official site on first use:
+- restic: BSD 2-Clause License, https://github.com/restic/restic/blob/master/LICENSE

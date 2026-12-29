@@ -1,0 +1,27 @@
+using Distrodeck.Application.Workspaces;
+using Distrodeck.Domain.Workspaces;
+
+namespace Distrodeck.Infrastructure.Wsl;
+
+internal sealed class WslContainerGateway(WslCli cli) : IContainerGateway
+{
+    private static readonly TimeSpan ListTimeout = TimeSpan.FromSeconds(25);
+    private static readonly TimeSpan ChangeTimeout = TimeSpan.FromMinutes(1);
+    private static readonly string WslcPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "WSL", "wslc.exe");
+
+    private readonly WslCli _wslc = new(WslcPath);
+
+    public async Task<IReadOnlyList<Container>> GetContainersAsync(string distribution) =>
+        ContainerParser.Containers(await cli.RunScriptAsync(distribution, ShellScripts.ReadContainers, ListTimeout));
+
+    public async Task<IReadOnlyList<Container>> GetWslContainersAsync() =>
+        File.Exists(WslcPath) ? ContainerParser.WslContainers(await _wslc.RunAsync(["container", "list", "--all", "--format", "json"], ListTimeout)) : [];
+
+    public Task StartAsync(string distribution, ContainerEngine engine, string container) => ChangeAsync(distribution, engine, "start", container);
+
+    public Task StopAsync(string distribution, ContainerEngine engine, string container) => ChangeAsync(distribution, engine, "stop", container);
+
+    private Task ChangeAsync(string distribution, ContainerEngine engine, string action, string container) => engine == ContainerEngine.Wsl
+        ? _wslc.RunAsync(["container", action, container], ChangeTimeout)
+        : cli.RunInAsync(distribution, [engine.Command(), action, container], ChangeTimeout);
+}

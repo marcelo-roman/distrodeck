@@ -1,0 +1,166 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="clr-namespace:Distrodeck.App.Controls"
+                    xmlns:views="clr-namespace:Distrodeck.App.Views"
+                    xmlns:about="clr-namespace:Distrodeck.Presentation.About;assembly=Distrodeck.Presentation"
+                    xmlns:dialogs="clr-namespace:Distrodeck.Presentation.Dialogs;assembly=Distrodeck.Presentation"
+                    xmlns:home="clr-namespace:Distrodeck.Presentation.Home;assembly=Distrodeck.Presentation"
+                    xmlns:pages="clr-namespace:Distrodeck.Presentation.Pages;assembly=Distrodeck.Presentation"
+                    xmlns:settings="clr-namespace:Distrodeck.Presentation.Settings;assembly=Distrodeck.Presentation"
+                    xmlns:tables="clr-namespace:Distrodeck.Presentation.Tables;assembly=Distrodeck.Presentation"
+                    xmlns:res="clr-namespace:Distrodeck.Presentation.Resources;assembly=Distrodeck.Presentation">
+  <ResourceDictionary.MergedDictionaries><ResourceDictionary Source="Styles.xaml" /></ResourceDictionary.MergedDictionaries>
+
+  <DataTemplate DataType="{x:Type home:HomeViewModel}"><views:HomeView /></DataTemplate>
+  <DataTemplate DataType="{x:Type pages:ListPageViewModel}"><views:ListPageView /></DataTemplate>
+  <DataTemplate DataType="{x:Type settings:SettingsViewModel}"><views:SettingsView /></DataTemplate>
+  <DataTemplate DataType="{x:Type about:AboutViewModel}"><views:AboutView /></DataTemplate>
+  <DataTemplate DataType="{x:Type dialogs:FormViewModel}"><views:FormView /></DataTemplate>
+
+  <DataTemplate DataType="{x:Type pages:EmptyState}">
+    <StackPanel MaxWidth="440" HorizontalAlignment="Center">
+      <controls:IconTile x:Name="Icon" Glyph="{Binding Glyph}" Logo="{Binding Logo}" Width="72" Height="72" Margin="0,0,0,20" />
+      <ProgressBar x:Name="Progress" Width="180" Margin="0,0,0,16" Visibility="Collapsed" />
+      <TextBlock Text="{Binding Title}" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" TextAlignment="Center" AutomationProperties.LiveSetting="Polite" />
+      <TextBlock Text="{Binding Text}" Style="{StaticResource CaptionText}" FontSize="14" TextWrapping="Wrap" TextAlignment="Center" Margin="0,6,0,0" />
+      <Button x:Name="Action" Content="{Binding Action.Label}" Tag="{Binding Action.Glyph}" Command="{Binding Action.Command}" ContentTemplate="{StaticResource GlyphAndLabel}"
+              Style="{DynamicResource AccentButtonStyle}" HorizontalAlignment="Center" Margin="0,18,0,0" />
+    </StackPanel>
+    <DataTemplate.Triggers>
+      <DataTrigger Binding="{Binding Action}" Value="{x:Null}"><Setter TargetName="Action" Property="Visibility" Value="Collapsed" /></DataTrigger>
+      <DataTrigger Binding="{Binding IsReading}" Value="True">
+        <Setter TargetName="Icon" Property="Visibility" Value="Collapsed" />
+        <Setter TargetName="Progress" Property="Visibility" Value="Visible" />
+        <Setter TargetName="Progress" Property="IsIndeterminate" Value="True" />
+      </DataTrigger>
+    </DataTemplate.Triggers>
+  </DataTemplate>
+
+  <DataTemplate x:Key="ChoiceTemplate" DataType="{x:Type dialogs:FormChoice}">
+    <StackPanel Orientation="Horizontal">
+      <controls:IconTile Logo="{Binding Logo}" Width="20" Height="20" Margin="0,0,10,0" Visibility="{Binding Logo, Converter={StaticResource TextToVisibility}}" />
+      <TextBlock Text="{Binding Text}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+    </StackPanel>
+  </DataTemplate>
+
+  <DataTemplate x:Key="GalleryTemplate" DataType="{x:Type dialogs:FormChoice}">
+    <StackPanel>
+      <controls:IconTile Logo="{Binding Logo}" Width="52" Height="52" />
+      <TextBlock Text="{Binding Text}" FontSize="14" TextWrapping="Wrap" TextAlignment="Center" Margin="0,12,0,0" />
+    </StackPanel>
+  </DataTemplate>
+
+  <DataTemplate x:Key="IconAction" DataType="{x:Type pages:ActionViewModel}">
+    <Button Style="{StaticResource IconButton}" Content="{Binding Glyph}" ToolTip="{Binding Label}" Command="{Binding Command}" />
+  </DataTemplate>
+
+  <DataTemplate x:Key="GroupHeader">
+    <TextBlock Text="{Binding Name}" Style="{StaticResource SectionText}" Margin="1,12,0,6" Visibility="{Binding Name, Converter={StaticResource TextToVisibility}}" />
+  </DataTemplate>
+
+  <DataTemplate x:Key="RowTemplate" DataType="{x:Type pages:RowViewModel}">
+    <DockPanel>
+      <controls:MoreButton x:Name="More" DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="&#xE712;" ToolTip="{x:Static res:Strings.MoreOptions}" />
+      <ItemsControl DockPanel.Dock="Right" ItemsSource="{Binding Actions}" ItemTemplate="{StaticResource IconAction}" VerticalAlignment="Center" Margin="12,0,0,0" Focusable="False">
+        <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+      </ItemsControl>
+      <StackPanel x:Name="Status" DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,4,0">
+        <Ellipse x:Name="Dot" Width="8" Height="8" Fill="{StaticResource InactiveBrush}" Margin="0,1,8,0" />
+        <TextBlock Text="{Binding Status}" Style="{StaticResource CaptionText}" />
+      </StackPanel>
+      <Border x:Name="Detail" DockPanel.Dock="Right" Style="{StaticResource Pill}" Margin="12,0,0,0">
+        <TextBlock Text="{Binding Detail}" ToolTip="{Binding Detail}" Style="{StaticResource CaptionText}" MaxWidth="240" />
+      </Border>
+      <controls:IconTile Glyph="{Binding Glyph}" Logo="{Binding Logo}" Image="{Binding Image}" Width="38" Height="38" Margin="0,0,14,0" />
+      <StackPanel VerticalAlignment="Center">
+        <DockPanel LastChildFill="False">
+          <TextBlock Text="{Binding Name}" Style="{StaticResource BodyText}" />
+          <Border x:Name="Badge" Style="{StaticResource Pill}" Padding="6,1" Margin="8,0,0,0"><TextBlock Text="{Binding Badge}" Style="{StaticResource CaptionText}" /></Border>
+        </DockPanel>
+        <TextBlock x:Name="Code" Text="{Binding Code}" ToolTip="{Binding Code}" Style="{StaticResource CodeText}" Margin="0,2,0,0" />
+        <TextBlock x:Name="Description" Text="{Binding Description}" ToolTip="{Binding Description}" Style="{StaticResource CaptionText}" Margin="0,2,0,0" />
+      </StackPanel>
+    </DockPanel>
+    <DataTemplate.Triggers>
+      <DataTrigger Binding="{Binding MoreActions.Count}" Value="0"><Setter TargetName="More" Property="Visibility" Value="Collapsed" /></DataTrigger>
+      <DataTrigger Binding="{Binding IsActive}" Value="{x:Null}"><Setter TargetName="Status" Property="Visibility" Value="Collapsed" /></DataTrigger>
+      <DataTrigger Binding="{Binding IsActive}" Value="True"><Setter TargetName="Dot" Property="Fill" Value="{StaticResource ActiveBrush}" /></DataTrigger>
+      <DataTrigger Binding="{Binding Detail}" Value="{x:Null}"><Setter TargetName="Detail" Property="Visibility" Value="Collapsed" /></DataTrigger>
+      <DataTrigger Binding="{Binding Badge}" Value="{x:Null}"><Setter TargetName="Badge" Property="Visibility" Value="Collapsed" /></DataTrigger>
+      <DataTrigger Binding="{Binding Code}" Value="{x:Null}"><Setter TargetName="Code" Property="Visibility" Value="Collapsed" /></DataTrigger>
+      <DataTrigger Binding="{Binding Description}" Value="{x:Null}"><Setter TargetName="Description" Property="Visibility" Value="Collapsed" /></DataTrigger>
+    </DataTemplate.Triggers>
+  </DataTemplate>
+
+  <DataTemplate x:Key="NameCell" DataType="{x:Type pages:RowViewModel}">
+    <DockPanel>
+      <controls:IconTile Glyph="{Binding Glyph}" Logo="{Binding Logo}" Image="{Binding Image}" Width="32" Height="32" Margin="0,0,12,0" />
+      <StackPanel VerticalAlignment="Center">
+        <TextBlock Text="{Binding Name}" ToolTip="{Binding Name}" Style="{StaticResource BodyText}" />
+        <TextBlock Text="{Binding Description}" ToolTip="{Binding Description}" Visibility="{Binding Description, Converter={StaticResource TextToVisibility}}" Style="{StaticResource CaptionText}" Margin="0,1,0,0" />
+      </StackPanel>
+    </DockPanel>
+  </DataTemplate>
+
+  <DataTemplate x:Key="ValueCell" DataType="{x:Type tables:TableCell}">
+    <Border x:Name="Box" HorizontalAlignment="Left" VerticalAlignment="Center" CornerRadius="4">
+      <TextBlock x:Name="Value" Text="{Binding Text}" ToolTip="{Binding Text}" FontSize="13" TextTrimming="CharacterEllipsis" />
+    </Border>
+    <DataTemplate.Triggers>
+      <DataTrigger Binding="{Binding Kind}" Value="Code"><Setter TargetName="Value" Property="FontFamily" Value="{StaticResource CodeFont}" /><Setter TargetName="Value" Property="FontSize" Value="12" /></DataTrigger>
+      <DataTrigger Binding="{Binding Kind}" Value="Tag"><Setter TargetName="Box" Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" /><Setter TargetName="Box" Property="Padding" Value="8,3" /></DataTrigger>
+      <DataTrigger Binding="{Binding Text}" Value=""><Setter TargetName="Box" Property="Visibility" Value="Collapsed" /></DataTrigger>
+    </DataTemplate.Triggers>
+  </DataTemplate>
+
+  <controls:TableCellSelector x:Key="TableCells" Name="{StaticResource NameCell}" Value="{StaticResource ValueCell}" />
+
+  <DataTemplate x:Key="TableRowTemplate" DataType="{x:Type pages:RowViewModel}">
+    <DockPanel>
+      <Grid DockPanel.Dock="Right" Width="{Binding DataContext.Table.ActionsWidth, RelativeSource={RelativeSource AncestorType=ListBox}}">
+        <StackPanel x:Name="Actions" Orientation="Horizontal" HorizontalAlignment="Right">
+          <Button x:Name="Main" Content="{Binding MainAction.Label}" Tag="{Binding MainAction.Glyph}" Command="{Binding MainAction.Command}" ContentTemplate="{StaticResource GlyphAndLabel}" VerticalAlignment="Center" />
+          <ItemsControl ItemsSource="{Binding Actions}" ItemTemplate="{StaticResource IconAction}" VerticalAlignment="Center" Margin="2,0,0,0" Focusable="False">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          </ItemsControl>
+          <controls:MoreButton x:Name="More" Style="{StaticResource IconButton}" Content="&#xE712;" ToolTip="{x:Static res:Strings.MoreOptions}" />
+        </StackPanel>
+        <StackPanel x:Name="Progress" VerticalAlignment="Center" Margin="0,0,8,0" Visibility="Collapsed">
+          <TextBlock Text="{Binding Progress}" Style="{StaticResource CaptionText}" Margin="0,0,0,5" />
+          <ProgressBar x:Name="Bar" Height="3" AutomationProperties.Name="{Binding Progress}" />
+        </StackPanel>
+      </Grid>
+      <ItemsControl ItemsSource="{Binding Columns}" ItemTemplateSelector="{StaticResource TableCells}" VerticalAlignment="Center" Focusable="False">
+        <ItemsControl.ItemsPanel><ItemsPanelTemplate><controls:TableColumnsPanel Table="{Binding DataContext.Table, RelativeSource={RelativeSource AncestorType=ListBox}}" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+      </ItemsControl>
+    </DockPanel>
+    <DataTemplate.Triggers>
+      <DataTrigger Binding="{Binding MoreActions.Count}" Value="0"><Setter TargetName="More" Property="Visibility" Value="Collapsed" /></DataTrigger>
+      <DataTrigger Binding="{Binding MainAction}" Value="{x:Null}"><Setter TargetName="Main" Property="Visibility" Value="Collapsed" /></DataTrigger>
+      <DataTrigger Binding="{Binding Progress, Converter={StaticResource TextToVisibility}}" Value="Visible">
+        <Setter TargetName="Actions" Property="Visibility" Value="Collapsed" />
+        <Setter TargetName="Progress" Property="Visibility" Value="Visible" />
+        <Setter TargetName="Bar" Property="IsIndeterminate" Value="True" />
+      </DataTrigger>
+    </DataTemplate.Triggers>
+  </DataTemplate>
+
+  <Style x:Key="PageRows" TargetType="controls:RowList" BasedOn="{StaticResource PlainList}">
+    <Setter Property="ItemTemplate" Value="{StaticResource RowTemplate}" />
+    <Style.Triggers>
+      <DataTrigger Binding="{Binding Table, Converter={StaticResource TextToVisibility}}" Value="Visible">
+        <Setter Property="ItemTemplate" Value="{StaticResource TableRowTemplate}" />
+        <Setter Property="ItemContainerStyle" Value="{StaticResource TableRow}" />
+        <Setter Property="Template" Value="{StaticResource TableTemplate}" />
+      </DataTrigger>
+    </Style.Triggers>
+  </Style>
+
+  <DataTemplate x:Key="SearchResultTemplate" DataType="{x:Type pages:RowViewModel}">
+    <DockPanel>
+      <TextBlock DockPanel.Dock="Right" Text="{Binding Detail}" Style="{StaticResource CaptionText}" Margin="12,0,4,0" VerticalAlignment="Center" />
+      <controls:IconTile Glyph="{Binding Glyph}" Width="28" Height="28" Margin="0,0,12,0" />
+      <TextBlock Text="{Binding Name}" Style="{StaticResource BodyText}" VerticalAlignment="Center" />
+    </DockPanel>
+  </DataTemplate>
+</ResourceDictionary>

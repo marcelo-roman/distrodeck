@@ -1,0 +1,78 @@
+<UserControl x:Class="Distrodeck.App.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:Distrodeck.App.Controls"
+             xmlns:res="clr-namespace:Distrodeck.Presentation.Resources;assembly=Distrodeck.Presentation">
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Margin="36,20,36,24">
+      <StackPanel Orientation="Horizontal" Margin="0,0,0,18">
+        <controls:IconTile Glyph="{Binding Glyph}" Kind="Vivid" Width="46" Height="46" Margin="0,0,14,0" />
+        <TextBlock Text="{Binding Title}" Style="{StaticResource TitleText}" VerticalAlignment="Center" />
+      </StackPanel>
+      <TextBlock Text="{x:Static res:Strings.SectionGeneral}" Style="{StaticResource SectionText}" Margin="1,0,0,8" />
+      <controls:ColumnsPanel MinColumnWidth="560" MaxColumns="2" ColumnGap="10" LeavesEmptyColumns="True">
+        <controls:SettingCard Style="{StaticResource SettingCard}" Glyph="&#xE790;" Title="{x:Static res:Strings.Theme}">
+          <ComboBox ItemsSource="{Binding Themes}" SelectedValuePath="Value" SelectedValue="{Binding Theme}" Width="236" AutomationProperties.Name="{x:Static res:Strings.Theme}" />
+        </controls:SettingCard>
+        <controls:SettingCard Style="{StaticResource SettingCard}" Glyph="&#xF2B7;" Title="{x:Static res:Strings.AppLanguage}">
+          <ComboBox ItemsSource="{Binding Languages}" SelectedValuePath="Value" SelectedValue="{Binding Language}" Width="236" AutomationProperties.Name="{x:Static res:Strings.AppLanguage}" />
+        </controls:SettingCard>
+        <controls:SettingCard Style="{StaticResource SettingCard}" Glyph="&#xE7E8;" Title="{x:Static res:Strings.StartWithWindows}" Detail="{x:Static res:Strings.StartWithWindowsDetail}">
+          <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding StartWithWindows}" AutomationProperties.Name="{x:Static res:Strings.StartWithWindows}" />
+        </controls:SettingCard>
+        <controls:SettingCard Style="{StaticResource SettingCard}" Glyph="&#xE765;" Title="{x:Static res:Strings.KeyboardShortcuts}" Detail="{x:Static res:Strings.KeyboardShortcutsDetail}" />
+      </controls:ColumnsPanel>
+      <TextBlock Text="{x:Static res:Strings.SectionNotifications}" Style="{StaticResource SectionText}" />
+      <controls:ColumnsPanel MinColumnWidth="560" MaxColumns="2" ColumnGap="10" LeavesEmptyColumns="True">
+        <controls:SettingCard Style="{StaticResource SettingCard}" Glyph="&#xEA8F;" Title="{x:Static res:Strings.IdleNotification}">
+          <StackPanel Orientation="Horizontal">
+            <ComboBox ItemsSource="{Binding IdleOptions}" SelectedValuePath="Value" SelectedValue="{Binding IdleMinutes}" Width="120" Margin="0,0,16,0" IsEnabled="{Binding NotifyWhenIdle}" AutomationProperties.Name="{x:Static res:Strings.IdleTime}" />
+            <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding NotifyWhenIdle}" AutomationProperties.Name="{x:Static res:Strings.IdleNotification}" />
+          </StackPanel>
+        </controls:SettingCard>
+        <controls:SettingCard Style="{StaticResource SettingCard}" Glyph="&#xE9D9;" Title="{x:Static res:Strings.BusyNotification}" Detail="{Binding BusyDetail}">
+          <StackPanel Orientation="Horizontal">
+            <ComboBox ItemsSource="{Binding BusyOptions}" SelectedValuePath="Value" SelectedValue="{Binding BusyPercent}" Width="120" Margin="0,0,16,0" IsEnabled="{Binding NotifyWhenBusy}" AutomationProperties.Name="{x:Static res:Strings.BusyLimit}" />
+            <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding NotifyWhenBusy}" AutomationProperties.Name="{x:Static res:Strings.BusyNotification}" />
+          </StackPanel>
+        </controls:SettingCard>
+        <controls:SettingCard Style="{StaticResource SettingCard}" Glyph="&#xE789;" Title="{x:Static res:Strings.NewVersionNotification}">
+          <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding NotifyNewVersion}" AutomationProperties.Name="{x:Static res:Strings.NewVersionNotification}" />
+        </controls:SettingCard>
+      </controls:ColumnsPanel>
+      <TextBlock Text="{x:Static res:Strings.SectionPrograms}" Style="{StaticResource SectionText}" />
+      <controls:ColumnsPanel MinColumnWidth="560" MaxColumns="2" ColumnGap="10" LeavesEmptyColumns="True">
+        <controls:SettingCard Style="{StaticResource SettingCard}" Glyph="&#xE756;" Title="{x:Static res:Strings.TerminalProgram}" Detail="{x:Static res:Strings.TerminalProgramDetail}">
+          <ComboBox ItemsSource="{Binding Terminals}" SelectedValuePath="Value" SelectedValue="{Binding Terminal}" Width="236" AutomationProperties.Name="{x:Static res:Strings.TerminalProgram}" />
+        </controls:SettingCard>
+        <controls:SettingCard Style="{StaticResource SettingCard}" Glyph="&#xE943;" Title="{x:Static res:Strings.EditorProgram}" Detail="{x:Static res:Strings.EditorProgramDetail}">
+          <ComboBox ItemsSource="{Binding Editors}" SelectedValuePath="Value" SelectedValue="{Binding Editor}" Width="236" AutomationProperties.Name="{x:Static res:Strings.EditorProgram}" />
+        </controls:SettingCard>
+      </controls:ColumnsPanel>
+      <TextBlock Text="{x:Static res:Strings.SectionTerminal}" Style="{StaticResource SectionText}" />
+      <controls:ColumnsPanel MinColumnWidth="560" MaxColumns="2" ColumnGap="10" LeavesEmptyColumns="True">
+        <controls:SettingCard Style="{StaticResource SettingCard}" Glyph="&#xE756;" Title="{x:Static res:Strings.RunInside}" Detail="{x:Static res:Strings.RunInsideDetail}">
+          <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding RunsCommandsInside}" AutomationProperties.Name="{x:Static res:Strings.RunInside}" />
+        </controls:SettingCard>
+        <controls:SettingCard Style="{StaticResource SettingCard}" Glyph="&#xE8E9;" Title="{x:Static res:Strings.TerminalFont}">
+          <ComboBox ItemsSource="{Binding FontSizes}" SelectedValuePath="Value" SelectedValue="{Binding TerminalFontSize}" Width="120" AutomationProperties.Name="{x:Static res:Strings.TerminalFont}" />
+        </controls:SettingCard>
+        <controls:SettingCard Style="{StaticResource SettingCard}" Glyph="&#xE8A5;" Title="{x:Static res:Strings.TerminalHistory}">
+          <ComboBox ItemsSource="{Binding HistorySizes}" SelectedValuePath="Value" SelectedValue="{Binding TerminalHistoryLines}" Width="160" AutomationProperties.Name="{x:Static res:Strings.TerminalHistory}" />
+        </controls:SettingCard>
+      </controls:ColumnsPanel>
+      <TextBlock Text="{x:Static res:Strings.SectionData}" Style="{StaticResource SectionText}" />
+      <controls:ColumnsPanel MinColumnWidth="560" MaxColumns="2" ColumnGap="10" LeavesEmptyColumns="True">
+        <controls:SettingCard Style="{StaticResource SettingCard}" Glyph="&#xE81C;" Title="{x:Static res:Strings.AuditKept}">
+          <ComboBox ItemsSource="{Binding AuditPeriods}" SelectedValuePath="Value" SelectedValue="{Binding AuditDays}" Width="120" AutomationProperties.Name="{x:Static res:Strings.AuditKept}" />
+        </controls:SettingCard>
+        <controls:SettingCard Style="{StaticResource SettingCard}" Glyph="&#xE838;" Title="{x:Static res:Strings.DataFolder}" Detail="{x:Static res:Strings.DataFolderDetail}">
+          <Button Content="{x:Static res:Strings.OpenFolder}" Command="{Binding OpenDataFolderCommand}" />
+        </controls:SettingCard>
+        <controls:SettingCard Style="{StaticResource SettingCard}" Glyph="&#xE777;" Title="{x:Static res:Strings.RestorePreferences}">
+          <Button Content="{x:Static res:Strings.Restore}" Command="{Binding RestorePreferencesCommand}" />
+        </controls:SettingCard>
+      </controls:ColumnsPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

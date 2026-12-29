@@ -1,0 +1,116 @@
+<Window x:Class="Distrodeck.App.Views.ShellWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:Distrodeck.App.Controls"
+        xmlns:views="clr-namespace:Distrodeck.App.Views"
+        xmlns:res="clr-namespace:Distrodeck.Presentation.Resources;assembly=Distrodeck.Presentation"
+        Title="Distrodeck" Width="1120" Height="800" MinWidth="760" MinHeight="520" WindowStartupLocation="CenterScreen" PreviewKeyDown="OnShortcut">
+  <WindowChrome.WindowChrome>
+    <WindowChrome CaptionHeight="48" GlassFrameThickness="-1" ResizeBorderThickness="6" UseAeroCaptionButtons="True" />
+  </WindowChrome.WindowChrome>
+  <Grid x:Name="Root">
+    <Grid.RowDefinitions><RowDefinition Height="48" /><RowDefinition /></Grid.RowDefinitions>
+    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition /></Grid.ColumnDefinitions>
+
+    <Grid Grid.ColumnSpan="2" Margin="6,0,150,0">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+      <StackPanel Orientation="Horizontal">
+        <Button Style="{StaticResource IconButton}" Content="&#xE700;" ToolTip="{x:Static res:Strings.ToggleMenu}" Click="OnTogglePane" WindowChrome.IsHitTestVisibleInChrome="True" />
+        <Image Source="{x:Static controls:AppIcon.Small}" Width="16" Height="16" RenderOptions.BitmapScalingMode="HighQuality" Margin="10,0,12,0" />
+        <TextBlock Text="Distrodeck" FontSize="12" VerticalAlignment="Center" />
+      </StackPanel>
+      <Button Grid.Column="1" MaxWidth="360" Margin="16,0" HorizontalAlignment="Stretch" VerticalAlignment="Center" HorizontalContentAlignment="Stretch" Padding="12,6"
+              Command="{Binding OpenSearchCommand}" WindowChrome.IsHitTestVisibleInChrome="True" AutomationProperties.Name="{x:Static res:Strings.SearchEverything}">
+        <DockPanel>
+          <TextBlock DockPanel.Dock="Right" Text="Ctrl+K" Style="{StaticResource CaptionText}" VerticalAlignment="Center" />
+          <TextBlock Text="&#xE721;" Style="{StaticResource GlyphText}" FontSize="13" Margin="0,0,12,0" />
+          <TextBlock Text="{x:Static res:Strings.SearchEverything}" Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+        </DockPanel>
+      </Button>
+      <Button Grid.Column="2" Height="38" Padding="12,0" Margin="0,0,8,0" VerticalAlignment="Center" Command="{Binding Terminal.ToggleCommand}" ToolTip="{x:Static res:Strings.ToggleTerminal}" WindowChrome.IsHitTestVisibleInChrome="True" AutomationProperties.Name="{x:Static res:Strings.Terminal}">
+        <StackPanel Orientation="Horizontal">
+          <TextBlock Text="&#xE756;" Style="{StaticResource GlyphText}" />
+          <TextBlock x:Name="TerminalLabel" Text="{x:Static res:Strings.Terminal}" VerticalAlignment="Center" Margin="10,0,0,0" />
+        </StackPanel>
+      </Button>
+      <ComboBox x:Name="Picker" Grid.Column="3" MinWidth="220" MaxWidth="300" Height="38" Padding="10,0,0,0" VerticalAlignment="Center" VerticalContentAlignment="Center" FontSize="14" FontWeight="SemiBold"
+                BorderThickness="2" BorderBrush="{DynamicResource AccentFillColorDefaultBrush}" IsEnabled="{Binding IsPageVisible}" WindowChrome.IsHitTestVisibleInChrome="True"
+                ItemsSource="{Binding Session.Choices}" ItemTemplate="{StaticResource ChoiceTemplate}" SelectedValuePath="Text" SelectedValue="{Binding Session.SelectedName}"
+                ToolTip="{x:Static res:Strings.CurrentDistribution}" AutomationProperties.Name="{x:Static res:Strings.CurrentDistribution}" />
+    </Grid>
+
+    <DockPanel x:Name="Pane" Grid.Row="1" Width="248" Margin="6,0,6,10">
+      <DockPanel DockPanel.Dock="Bottom" Margin="17,8,0,0">
+        <Ellipse Width="8" Height="8" Margin="0,1,20,0">
+          <Ellipse.Style>
+            <Style TargetType="Ellipse">
+              <Setter Property="Fill" Value="{StaticResource InactiveBrush}" />
+              <Style.Triggers><DataTrigger Binding="{Binding IsOn}" Value="True"><Setter Property="Fill" Value="{StaticResource ActiveBrush}" /></DataTrigger></Style.Triggers>
+            </Style>
+          </Ellipse.Style>
+        </Ellipse>
+        <TextBlock Text="{Binding Status}" Style="{StaticResource CaptionText}" />
+      </DockPanel>
+      <ListBox x:Name="FooterMenu" DockPanel.Dock="Bottom" Style="{StaticResource NavigationList}" ItemsSource="{Binding FooterPages}" SelectionChanged="OnPageSelected" PreviewMouseLeftButtonUp="OnPageClick" />
+      <ListBox x:Name="MainMenu" Style="{StaticResource NavigationList}" ItemsSource="{Binding MainPages}" SelectionChanged="OnPageSelected" PreviewMouseLeftButtonUp="OnPageClick" />
+    </DockPanel>
+
+    <Grid x:Name="Work" Grid.Row="1" Grid.Column="1" SizeChanged="OnWorkResized">
+      <Grid.RowDefinitions><RowDefinition x:Name="PageRow" /><RowDefinition Height="Auto" /><RowDefinition x:Name="TerminalRow" Height="0" /></Grid.RowDefinitions>
+      <Border x:Name="PageArea" CornerRadius="8,0,0,0" BorderThickness="1,1,0,0" BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" Background="{DynamicResource LayerFillColorDefaultBrush}">
+        <Grid>
+          <controls:ToneGlow Glyph="{Binding CurrentPage.Glyph}" Height="260" VerticalAlignment="Top" />
+          <DockPanel>
+            <Border DockPanel.Dock="Top" Style="{StaticResource Card}" Padding="16,12" Margin="36,16,36,0" Visibility="{Binding Notifier.Operation, Converter={StaticResource TextToVisibility}}">
+              <StackPanel>
+                <TextBlock Text="{Binding Notifier.Operation}" AutomationProperties.LiveSetting="Polite" />
+                <ProgressBar IsIndeterminate="{Binding Notifier.IsBusy, Mode=OneWay}" Margin="0,8,0,0" AutomationProperties.Name="{Binding Notifier.Operation}" />
+              </StackPanel>
+            </Border>
+            <Grid x:Name="PageHost">
+              <ContentControl Content="{Binding CurrentPage}" Focusable="False" Visibility="{Binding IsPageVisible, Converter={StaticResource BoolToVisibility}}" />
+              <ContentControl Content="{Binding Form}" Focusable="False" />
+            </Grid>
+          </DockPanel>
+        </Grid>
+      </Border>
+
+      <Border HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="20" Padding="16,11" CornerRadius="8" MaxWidth="680" BorderThickness="1"
+              Background="{DynamicResource SolidBackgroundFillColorQuarternaryBrush}" BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+              Visibility="{Binding Notifier.Current, Converter={StaticResource TextToVisibility}}">
+        <Border.Effect><DropShadowEffect BlurRadius="18" ShadowDepth="3" Opacity="0.3" /></Border.Effect>
+        <DockPanel>
+          <TextBlock Text="{Binding Notifier.Current.Glyph}" Margin="0,0,12,0">
+            <TextBlock.Style>
+              <Style TargetType="TextBlock" BasedOn="{StaticResource GlyphText}">
+                <Setter Property="Foreground" Value="{StaticResource ActiveBrush}" />
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding Notifier.Current.Kind}" Value="Error"><Setter Property="Foreground" Value="{StaticResource WarningBrush}" /></DataTrigger>
+                  <DataTrigger Binding="{Binding Notifier.Current.Kind}" Value="Progress"><Setter Property="Foreground" Value="{StaticResource InactiveBrush}" /></DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </TextBlock.Style>
+          </TextBlock>
+          <TextBlock Text="{Binding Notifier.Current.Text}" TextWrapping="Wrap" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite" />
+        </DockPanel>
+      </Border>
+
+      <GridSplitter x:Name="Splitter" Grid.Row="1" Height="6" HorizontalAlignment="Stretch" Background="Transparent" ResizeBehavior="PreviousAndNext" DragCompleted="OnTerminalResized" Visibility="Collapsed" AutomationProperties.Name="{x:Static res:Strings.Terminal}" />
+      <Border x:Name="TerminalArea" Grid.Row="2" BorderThickness="1,1,0,0" BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" Background="{DynamicResource LayerFillColorDefaultBrush}" Visibility="Collapsed"><views:TerminalPanel x:Name="Terminal" /></Border>
+    </Grid>
+
+    <Grid Grid.RowSpan="2" Grid.ColumnSpan="2" Visibility="{Binding IsSearchOpen, Converter={StaticResource BoolToVisibility}}" WindowChrome.IsHitTestVisibleInChrome="True" IsVisibleChanged="OnSearchVisibleChanged">
+      <Border Background="#4D000000" MouseDown="OnSearchBackdropClick" />
+      <Border Width="600" MaxHeight="470" VerticalAlignment="Top" Margin="0,6,0,0" Padding="8" CornerRadius="8" BorderThickness="1"
+              Background="{DynamicResource SolidBackgroundFillColorTertiaryBrush}" BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}">
+        <Border.Effect><DropShadowEffect BlurRadius="28" ShadowDepth="6" Opacity="0.35" /></Border.Effect>
+        <DockPanel>
+          <controls:SearchBox x:Name="GlobalSearch" DockPanel.Dock="Top" Text="{Binding SearchText}" Prompt="{x:Static res:Strings.SearchEverything}" Margin="0,0,0,6" />
+          <TextBlock DockPanel.Dock="Bottom" Text="{x:Static res:Strings.SearchHint}" Style="{StaticResource CaptionText}" Margin="12,8,0,2" />
+          <ListBox x:Name="Results" Style="{StaticResource PlainList}" ItemContainerStyle="{StaticResource CompactRow}" ItemsSource="{Binding SearchResults}" SelectedItem="{Binding SelectedResult}"
+                   ItemTemplate="{StaticResource SearchResultTemplate}" KeyDown="OnResultKeyDown" MouseLeftButtonUp="OnResultClick" AutomationProperties.Name="{x:Static res:Strings.SearchEverything}" />
+        </DockPanel>
+      </Border>
+    </Grid>
+  </Grid>
+</Window>

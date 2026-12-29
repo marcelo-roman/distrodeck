@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Distrodeck.Domain/Distrodeck.Domain.csproj" />
+    <Project Path="src/Distrodeck.Application/Distrodeck.Application.csproj" />
+    <Project Path="src/Distrodeck.Infrastructure/Distrodeck.Infrastructure.csproj" />
+    <Project Path="src/Distrodeck.Presentation/Distrodeck.Presentation.csproj" />
+    <Project Path="src/Distrodeck.App/Distrodeck.App.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Distrodeck.Tests/Distrodeck.Tests.csproj" />
+  </Folder>
+</Solution>
