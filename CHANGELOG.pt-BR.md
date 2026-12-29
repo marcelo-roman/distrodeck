@@ -6,6 +6,10 @@ Formato: [Mantenha um Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Vers�
 
 ## [Não lançado]
 
+### Adicionado
+
+- Pacote para a Microsoft Store, para x64 e ARM64. É o mesmo app, mas é a Store que o atualiza, ele nunca pede permissão de administrador, então não compacta o disco virtual, e os dados ficam em `%USERPROFILE%\.distrodeck`. Na primeira vez que abre, ele copia os dados do app do instalador, que não muda.
+
 ## [1.1.0] - 2026-12-29
 
 O app não para mais quando o WSL para, e a página Consumo é nova.

@@ -13,17 +13,17 @@ namespace Distrodeck.App.Terminal;
 
 internal sealed class TerminalBrowser : ContentControl, IDisposable
 {
-    private static readonly string DataFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Distrodeck", "WebView2");
     private static Task<CoreWebView2Environment>? _environment;
 
     private readonly TerminalPanelViewModel _panel;
+    private readonly string _cacheFolder;
     private readonly Dictionary<string, TerminalFeed> _feeds = [];
     private WebView2? _view;
     private bool _isReady;
 
-    public TerminalBrowser(TerminalPanelViewModel panel)
+    public TerminalBrowser(TerminalPanelViewModel panel, string cacheFolder)
     {
-        _panel = panel;
+        (_panel, _cacheFolder) = (panel, cacheFolder);
         Focusable = false;
         panel.PropertyChanged += OnPanelChanged;
         panel.Sessions.CollectionChanged += OnSessionsChanged;
@@ -38,7 +38,7 @@ internal sealed class TerminalBrowser : ContentControl, IDisposable
         Content = _view = new WebView2 { DefaultBackgroundColor = System.Drawing.ColorTranslator.FromHtml(TerminalColors.ToCss(TerminalColors.Background)) };
         try
         {
-            _environment ??= CoreWebView2Environment.CreateAsync(userDataFolder: DataFolder);
+            _environment ??= CoreWebView2Environment.CreateAsync(userDataFolder: Path.Combine(_cacheFolder, "WebView2"));
             await _view.EnsureCoreWebView2Async(await _environment);
             Load(_view.CoreWebView2);
         }

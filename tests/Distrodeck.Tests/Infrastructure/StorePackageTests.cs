@@ -51,10 +51,15 @@ public sealed class StorePackageTests : IDisposable
     }
 
     [Fact]
+    public void The_cache_of_the_package_leaves_with_it() =>
+        Assert.Equal(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Packages", "Distrodeck_abc", "LocalCache"), AppPaths.FindCache("Distrodeck_abc"));
+
+    [Fact]
     public void The_installed_app_keeps_its_folders()
     {
         Assert.Equal(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Distrodeck"), AppPaths.Data);
         Assert.Equal(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "wsl"), AppPaths.Distributions);
+        Assert.Equal(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Distrodeck"), AppPaths.Cache);
     }
 
     [Fact]

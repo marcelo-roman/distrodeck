@@ -49,6 +49,8 @@ Não exige permissão de administrador.
 
 Os instaladores ainda não são assinados: o Windows pode mostrar um aviso do SmartScreen. Os hashes estão em `SHA256SUMS.txt`.
 
+Um pacote para a Microsoft Store está sendo preparado. Ele [difere em alguns pontos](docs/architecture.pt-BR.md#pacote-da-microsoft-store) do app do instalador.
+
 Opcionais:
 
 - [VS Code](https://code.visualstudio.com/), VS Code Insiders, Cursor, Windsurf, VSCodium ou Zed, para abrir repositórios
@@ -63,9 +65,9 @@ O que é assinado, como, e quem aprova: [política de assinatura de código](doc
 ## Privacidade
 
 - Sem conta. Estatísticas anônimas de uso só se você disser sim, e você pode ver [tudo o que é enviado](docs/privacy.pt-BR.md).
-- Configurações e histórico ficam em `%APPDATA%\Distrodeck`. As senhas são criptografadas pelo Windows para o seu usuário.
+- Configurações e histórico ficam em `%APPDATA%\Distrodeck`, ou em `%USERPROFILE%\.distrodeck` no pacote da Microsoft Store. As senhas são criptografadas pelo Windows para o seu usuário.
 - As cópias de arquivos vão só para o destino que você escolher.
-- Uma vez por dia, o app consulta no GitHub o número da versão mais recente. Não envia nada sobre você, e pode ser desligado em Configurações.
+- Uma vez por dia, o app consulta no GitHub o número da versão mais recente. Não envia nada sobre você, e pode ser desligado em Configurações. O pacote da Microsoft Store não consulta: é a Store que o atualiza.
 - As páginas Ferramentas e Atualizações consultam no GitHub e nos sites das ferramentas as versões mais recentes. Nada é instalado sem um clique.
 - O histórico de auditoria fica no seu computador, pelo número de dias escolhido em Configurações. Ele inclui o texto dos comandos que você roda pelo app.
 - No primeiro uso, a cópia de arquivos baixa uma versão fixa do [restic](https://restic.net) e confere o hash.

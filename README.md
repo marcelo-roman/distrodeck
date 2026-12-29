@@ -49,6 +49,8 @@ It needs no administrator rights.
 
 The installers are not signed yet: Windows may show a SmartScreen warning. Hashes are in `SHA256SUMS.txt`.
 
+A package for the Microsoft Store is being prepared. It [differs in a few points](docs/architecture.md#package-of-the-microsoft-store) from the app of the installer.
+
 Optional:
 
 - [VS Code](https://code.visualstudio.com/), VS Code Insiders, Cursor, Windsurf, VSCodium or Zed, to open repositories
@@ -63,9 +65,9 @@ What is signed, how, and who approves it: [code signing policy](docs/code-signin
 ## Privacy
 
 - No account. Anonymous usage statistics only if you say yes, and you can see [everything that is sent](docs/privacy.md).
-- Settings and history stay in `%APPDATA%\Distrodeck`. Passwords are encrypted by Windows for your user.
+- Settings and history stay in `%APPDATA%\Distrodeck`, or in `%USERPROFILE%\.distrodeck` in the package of the Microsoft Store. Passwords are encrypted by Windows for your user.
 - File copies go only to the destination you choose.
-- Once a day, the app asks GitHub for the number of the latest version. It sends nothing about you, and can be turned off in Settings.
+- Once a day, the app asks GitHub for the number of the latest version. It sends nothing about you, and can be turned off in Settings. The package of the Microsoft Store does not ask: the Store updates it.
 - The Tools and Updates pages ask GitHub and the sites of the tools for their latest versions. Nothing is installed without a click.
 - The audit history stays on your computer, for the number of days chosen in Settings. It includes the text of the commands that you run from the app.
 - On first use, file copies download a fixed version of [restic](https://restic.net) and check its hash.

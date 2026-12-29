@@ -38,7 +38,7 @@ public static class DependencyInjection
     [SupportedOSPlatform("windows")]
     internal static IServiceCollection AddEdition(this IServiceCollection services, bool isPackaged)
     {
-        services.AddSingleton(new AppEdition(isPackaged));
+        services.AddSingleton(new AppEdition(isPackaged, AppPaths.Cache));
         return isPackaged ? services.AddSingleton<IStartupRegistration, PackageStartup>() : services.AddSingleton<IStartupRegistration, RegistryStartup>();
     }
 

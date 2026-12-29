@@ -25,7 +25,8 @@ namespace Distrodeck.Tests;
 
 internal static class Fakes
 {
-    public static AppEdition Classic { get; } = new(IsStorePackage: false);
+    public static AppEdition Classic { get; } = new(IsStorePackage: false, CacheFolder: "");
+    public static AppEdition Store { get; } = Classic with { IsStorePackage = true };
 
     public static Distribution Distribution(string name, bool isDefault = false, long diskBytes = 100) =>
         new(name, 2, isDefault, false, "", $@"C:\wsl\{name}\ext4.vhdx", diskBytes);

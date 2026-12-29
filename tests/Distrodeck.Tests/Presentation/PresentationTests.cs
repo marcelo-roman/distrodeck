@@ -422,7 +422,7 @@ public sealed class PresentationTests
     {
         TurnOn("Ubuntu");
         await _session.RefreshAsync();
-        var page = CreateCleanup(new(isStorePackage));
+        var page = CreateCleanup(isStorePackage ? Fakes.Store : Fakes.Classic);
         page.Open();
         Assert.Equal(canCompact, Row(page, Strings.VirtualDisk).Actions.Any(a => a.Label == Strings.Compact));
         Assert.Single(Row(page, "old/app").Actions);
@@ -432,12 +432,12 @@ public sealed class PresentationTests
     public async Task The_store_package_leaves_its_updates_to_the_store()
     {
         var feed = new FakeReleaseFeed(new Version(99, 0, 0));
-        var checker = new UpdateChecker(feed, _settings, new(IsStorePackage: true), new FakeClock());
+        var checker = new UpdateChecker(feed, _settings, Fakes.Store, new FakeClock());
         await checker.OnSampledAsync();
         await checker.CheckAsync();
         Assert.Equal((0, null), (feed.Asked, checker.Available));
 
-        var about = CreateAbout(feed, new(IsStorePackage: true));
+        var about = CreateAbout(feed, Fakes.Store);
         await PressAsync(about.UpdateAction);
         Assert.Equal((0, AppEdition.StoreUpdates), (feed.Asked, _desktop.Addresses[^1]));
     }

@@ -6,6 +6,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ## [Unreleased]
 
+### Added
+
+- Package for the Microsoft Store, for x64 and ARM64. It is the same app, except that the Store updates it, it never asks for administrator rights, so it does not compact the virtual disk, and its data stays in `%USERPROFILE%\.distrodeck`. The first time it opens, it copies the data of the app from the installer, which does not change.
+
 ## [1.1.0] - 2026-12-29
 
 The app no longer stops when WSL does, and the Usage page is new.
