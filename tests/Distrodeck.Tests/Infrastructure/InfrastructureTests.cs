@@ -582,6 +582,8 @@ public sealed class InfrastructureTests : IDisposable
 
     private (int ExitCode, string Output) Run(string script, string shell = "bash")
     {
+        // The bash of Windows is the one of WSL. It ignores the temporary home, and the scripts would change the files of whoever runs the tests.
+        if (OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("Run the tests inside a distribution or on Linux.");
         var startInfo = new ProcessStartInfo(shell, "-s") { RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true };
         startInfo.Environment["HOME"] = _home;
         foreach (var variable in new[] { "ZDOTDIR", "XDG_CONFIG_HOME" }) startInfo.Environment.Remove(variable); // they point to the files of whoever runs the tests
