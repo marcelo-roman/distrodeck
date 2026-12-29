@@ -55,10 +55,10 @@
           <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding RunsCommandsInside}" AutomationProperties.Name="{x:Static res:Strings.RunInside}" />
         </controls:SettingCard>
         <controls:SettingCard Style="{StaticResource SettingCard}" Glyph="&#xE8E9;" Title="{x:Static res:Strings.TerminalFont}">
-          <ComboBox ItemsSource="{Binding FontSizes}" SelectedValuePath="Value" SelectedValue="{Binding TerminalFontSize}" Width="120" AutomationProperties.Name="{x:Static res:Strings.TerminalFont}" />
+          <ComboBox ItemsSource="{Binding FontSizes}" SelectedValuePath="Value" SelectedValue="{Binding TerminalTextSize}" Width="236" AutomationProperties.Name="{x:Static res:Strings.TerminalFont}" />
         </controls:SettingCard>
         <controls:SettingCard Style="{StaticResource SettingCard}" Glyph="&#xE8A5;" Title="{x:Static res:Strings.TerminalHistory}">
-          <ComboBox ItemsSource="{Binding HistorySizes}" SelectedValuePath="Value" SelectedValue="{Binding TerminalHistoryLines}" Width="160" AutomationProperties.Name="{x:Static res:Strings.TerminalHistory}" />
+          <ComboBox ItemsSource="{Binding HistorySizes}" SelectedValuePath="Value" SelectedValue="{Binding TerminalLinesKept}" Width="236" AutomationProperties.Name="{x:Static res:Strings.TerminalHistory}" />
         </controls:SettingCard>
       </controls:ColumnsPanel>
       <TextBlock Text="{x:Static res:Strings.SectionData}" Style="{StaticResource SectionText}" />

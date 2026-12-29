@@ -515,6 +515,7 @@
   <data name="RunningNow" xml:space="preserve"><value>Running now: {0}.</value></data>
   <data name="RunsIn" xml:space="preserve"><value>Runs in</value></data>
   <data name="SameAsWindows" xml:space="preserve"><value>Same as Windows</value></data>
+  <data name="SameAsWindowsTerminal" xml:space="preserve"><value>Same as Windows Terminal</value></data>
   <data name="Save" xml:space="preserve"><value>Save</value></data>
   <data name="SaveLog" xml:space="preserve"><value>Save log…</value></data>
   <data name="SaveTemplate" xml:space="preserve"><value>Save template…</value></data>

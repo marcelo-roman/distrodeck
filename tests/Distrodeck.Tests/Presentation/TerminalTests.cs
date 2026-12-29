@@ -18,6 +18,7 @@ namespace Distrodeck.Tests;
 public sealed class TerminalTests
 {
     private readonly FakeTerminalHost _host = new();
+    private readonly FakeTerminalLooks _looks = new();
     private readonly FakeSettingsStore _settings = new();
     private readonly PresentationTests.FakeDialogs _dialogs = new();
     private readonly PresentationTests.FakeDesktop _desktop = new();
@@ -36,7 +37,19 @@ public sealed class TerminalTests
             new FakeDistributionGateway(Fakes.Distribution("Ubuntu", isDefault: true)), new FakeDiskSpace(1), new FakeVirtualDisk(calls), new FakeMaintenanceGateway(calls), _settings, _audit, TimeProvider.System);
         var session = new DistributionSession(distributions, _workspaces, new VmWatcher(new PresentationTests.FakeVm(), new FixedLimits(), _settings, TimeProvider.System), new(new FakeProbe(), TimeProvider.System), _settings, _dialogs, _notifier);
         var commands = new CommandService([new FakeLauncher(), new FakeLauncher(CommandTarget.Root), new FakeLauncher(CommandTarget.Windows)], _settings);
-        _panel = new(_host, commands, session, _settings, _desktop, _dialogs, new PresentationTests.FakeClipboard(), _files, _notifier);
+        _panel = new(_host, _looks, commands, session, _settings, _desktop, _dialogs, new PresentationTests.FakeClipboard(), _files, _notifier);
+    }
+
+    [Fact]
+    public void Each_tab_follows_the_terminal_of_its_distribution_until_the_person_chooses()
+    {
+        _looks.Looks["Ubuntu"] = new() { FontFace = "Fira Code", FontPixels = 20, HistoryLines = 500 };
+        var tab = _panel.Run("Ubuntu", "Ubuntu", [TerminalStep.Shell]);
+        Assert.Equal(_looks.Looks["Ubuntu"], _panel.FindLook(tab));
+        Assert.Equal(new TerminalLook(), _panel.FindLook(_panel.Run("Debian", "Debian", [TerminalStep.Shell])));
+
+        (_settings.Current.TerminalTextSize, _settings.Current.TerminalLinesKept) = (18, 50_000);
+        Assert.Equal(_looks.Looks["Ubuntu"] with { FontPixels = 18, HistoryLines = 50_000 }, _panel.FindLook(tab));
     }
 
     [Fact]

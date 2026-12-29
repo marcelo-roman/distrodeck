@@ -16,7 +16,7 @@ using Distrodeck.Presentation.Resources;
 namespace Distrodeck.Presentation.Terminals;
 
 public sealed partial class TerminalPanelViewModel(
-    ITerminalHost host, CommandService commands, DistributionSession session, ISettingsStore settings, IDesktop desktop, IDialogService dialogs,
+    ITerminalHost host, ITerminalLooks looks, CommandService commands, DistributionSession session, ISettingsStore settings, IDesktop desktop, IDialogService dialogs,
     IClipboard clipboard, ITextFiles files, Notifier notifier) : ObservableObject
 {
     private const int FinishedTabsKept = 8;
@@ -46,9 +46,6 @@ public sealed partial class TerminalPanelViewModel(
 
     public bool HasJobs => Sessions.Any(s => s is { IsRunning: true, IsJob: true });
 
-    public int FontSize => settings.Current.TerminalFontSize;
-    public int HistoryLines => settings.Current.TerminalHistoryLines;
-
     public double Height
     {
         get => settings.Current.TerminalHeight;
@@ -61,13 +58,23 @@ public sealed partial class TerminalPanelViewModel(
 
     public TerminalSession Run(string title, string distribution, IReadOnlyList<TerminalStep> steps, bool isJob = false)
     {
-        var tab = new TerminalSession(host, title, [.. steps.Select(s => commands.BuildCommandLine(s, distribution))]) { IsShell = steps is [{ Text: "" }], IsJob = isJob };
+        var tab = new TerminalSession(host, title, [.. steps.Select(s => commands.BuildCommandLine(s, distribution))]) { Distribution = distribution, IsShell = steps is [{ Text: "" }], IsJob = isJob };
         ForgetOldTabs();
         Sessions.Add(tab);
         (Selected, IsOpen) = (tab, true);
         tab.PropertyChanged += (_, _) => OnTabChanged(tab);
         tab.Start();
         return tab;
+    }
+
+    public TerminalLook FindLook(TerminalSession tab)
+    {
+        var (look, chosen) = (looks.Find(tab.Distribution), settings.Current);
+        return look with
+        {
+            FontPixels = chosen.TerminalTextSize > 0 ? chosen.TerminalTextSize : look.FontPixels,
+            HistoryLines = chosen.TerminalLinesKept > 0 ? chosen.TerminalLinesKept : look.HistoryLines,
+        };
     }
 
     public void ShowLog(string title, string distribution, string command, CommandTarget target = CommandTarget.Root)

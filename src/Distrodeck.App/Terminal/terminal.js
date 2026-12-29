@@ -2,20 +2,50 @@
 
 const host = window.chrome.webview;
 const views = new Map();
-const look = {
-  fontFamily: '"CaskaydiaCove Nerd Font", "Cascadia Mono", Consolas, monospace',
-  cursorBlink: true,
-  theme: {
-    cursor: '#ffffff', selectionBackground: '#3b6ea5',
-    red: '#e0565b', green: '#3fb950', yellow: '#d2a53a', blue: '#4c9be8', magenta: '#b77fe0', cyan: '#3bb5c4', white: '#cccccc',
-    brightBlack: '#8b949e', brightRed: '#ff7b80', brightGreen: '#6fdd8b', brightYellow: '#f2cc60', brightBlue: '#79c0ff', brightMagenta: '#d2a8ff', brightCyan: '#76e3ea', brightWhite: '#ffffff',
-  },
-};
+const cursors = { bar: 'bar', underscore: 'underline', doubleUnderscore: 'underline', vintage: 'underline', filledBox: 'block', emptyBox: 'block' };
+const canvas = document.createElement('canvas').getContext('2d');
 let selected = null;
-let settings = {};
 
 const send = (type, fields) => host.postMessage({ type, ...fields });
 const toBytes = text => Uint8Array.from(atob(text), character => character.charCodeAt(0));
+
+function toOptions(look) {
+  const { purple, brightPurple, cursorColor, ...colors } = look.colors;
+  const fontFamily = [...look.fontFace.split(',').map(name => `"${name.trim().replace(/["\\]/g, '')}"`), 'monospace'].join(', ');
+  return {
+    fontFamily,
+    fontSize: look.fontPixels,
+    fontWeight: look.fontWeight,
+    fontWeightBold: look.boldIsThick ? Math.max(look.fontWeight, 700) : look.fontWeight,
+    drawBoldTextInBrightColors: look.boldIsBright,
+    cursorStyle: cursors[look.cursorShape] ?? 'bar',
+    cursorBlink: look.cursorBlinks,
+    scrollback: look.historyLines,
+    ...(look.wordDelimiters && { wordSeparator: look.wordDelimiters }),
+    ...measureCell(look, fontFamily),
+    theme: { ...colors, magenta: purple, brightMagenta: brightPurple, cursor: cursorColor, cursorAccent: colors.background, selectionForeground: pickReadable(colors.selectionBackground) },
+  };
+}
+
+function measureCell(look, fontFamily) {
+  canvas.font = `${look.fontWeight} ${look.fontPixels}px ${fontFamily}`;
+  const { width, fontBoundingBoxAscent, fontBoundingBoxDescent } = canvas.measureText('0');
+  const cellWidth = toPixels(look.cellWidth, look.fontPixels) ?? width;
+  const cellHeight = toPixels(look.cellHeight, look.fontPixels) ?? 0;
+  return { letterSpacing: Math.round(cellWidth - width), lineHeight: Math.max(1, cellHeight / (fontBoundingBoxAscent + fontBoundingBoxDescent)) };
+}
+
+function toPixels(size, fontPixels) {
+  const [, number, unit] = /^\s*([\d.]+)\s*(px|pt|%)?\s*$/.exec(size ?? '') ?? [];
+  if (!number) return null;
+  return number * ({ px: 1, pt: 96 / 72, '%': fontPixels / 100 }[unit] ?? fontPixels);
+}
+
+function pickReadable(background) {
+  const digits = background.length === 4 ? background.replace(/[^#]/g, '$&$&') : background;
+  const [red, green, blue] = [1, 3, 5].map(start => parseInt(digits.slice(start, start + 2), 16));
+  return red * 0.299 + green * 0.587 + blue * 0.114 > 128 ? '#000000' : '#ffffff';
+}
 
 function create(id) {
   const element = document.createElement('div');
@@ -23,7 +53,7 @@ function create(id) {
   element.hidden = true;
   document.body.append(element);
 
-  const terminal = new Terminal({ ...look, ...settings });
+  const terminal = new Terminal();
   const fit = new FitAddon.FitAddon();
   const search = new SearchAddon.SearchAddon();
   terminal.loadAddon(fit);
@@ -34,7 +64,9 @@ function create(id) {
   terminal.attachCustomKeyEventHandler(event => event.type !== 'keydown' || !runKey(event, terminal));
   element.addEventListener('contextmenu', () => copyOrPaste(terminal));
 
-  const view = { element, terminal, fit, search, isOpen: false };
+  element.addEventListener('mouseup', () => { if (view.copiesOnSelect && terminal.hasSelection()) send('copy', { text: terminal.getSelection() }); });
+
+  const view = { element, terminal, fit, search, isOpen: false, copiesOnSelect: false, background: '' };
   views.set(id, view);
   return view;
 }
@@ -80,17 +112,21 @@ function fitSelected() {
 }
 
 const actions = {
-  settings: message => {
-    settings = { fontSize: message.fontSize, scrollback: message.scrollback };
-    Object.assign(look.theme, { background: message.background, black: message.background, foreground: message.foreground });
-    document.body.style.background = message.background;
-    for (const view of views.values()) Object.assign(view.terminal.options, settings);
+  look: ({ id, look }) => {
+    const view = views.get(id) ?? create(id);
+    const { left, top, right, bottom } = look.padding;
+    Object.assign(view.terminal.options, toOptions(look));
+    Object.assign(view, { copiesOnSelect: look.copiesOnSelect, background: look.colors.background });
+    view.element.style.inset = `${top}px ${right}px ${bottom}px ${left}px`;
+    if (id !== selected) return;
+    document.body.style.background = view.background;
     fitSelected();
   },
   select: ({ id }) => {
     selected = id;
     const view = views.get(id) ?? create(id);
     for (const other of views.values()) other.element.hidden = other !== view;
+    document.body.style.background = view.background;
     if (!view.isOpen) view.terminal.open(view.element);
     view.isOpen = true;
     fitSelected();

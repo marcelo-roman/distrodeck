@@ -90,7 +90,7 @@ Em cada projeto, os arquivos ficam em pastas por funcionalidade, e o namespace s
 | `Maintenance` | Limpeza e regras de diagnóstico | `IMaintenanceGateway`, `IVirtualDisk`, `IDiskSpace` | Páginas Limpeza e Diagnóstico |
 | `Statistics` | | `StatisticsRecorder`, `IStatisticsSender` | A pergunta no Início e a chave em Configurações |
 | `Snapshots` | Cópias de arquivos | `SnapshotService`, `ISnapshotGateway`, o agendamento | Página Cópia de arquivos, `SnapshotRunner`, `SnapshotSetup` |
-| `Terminals` | | `ITerminalHost`, `TerminalTranscript` | Painel do terminal e suas sessões |
+| `Terminals` | | `ITerminalHost`, `ITerminalLooks`, `TerminalTranscript` | Painel do terminal e suas sessões |
 | `Tools` | Catálogo, versões, o que pode ser atualizado | `ToolService`, `IToolGateway`, `IVersionFeed` | Página Ferramentas, `ToolJobs`, `ToolInstaller` |
 | `Updates` | | `UpdateChecker`, `WslUpdates`, `IReleaseFeed`, `IAppInstaller` | Página Atualizações |
 | `VirtualMachine` | Medições, limites, perfis, opções, tempo sem uso | `VmWatcher`, `WslConnection`, `UsageRecorder`, `ProfileService`, tarefas de segundo plano | Página Perfis, `ProfileSwitcher`, `VmOptionsEditor` |
@@ -133,6 +133,7 @@ Um view model chama um serviço quando há regra a aplicar. Quando não há, cha
 | **restic** na cópia de arquivos | Já resolve criptografia e deduplicação. Versão e hash são fixos. | Um download no primeiro uso. Atualizá-los exige uma nova versão do app. |
 | **Arquivos JSON em vez de banco de dados** | Poucos dados e um só processo. A gravação vai para um arquivo temporário, depois renomeado. | O arquivo inteiro é regravado a cada vez. O histórico de auditoria é a exceção: cada ação acrescenta uma linha. |
 | **ConPTY com xterm.js** no terminal embutido | O ConPTY é o pseudoterminal do Windows. O xterm.js entende cores, programas de tela cheia e links. | Precisa do WebView2, que vem com o Windows 11. Sem ele, o painel avisa e os comandos podem rodar em outro terminal. |
+| **O visual vem do Windows Terminal** | A pessoa já escolheu lá uma fonte com ícones e as cores. O `WindowsTerminalSettings` resolve o perfil da distribuição na mesma ordem: perfil, padrões da pessoa, o que programas como o WSL adicionaram, valores de fábrica. | Imagem de fundo, transparência e atalhos personalizados não são seguidos. |
 | **Ferramentas instaladas dos sites oficiais** | As distribuições costumam trazer versões antigas ou nenhuma. O hash publicado pelos autores é conferido, menos o da AWS CLI, que não tem hash publicado. | Uma receita por ferramenta em `install-tool.sh`. |
 | **Auditoria nos serviços** | Quem faz o trabalho o registra, então nenhuma página esquece. Uma ação formada por outras é um registro só. | Os serviços recebem o `AuditTrail`. |
 | **Um timer, várias tarefas** | `VmWatcher` mede a cada 5 segundos. Conexão com o WSL, histórico de uso, observação do WSL, estatísticas, verificação de versão, início com o Windows, backup e cópia implementam `IBackgroundJob`, e `BackgroundJobs` os executa após cada medição. A bandeja escuta a mesma medição. | Uma tarefa precisa ser registrada com `AddBackgroundJob`. |

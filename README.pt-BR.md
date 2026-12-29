@@ -23,7 +23,7 @@ App para Windows 11 que monitora, faz backup e gerencia distribuições WSL.
 - **Repositórios:** branch, linguagens e último uso de cada repositório Git. Abre no editor, no terminal ou no navegador.
 - **Ferramentas:** instala, atualiza e remove Docker, kubectl, Node.js, Go, .NET, Terraform e outras. Funciona com `apt`, `dnf`, `pacman`, `zypper` e `apk`.
 - **Atualizações:** novas versões do app, do WSL, das ferramentas e dos pacotes da distribuição, em uma página.
-- **Terminal:** dentro da janela, com abas, busca e os logs dos containers e do sistema. Ctrl+J abre.
+- **Terminal:** dentro da janela, com a fonte e as cores do seu Windows Terminal, abas, busca e os logs dos containers e do sistema. Ctrl+J abre.
 - **Auditoria:** o que foi feito, quando, por quem e com que resultado. Filtros e exportação para CSV.
 - **Resiliência:** quando o WSL trava, o app não trava. Ele avisa, continua mostrando a última leitura e pode reiniciar o WSL.
 - **Atalhos:** portas, comandos salvos e aliases. Ctrl+K busca comandos, repositórios e páginas.

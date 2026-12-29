@@ -60,6 +60,7 @@ public static class DependencyInjection
         .AddSingleton<ICommandLauncher, WindowsCommandLauncher>()
         .AddSingleton<ITerminalHost, PseudoConsoleHost>()
         .AddSingleton<TerminalLauncher>()
+        .AddSingleton<ITerminalLooks, WindowsTerminalLooks>()
         .AddSingleton<IDesktop, WindowsDesktop>()
         .AddSingleton<IInstalledPrograms, InstalledPrograms>()
         .AddSingleton<IVmMonitor, VmProcessMonitor>()
