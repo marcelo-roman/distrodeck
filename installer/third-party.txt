@@ -32,12 +32,19 @@ Logos of the Linux distributions and of Linux
   - Tux, the penguin: Larry Ewing (lewing@isc.tamu.edu), with The GIMP.
   Changes: drawn in white over a color.
 
-Logos of the tools
+Logos of the tools, of the languages and of the programs
   Drawings from Simple Icons, https://simpleicons.org. CC0 1.0 Universal.
-  The logos are trademarks of their owners. They only identify each tool: no owner sponsors or endorses Distrodeck.
+  The logos are trademarks of their owners. They only identify each one: no owner sponsors or endorses Distrodeck.
   - Git: Jason Long. CC BY 3.0. https://git-scm.com/community/logos
   - GNU: Aurelio A. Heckert. CC BY-SA 2.0. https://www.gnu.org/graphics/heckert_gnu.html
   - Neovim: Jason Long. CC BY-SA 3.0. https://neovim.io
+  - Angular: Google. CC BY 4.0. https://angular.dev/press-kit
+  - Apache Kafka: The Apache Software Foundation. Apache License 2.0. https://www.apache.org/foundation/marks
+  - OpenJDK (Java): Oracle. BSD 3-Clause. https://openjdk.org
+  - PHP: Colin Viebrock. CC BY-SA 4.0. https://www.php.net/download-logos.php
+  - Ruby: Yukihiro Matsumoto. CC BY-SA 2.5. https://www.ruby-lang.org/en/about/logo/
+  - Yarn: Yarn Contributors. CC BY 4.0. https://github.com/yarnpkg/assets
+  - Bash (Justin Dorfman), Deno (the Deno authors), JavaScript (Christopher Williams) and Storybook (Storybook): MIT License.
   - Rust: Rust Foundation. CC BY-SA 4.0. https://www.rust-lang.org/policies/media-guide
   Changes: drawn in one color.
 

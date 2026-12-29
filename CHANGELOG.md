@@ -6,6 +6,33 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-29
+
+The app no longer stops when WSL does, and the Usage page is new.
+
+### Added
+
+- Notice when WSL stops responding, in the window and in the tray, with buttons to try again and to restart it. The pages keep showing the last reading, and the app notices by itself when WSL is back.
+- Usage: programs, projects and containers in tabs, with sorting, search and filters. Programs have their logo and a name people know, such as Jest, Vite or PostgreSQL, instead of `node` or `MainThread`.
+- Usage: actions to end a program, open its folder or a terminal there, copy its command, read the logs of a container and stop it.
+- Tables: drag a column to move it, or use its menu or Ctrl with the arrows. The order, the sorting and the number of rows are kept.
+- Repositories: languages shown as icons, found from the files in Git.
+- Anonymous usage statistics, off until you say yes. The installer shows the privacy policy and asks. See [everything that is sent](docs/privacy.md).
+
+### Changed
+
+- Usage reads everything in about 0.6 seconds. It took almost 3 on the same computer, with nine containers.
+- Reading the repositories uses a fraction of the processor time it used before.
+- Usage and Ports are read before you open them: one at a time, only with the window in use, and never while WSL is busy.
+- WSL never gets more than three readings at a time, and equal ones are made only once.
+- Usage: processes of the same program and project are one row. *Show each process* separates them.
+- The list of distributions that can be installed is kept for one hour.
+
+### Fixed
+
+- A WSL that hangs no longer leaves pages loading forever or errors piling up.
+- A reading that fails no longer empties the page.
+
 ## [1.0.0] - 2026-12-28
 
 First version.
@@ -32,5 +59,6 @@ First version.
 - Interface in English and Brazilian Portuguese, in light and dark themes. It follows Windows, or the choice in Settings.
 - Installers for x64 and ARM64, with .NET included.
 
-[Unreleased]: https://github.com/marcelo-roman/distrodeck/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/marcelo-roman/distrodeck/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/marcelo-roman/distrodeck/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/marcelo-roman/distrodeck/releases/tag/v1.0.0

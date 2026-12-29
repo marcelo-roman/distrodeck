@@ -38,9 +38,9 @@ public sealed partial class LocalizationTests : IDisposable
     public void Scripts_speak_the_language_of_the_app_and_english_when_there_is_no_translation()
     {
         Use("pt-BR");
-        Assert.Contains("O processo já foi encerrado.", ShellScripts.EndProcess(1, "x"));
+        Assert.Contains("O processo já foi encerrado.", ShellScripts.EndProcesses([(1, "x")]));
         Use("fr-FR");
-        Assert.Contains("The process is no longer running.", ShellScripts.EndProcess(1, "x"));
+        Assert.Contains("The process is no longer running.", ShellScripts.EndProcesses([(1, "x")]));
     }
 
     private static void Use(string language) => CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(language);

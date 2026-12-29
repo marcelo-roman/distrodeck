@@ -1,4 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using Distrodeck.Application.Errors;
 using Distrodeck.Presentation.Common;
 using Distrodeck.Presentation.Resources;
 
@@ -39,6 +40,24 @@ public sealed partial class Notifier : ObservableObject
             Show(ErrorDescriber.Describe(e), NotificationKind.Error);
             return false;
         }
+    }
+
+    // For what the app reads by itself. The window already shows when WSL does not respond.
+    public async Task<bool> ReadAsync(Func<Task> read, string? progress = null)
+    {
+        var hasRead = false;
+        await RunAsync(async () =>
+        {
+            try
+            {
+                await read();
+                hasRead = true;
+            }
+            catch (WslNotRespondingException)
+            {
+            }
+        }, progress);
+        return hasRead;
     }
 
     public Task<bool> RunAsync(Action action, string? done = null) => RunAsync(() => { action(); return Task.CompletedTask; }, done: done);

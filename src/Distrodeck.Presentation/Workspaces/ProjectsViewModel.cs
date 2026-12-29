@@ -30,9 +30,13 @@ public sealed class ProjectsViewModel : ListPageViewModel
         DistributionSession session, WorkspaceService workspaces, ISettingsStore settings, CommandRunner runner, IDesktop desktop, IDialogService dialogs, IClipboard clipboard, Notifier notifier, TimeProvider clock)
     {
         (_session, _workspaces, _settings, _runner, _desktop, _dialogs, _clipboard, _notifier, _clock) = (session, workspaces, settings, runner, desktop, dialogs, clipboard, notifier, clock);
-        Table = new(Strings.Repository, new TableColumn("Branch", 1, 150, "Branch"), new TableColumn(Strings.LastUsed, 0.7, 130),
-            new TableColumn(Strings.Folder, 0.8, 140, Strings.Folder), new TableColumn(Strings.Language, 0.8, 130, Strings.Language))
-        { DefaultSort = (2, true), ActionsWidth = 200 };
+        Table = new(
+            Strings.Repository,
+            new TableColumn(Strings.Language, 0.3, 115, Strings.Language),
+            new TableColumn("Branch", 1, 130, "Branch"),
+            new TableColumn(Strings.LastUsed, 0.6, 120) { StartsDescending = true },
+            new TableColumn(Strings.Folder, 0.8, 140, Strings.Folder))
+        { DefaultSort = (3, true), ActionsWidth = 170 };
         HeaderActions =
         [
             Action(Strings.ReadAgain, Glyphs.Refresh, new AsyncRelayCommand(ReadAgainAsync)),
@@ -44,6 +48,14 @@ public sealed class ProjectsViewModel : ListPageViewModel
     public override string Glyph => Glyphs.Folder;
     public override bool StartsSection => true;
     public override string SearchPrompt => Strings.SearchProject;
+
+    public override void Open()
+    {
+        base.Open();
+        _ = _session.RefreshWorkspaceIfOldAsync();
+    }
+
+    public Task OpenTerminalAsync(Project project) => OpenAsync(project, (distribution, path) => _desktop.OpenTerminal(distribution, path, project.Name));
 
     public Task OpenInEditorAsync(Project project) =>
         OpenAsync(project, _desktop.OpenEditor, Strings.OpeningEditor.With(project.Name));
@@ -73,12 +85,12 @@ public sealed class ProjectsViewModel : ListPageViewModel
             MainAction = edit with { Label = Strings.Open },
             Cells =
             [
+                new(string.Join(", ", p.Languages), TableCellKind.Icons, FilterValues: p.Languages) { Icons = [.. p.Languages.Select(LanguageIcons.Of)] },
                 p.IsRepository ? new(p.Branch, TableCellKind.Tag) : new(Strings.NoGit),
                 p.LastUsedAt is { } usedAt ? new(usedAt.ToRelativeText(_clock.GetLocalNow()), SortValue: usedAt) : new("", SortValue: DateTimeOffset.MinValue),
                 new(p.Group.Length > 0 ? p.Group : _session.Workspace.ProjectsFolder),
-                new(string.Join(", ", p.Languages), FilterValues: p.Languages),
             ],
-            Actions = [Action(Strings.OpenTerminalHere, Glyphs.Terminal, new AsyncRelayCommand(() => OpenAsync(p, (name, path) => _desktop.OpenTerminal(name, path, p.Name))))],
+            Actions = [Action(Strings.OpenTerminalHere, Glyphs.Terminal, new AsyncRelayCommand(() => OpenTerminalAsync(p)))],
             MoreActions =
             [
                 .. (p.Commands ?? []).Select(c => Action(c, Glyphs.Play, new AsyncRelayCommand(() => RunAsync(p, c)))),

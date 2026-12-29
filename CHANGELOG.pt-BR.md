@@ -6,6 +6,33 @@ Formato: [Mantenha um Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Vers�
 
 ## [Não lançado]
 
+## [1.1.0] - 2026-12-29
+
+O app não para mais quando o WSL para, e a página Consumo é nova.
+
+### Adicionado
+
+- Aviso quando o WSL para de responder, na janela e na bandeja, com botões para tentar de novo e para reiniciá-lo. As páginas continuam mostrando a última leitura, e o app percebe sozinho quando o WSL volta.
+- Consumo: programas, projetos e containers em abas, com ordenação, busca e filtros. Os programas têm o logo e um nome conhecido, como Jest, Vite ou PostgreSQL, em vez de `node` ou `MainThread`.
+- Consumo: ações para encerrar um programa, abrir a pasta dele ou um terminal nela, copiar o comando, ler os logs de um container e pará-lo.
+- Tabelas: arraste uma coluna para mudá-la de lugar, ou use o menu dela ou Ctrl com as setas. A ordem, a ordenação e o número de linhas ficam guardados.
+- Repositórios: linguagens mostradas como ícones, descobertas pelos arquivos no Git.
+- Estatísticas anônimas de uso, desligadas até você dizer sim. O instalador mostra a política de privacidade e pergunta. Veja [tudo o que é enviado](docs/privacy.pt-BR.md).
+
+### Alterado
+
+- Consumo lê tudo em cerca de 0,6 segundo. Levava quase 3 no mesmo computador, com nove containers.
+- Ler os repositórios usa uma fração do tempo de processador de antes.
+- Consumo e Portas são lidos antes de você abrir: um de cada vez, só com a janela em uso, e nunca com o WSL ocupado.
+- O WSL nunca recebe mais de três leituras ao mesmo tempo, e as iguais são feitas uma vez só.
+- Consumo: processos do mesmo programa e projeto são uma linha. *Mostrar cada processo* separa.
+- A lista de distribuições que podem ser instaladas fica guardada por uma hora.
+
+### Corrigido
+
+- Um WSL travado não deixa mais páginas carregando para sempre nem erros se acumulando.
+- Uma leitura que falha não esvazia mais a página.
+
 ## [1.0.0] - 2026-12-28
 
 Primeira versão.
@@ -32,5 +59,6 @@ Primeira versão.
 - Interface em inglês e português do Brasil, nos temas claro e escuro. Segue o Windows, ou a escolha em Configurações.
 - Instaladores para x64 e ARM64, com o .NET incluído.
 
-[Não lançado]: https://github.com/marcelo-roman/distrodeck/compare/v1.0.0...HEAD
+[Não lançado]: https://github.com/marcelo-roman/distrodeck/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/marcelo-roman/distrodeck/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/marcelo-roman/distrodeck/releases/tag/v1.0.0

@@ -4,6 +4,8 @@ namespace Distrodeck.Infrastructure.Wsl;
 
 internal static class WslArguments
 {
+    public static string[] ListRunning { get; } = ["--list", "--running", "--quiet"];
+
     public static string[] Export(string name, string filePath, BackupFormat format) =>
         ["--export", name, filePath, "--format", format.WslName];
 

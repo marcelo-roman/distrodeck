@@ -1,4 +1,5 @@
 using System.Text;
+using Distrodeck.Application.Activity;
 using Distrodeck.Application.Audit;
 using Distrodeck.Application.Backups;
 using Distrodeck.Application.Commands;
@@ -10,6 +11,7 @@ using Distrodeck.Application.Settings;
 using Distrodeck.Application.Terminals;
 using Distrodeck.Application.Tools;
 using Distrodeck.Application.VirtualMachine;
+using Distrodeck.Domain.Activity;
 using Distrodeck.Domain.Audit;
 using Distrodeck.Domain.Commands;
 using Distrodeck.Domain.Distributions;
@@ -65,7 +67,7 @@ internal sealed class FakeDistributionGateway(params Distribution[] registered) 
     public Task ImportInPlaceAsync(string name, string filePath) => Record($"import in place {name} {filePath}");
     public Task MoveAsync(string name, string folder) => Record($"move {name} {folder}");
     public Task UnregisterAsync(string name) { Registered.RemoveAll(d => d.Name == name); return Record($"delete {name}"); }
-    public Task ShutdownAsync() => Record("shutdown");
+    public Task ShutdownAsync(bool isForced = false) => Record(isForced ? "force shutdown" : "shutdown");
 
     private Task Record(string call)
     {
@@ -108,6 +110,42 @@ internal sealed class FakeClock : TimeProvider
     public DateTimeOffset Now { get; set; } = new(2026, 12, 28, 12, 0, 0, TimeSpan.Zero);
     public override TimeZoneInfo LocalTimeZone => TimeZoneInfo.Utc;
     public override DateTimeOffset GetUtcNow() => Now;
+}
+
+internal sealed class FakeProbe : IWslProbe
+{
+    public bool Answers { get; set; } = true;
+    public int Asked { get; private set; }
+    public Task<bool> AnswersAsync(string? distribution) { Asked++; return Task.FromResult(Answers); }
+}
+
+internal sealed class FakeActivity : IActivityGateway
+{
+    public List<string> Measured { get; } = [];
+    public List<string> Ended { get; } = [];
+    public int Readings { get; private set; }
+    public Exception? Failure { get; set; }
+    public ActivitySnapshot Snapshot { get; set; } = new([], []);
+
+    public Task<DistributionLoad> MeasureAsync(string distribution)
+    {
+        Measured.Add(distribution);
+        return Task.FromResult(new DistributionLoad(distribution == "Ubuntu" ? 2L << 30 : 1L << 30, 1));
+    }
+
+    public Task<ActivitySnapshot> ReadAsync(string distribution)
+    {
+        Readings++;
+        return Failure is { } failure ? Task.FromException<ActivitySnapshot>(failure) : Task.FromResult(Snapshot);
+    }
+
+    public Task<PortsSnapshot> ReadPortsAsync(string distribution) => Task.FromResult(new PortsSnapshot([], ""));
+
+    public Task EndProcessesAsync(string distribution, IReadOnlyList<(int Id, string Name)> processes)
+    {
+        Ended.AddRange(processes.Select(p => $"{p.Id}:{p.Name}"));
+        return Task.CompletedTask;
+    }
 }
 
 internal sealed class FakeAuditStore : IAuditStore

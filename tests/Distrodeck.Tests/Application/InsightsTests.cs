@@ -21,8 +21,8 @@ public class InsightsTests
         static RunningProcess Process(int id, string folder) => new(id, "node", "me", 100, 0.5, folder, "");
         var usage = ProjectUsage.Summarize(
             [Process(1, "/h/projects/a"), Process(2, "/h/projects/a/b/src"), Process(3, "/h/projects/a/b"), Process(4, "/h/projects/ab"), Process(5, "/")],
-            [new("a", ""), new("a/b", "main")], "/h/projects");
-        Assert.Equal(["a/b:2:200", "a:1:100"], usage.Select(u => $"{u.Project.Path}:{u.ProcessCount}:{u.MemoryBytes}"));
+            new([new("a", ""), new("a/b", "main")], "/h/projects"));
+        Assert.Equal(["a/b:2:200", "a:1:100"], usage.Select(u => $"{u.Project.Path}:{u.Processes.Count}:{u.MemoryBytes}"));
     }
 
     [Fact]
@@ -132,7 +132,7 @@ public class InsightsTests
         _settings.Current.Backup = new() { IsEnabled = true, Distributions = ["Ubuntu"] };
         List<string> calls = [];
         var audit = new AuditTrail(new FakeAuditStore(), _settings, _clock);
-        return new(new(new FakeDistributionGateway(), new FakeDiskSpace(1000), new FakeVirtualDisk(calls), new FakeMaintenanceGateway(calls), _settings, audit), files, _settings, audit, _clock);
+        return new(new(new FakeDistributionGateway(), new FakeDiskSpace(1000), new FakeVirtualDisk(calls), new FakeMaintenanceGateway(calls), _settings, audit, _clock), files, _settings, audit, _clock);
     }
 
     private void Tick(VmWatcher watcher, int count)

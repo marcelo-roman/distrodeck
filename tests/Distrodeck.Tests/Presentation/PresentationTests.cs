@@ -61,8 +61,8 @@ public sealed class PresentationTests
         _maintenance = new(_gateway.Calls);
         _audit = new(new FakeAuditStore(), _settings, TimeProvider.System);
         _watcher = new(_vm, new FixedLimits(), _settings, TimeProvider.System);
-        _distributions = new(_gateway, new FakeDiskSpace(1_000_000), new FakeVirtualDisk(_gateway.Calls), _maintenance, _settings, _audit);
-        _session = new(_distributions, new(new EmptyWorkspaceGateway(), _settings, _audit, TimeProvider.System), _watcher, _settings, _dialogs, _notifier);
+        _distributions = new(_gateway, new FakeDiskSpace(1_000_000), new FakeVirtualDisk(_gateway.Calls), _maintenance, _settings, _audit, TimeProvider.System);
+        _session = new(_distributions, new(new EmptyWorkspaceGateway(), _settings, _audit, TimeProvider.System), _watcher, new(new FakeProbe(), TimeProvider.System), _settings, _dialogs, _notifier);
     }
 
     [Fact]
@@ -226,7 +226,7 @@ public sealed class PresentationTests
             .AddSingleton<IAppHost, FakeAppHost>()
             .BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true });
         var jobs = services.GetServices<IBackgroundJob>().ToList();
-        Assert.Equal([services.GetRequiredService<UsageRecorder>(), services.GetRequiredService<WslObserver>(), services.GetRequiredService<UpdateChecker>(), services.GetRequiredService<DistributionStarter>(), services.GetRequiredService<BackupScheduler>(), services.GetRequiredService<SnapshotRunner>()], jobs);
+        Assert.Equal([services.GetRequiredService<WslConnection>(), services.GetRequiredService<UsageRecorder>(), services.GetRequiredService<WslObserver>(), services.GetRequiredService<Application.Statistics.StatisticsRecorder>(), services.GetRequiredService<UpdateChecker>(), services.GetRequiredService<DistributionStarter>(), services.GetRequiredService<BackupScheduler>(), services.GetRequiredService<SnapshotRunner>()], jobs);
     }
 
     [Theory]

@@ -2,16 +2,16 @@ using Distrodeck.Domain.Workspaces;
 
 namespace Distrodeck.Domain.Activity;
 
-public sealed record ProjectUsage(Project Project, int ProcessCount, long MemoryBytes, double Cores)
+public sealed record ProjectUsage(Project Project, IReadOnlyList<RunningProcess> Processes)
 {
-    public static IReadOnlyList<ProjectUsage> Summarize(IEnumerable<RunningProcess> processes, IReadOnlyList<Project> projects, string projectsDirectory)
-    {
-        var byDepth = projects.OrderByDescending(p => p.Path.Length).Select(p => (Project: p, Folder: $"{projectsDirectory}/{p.Path}")).ToList();
-        return [.. processes
-            .Select(p => (Process: p, Owner: byDepth.Find(x => p.Directory == x.Folder || p.Directory.StartsWith(x.Folder + "/", StringComparison.Ordinal)).Project))
+    public long MemoryBytes => Processes.Sum(p => p.MemoryBytes);
+    public double Cores => Processes.Sum(p => p.Cores);
+
+    public static IReadOnlyList<ProjectUsage> Summarize(IEnumerable<RunningProcess> processes, ProjectOwners owners) =>
+        [.. processes
+            .Select(p => (Process: p, Owner: owners.Find(p.Directory)))
             .Where(x => x.Owner is not null)
-            .GroupBy(x => x.Owner.Path)
-            .Select(g => new ProjectUsage(g.First().Owner, g.Count(), g.Sum(x => x.Process.MemoryBytes), g.Sum(x => x.Process.Cores)))
+            .GroupBy(x => x.Owner!.Path)
+            .Select(g => new ProjectUsage(g.First().Owner!, [.. g.Select(x => x.Process)]))
             .OrderByDescending(u => u.MemoryBytes)];
-    }
 }

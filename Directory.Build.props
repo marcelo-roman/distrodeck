@@ -7,7 +7,10 @@
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <!-- Releases take the version from the tag. -->
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
+    <!-- The signing service checks that every file has the name of the product and exactly the version of the release. -->
+    <Product>Distrodeck</Product>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <NeutralLanguage>en</NeutralLanguage>
     <Authors>Marcelo Roman</Authors>
     <Copyright>Copyright (c) 2026 Marcelo Roman</Copyright>
@@ -15,6 +18,8 @@
     <RepositoryUrl>https://github.com/marcelo-roman/distrodeck</RepositoryUrl>
   </PropertyGroup>
   <ItemGroup>
+    <!-- Only the releases of the project have it. Without it the app neither offers nor sends statistics. -->
+    <AssemblyMetadata Include="StatisticsKey" Value="$(StatisticsKey)" />
     <AssemblyMetadata Include="AuthorUrl" Value="$(AuthorUrl)" />
   </ItemGroup>
 </Project>

@@ -127,8 +127,8 @@ public class SnapshotTests
     {
         var (dialogs, notifier, watcher) = (new PresentationTests.FakeDialogs(), new Notifier(), new VmWatcher(new FakeVm { Current = new(true, 0, 1, default) }, new FixedLimits(), _settings, _clock));
         List<string> calls = [];
-        var distributions = new DistributionService(new FakeDistributionGateway(Fakes.Distribution("Ubuntu")), new FakeDiskSpace(1), new FakeVirtualDisk(calls), new FakeMaintenanceGateway(calls), _settings, Audit);
-        var session = new DistributionSession(distributions, new(new PresentationTests.EmptyWorkspaceGateway(), _settings, Audit, _clock), watcher, _settings, dialogs, notifier);
+        var distributions = new DistributionService(new FakeDistributionGateway(Fakes.Distribution("Ubuntu")), new FakeDiskSpace(1), new FakeVirtualDisk(calls), new FakeMaintenanceGateway(calls), _settings, Audit, _clock);
+        var session = new DistributionSession(distributions, new(new PresentationTests.EmptyWorkspaceGateway(), _settings, Audit, _clock), watcher, new(new FakeProbe(), _clock), _settings, dialogs, notifier);
         watcher.Tick();
         await session.RefreshAsync();
         var page = new SnapshotsViewModel(_service, new(_service, session, watcher, notifier, _clock), new(_service, session, dialogs, notifier), session, new PresentationTests.FakeDesktop(), dialogs, new PresentationTests.FakeClipboard(), notifier, _clock);
@@ -157,8 +157,8 @@ public class SnapshotTests
         var watcher = new VmWatcher(vm, new FixedLimits(), _settings, _clock);
         var notifier = new Notifier();
         List<string> calls = [];
-        var service = new DistributionService(distributions, new FakeDiskSpace(1), new FakeVirtualDisk(calls), new FakeMaintenanceGateway(calls), _settings, Audit);
-        var session = new DistributionSession(service, new(new PresentationTests.EmptyWorkspaceGateway(), _settings, Audit, _clock), watcher, _settings, new PresentationTests.FakeDialogs(), notifier);
+        var service = new DistributionService(distributions, new FakeDiskSpace(1), new FakeVirtualDisk(calls), new FakeMaintenanceGateway(calls), _settings, Audit, _clock);
+        var session = new DistributionSession(service, new(new PresentationTests.EmptyWorkspaceGateway(), _settings, Audit, _clock), watcher, new(new FakeProbe(), _clock), _settings, new PresentationTests.FakeDialogs(), notifier);
         var runner = new SnapshotRunner(_service, session, watcher, notifier, _clock);
         new BackgroundJobs(watcher, Audit, [runner]).Start();
         var announcements = 0;

@@ -85,7 +85,7 @@ public partial class ArchitectureTests
 
     private static string ExpectedNamespace(string file) => Path.GetDirectoryName(Relative(file))!.Replace('/', '.').Replace('\\', '.');
 
-    private static string FindRepository()
+    internal static string FindRepository()
     {
         var folder = new DirectoryInfo(AppContext.BaseDirectory);
         while (folder is not null && !File.Exists(Path.Combine(folder.FullName, "Distrodeck.slnx"))) folder = folder.Parent;

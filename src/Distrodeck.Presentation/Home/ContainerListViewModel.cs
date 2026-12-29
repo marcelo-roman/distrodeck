@@ -5,8 +5,8 @@ using Distrodeck.Application.Errors;
 using Distrodeck.Application.VirtualMachine;
 using Distrodeck.Application.Workspaces;
 using Distrodeck.Domain.Audit;
-using Distrodeck.Domain.Commands;
 using Distrodeck.Domain.Workspaces;
+using Distrodeck.Presentation.Activity;
 using Distrodeck.Presentation.Commands;
 using Distrodeck.Presentation.Common;
 using Distrodeck.Presentation.Distributions;
@@ -45,6 +45,12 @@ public sealed partial class ContainerListViewModel(
         }
 
         if (_isReading) return;
+        if (!session.IsResponding)
+        {
+            ShowSilence();
+            return;
+        }
+
         _isReading = true;
         await ReadAsync(source);
         (_isReading, _readFrom) = (false, source);
@@ -58,7 +64,14 @@ public sealed partial class ContainerListViewModel(
         if (source.Distribution is { } distribution && !await TryAddAsync(found, () => containers.GetContainersAsync(distribution)))
             empty = new(Glyphs.Container, Strings.DockerUnavailable.With(distribution), Strings.DockerUnavailableText);
         if (source.HasWslContainers) await TryAddAsync(found, containers.GetWslContainersAsync);
-        Show([.. found.Select(c => BuildRow(source.Distribution ?? "", c))], empty);
+        if (session.IsResponding) Show([.. found.Select(c => BuildRow(source.Distribution ?? "", c))], empty);
+        else ShowSilence();
+    }
+
+    // What was read before is still the best answer there is.
+    private void ShowSilence()
+    {
+        if (Rows.Count == 0) Show([], new(Glyphs.Container, Strings.WslSilent, Strings.WslSilentEmpty));
     }
 
     private static async Task<bool> TryAddAsync(List<Container> found, Func<Task<IReadOnlyList<Container>>> read)
@@ -85,6 +98,7 @@ public sealed partial class ContainerListViewModel(
         Key = $"{c.Engine}/{c.Name}",
         Name = c.Name,
         Glyph = Glyphs.Container,
+        Logo = ProgramLogos.OfImage(c.Image),
         Description = $"{c.Image} · {c.Status}",
         Badge = c.Engine is ContainerEngine.Docker ? null : DescribeEngine(c.Engine),
         IsActive = c.IsRunning,
@@ -94,10 +108,7 @@ public sealed partial class ContainerListViewModel(
 
     private static string DescribeEngine(ContainerEngine engine) => engine is ContainerEngine.Wsl ? "WSL" : $"{engine}";
 
-    private ActionViewModel BuildLogsAction(Container c) => new(Strings.ShowLogs, Glyphs.Log, new AsyncRelayCommand(() => runner.FollowAsync(
-        Strings.LogsTitle.With(c.Name),
-        $"{c.Engine.Command()} logs --tail 200 -f {c.Name}",
-        c.Engine is ContainerEngine.Wsl ? CommandTarget.Windows : CommandTarget.Linux)));
+    private ActionViewModel BuildLogsAction(Container c) => new(Strings.ShowLogs, Glyphs.Log, new AsyncRelayCommand(() => runner.FollowLogsAsync(c.Engine, c.Name)));
 
     private ActionViewModel BuildStopAction(string distribution, Container c) => new(Strings.Stop, Glyphs.Stop,
         new AsyncRelayCommand(() => ChangeAsync(() => audit.TrackAsync(AuditAction.ContainerStopped, c.Name, () => containers.StopAsync(distribution, c.Engine, c.Name), distribution), Strings.Stopping.With(c.Name), Strings.StoppedDone.With(c.Name))));

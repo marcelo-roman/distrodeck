@@ -58,7 +58,7 @@ internal sealed class WslSnapshotGateway(WslCli cli, TimeProvider clock) : ISnap
         {
             return await action();
         }
-        catch (WslException e) when (e is not WslTimeoutException)
+        catch (WslException e) when (e is not (WslTimeoutException or WslNotRespondingException))
         {
             throw SnapshotParser.Failure(e.Message);
         }

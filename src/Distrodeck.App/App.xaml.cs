@@ -5,6 +5,7 @@ using Distrodeck.App.Services;
 using Distrodeck.App.Views;
 using Distrodeck.Application;
 using Distrodeck.Application.Settings;
+using Distrodeck.Application.Statistics;
 using Distrodeck.Application.VirtualMachine;
 using Distrodeck.Infrastructure;
 using Distrodeck.Presentation;
@@ -100,6 +101,7 @@ public partial class App : System.Windows.Application
     {
         e.Handled = true;
         if (_services is not { } services) return;
+        services.GetRequiredService<StatisticsRecorder>().CountError(e.Exception);
         if (services.GetRequiredService<WindowManager>().IsOpen) services.GetRequiredService<Notifier>().Show(ErrorDescriber.Describe(e.Exception), NotificationKind.Error);
         else if (!_isShowingError) Dispatcher.BeginInvoke(() => ShowError(e.Exception));
     }

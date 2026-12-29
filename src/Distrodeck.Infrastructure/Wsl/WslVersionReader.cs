@@ -10,7 +10,7 @@ internal sealed class WslVersionReader(WslCli cli) : IWslVersion
     {
         try
         {
-            return WebVersionFeed.FindVersion(OutputParser.Lines(await cli.RunAsync(["--version"])).FirstOrDefault() ?? "");
+            return WebVersionFeed.FindVersion(OutputParser.Lines(await cli.ReadAsync(["--version"])).FirstOrDefault() ?? "");
         }
         catch (WslException)
         {

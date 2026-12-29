@@ -82,17 +82,18 @@ Em cada projeto, os arquivos ficam em pastas por funcionalidade, e o namespace s
 
 | Funcionalidade | Domain | Application | Presentation |
 | --- | --- | --- | --- |
-| `Activity` | Processos, portas | `IActivityGateway` | Páginas Consumo e Portas |
+| `Activity` | Processos, que programa cada um é, portas | `IActivityGateway` | Páginas Consumo e Portas |
 | `Audit` | Registros, ações, resultados | `AuditTrail`, `WslObserver`, `IAuditStore` | Página Auditoria, exportação para CSV |
 | `Backups` | | `BackupService`, `IBackupFiles`, o agendamento | Página Backups, `BackupScheduler` |
 | `Commands` | Comandos salvos | `CommandService`, `ICommandLauncher` | Página Comandos, `CommandRunner` |
 | `Distributions` | Distribuições e seus nomes | `DistributionService`, `TemplateService`, suas portas | Página Distribuições, `DistributionSession`, `DistributionStarter` |
 | `Maintenance` | Limpeza e regras de diagnóstico | `IMaintenanceGateway`, `IVirtualDisk`, `IDiskSpace` | Páginas Limpeza e Diagnóstico |
+| `Statistics` | | `StatisticsRecorder`, `IStatisticsSender` | A pergunta no Início e a chave em Configurações |
 | `Snapshots` | Cópias de arquivos | `SnapshotService`, `ISnapshotGateway`, o agendamento | Página Cópia de arquivos, `SnapshotRunner`, `SnapshotSetup` |
 | `Terminals` | | `ITerminalHost`, `TerminalTranscript` | Painel do terminal e suas sessões |
 | `Tools` | Catálogo, versões, o que pode ser atualizado | `ToolService`, `IToolGateway`, `IVersionFeed` | Página Ferramentas, `ToolJobs`, `ToolInstaller` |
 | `Updates` | | `UpdateChecker`, `WslUpdates`, `IReleaseFeed`, `IAppInstaller` | Página Atualizações |
-| `VirtualMachine` | Medições, limites, perfis, opções, tempo sem uso | `VmWatcher`, `UsageRecorder`, `ProfileService`, tarefas de segundo plano | Página Perfis, `ProfileSwitcher`, `VmOptionsEditor` |
+| `VirtualMachine` | Medições, limites, perfis, opções, tempo sem uso | `VmWatcher`, `WslConnection`, `UsageRecorder`, `ProfileService`, tarefas de segundo plano | Página Perfis, `ProfileSwitcher`, `VmOptionsEditor` |
 | `Workspaces` | Repositórios, containers, aliases, modelos | `WorkspaceService`, suas portas | Páginas Repositórios e Aliases |
 
 As outras pastas:
@@ -100,8 +101,8 @@ As outras pastas:
 | Projeto | Pastas |
 | --- | --- |
 | `Distrodeck.Application` | `Desktop` (portas para os programas do Windows), `Settings`, `Errors` (falhas esperadas) |
-| `Distrodeck.Presentation` | `Pages` (classes base das páginas e das linhas), `Tables` (colunas, filtros, páginas de linhas), `Shell` (janela, busca, lista de páginas), `Home`, `Settings`, `About`, `Dialogs`, `Notifications`, `Common`, `Resources` |
-| `Distrodeck.Infrastructure` | Pelo que o adaptador acessa: `Wsl`, `Machine`, `Desktop`, `Settings`, `Updates` |
+| `Distrodeck.Presentation` | `Pages` (classes base das páginas e das linhas), `Tables` (colunas, filtros, páginas de linhas), `Shell` (janela, busca, lista de páginas, leitura antecipada), `Home`, `Settings`, `About`, `Dialogs`, `Notifications`, `Common`, `Resources` |
+| `Distrodeck.Infrastructure` | Pelo que o adaptador acessa: `Wsl`, `Machine`, `Desktop`, `Settings`, `Statistics`, `Updates` |
 | `Distrodeck.App` | `Views`, `Controls`, `Services`, `Terminal` (a página do terminal embutido e sua ponte) |
 
 Uma porta fica ao lado do caso de uso que precisa dela, uma interface por arquivo. Só os pontos de entrada ficam na raiz de um projeto: `DependencyInjection.cs` e `App.xaml`.
@@ -124,12 +125,17 @@ Um view model chama um serviço quando há regra a aplicar. Quando não há, cha
 | **Distribuição medida por dentro** | Todas as distribuições dividem uma máquina virtual, então o Windows não consegue separá-las. | Só com a página inicial em uso e a distribuição ligada, porque isso adia o desligamento dela. |
 | **A distribuição se desliga sozinha** antes de ser excluída ou para trocar o usuário padrão | O WSL bloqueia todas as distribuições enquanto espera até dez segundos uma delas parar. | Os serviços não param um a um, então só serve para distribuições sem trabalho a perder. O usuário padrão vai para `/etc/wsl.conf`. |
 | **Última leitura guardada em `settings.json`** | Repositórios, ferramentas e aliases podem ser consultados com o WSL desligado. | Os dados podem estar desatualizados até a próxima leitura. |
+| **O app nunca espera pelo WSL** | O WSL pode travar inteiro. Uma leitura sem resposta faz `WslConnection` perguntar algo trivial ao WSL. Se isso também falha, o WSL está *mudo*: nenhum outro comando começa, as páginas mantêm a última leitura e a janela e a bandeja avisam. Ele é consultado de novo após 10, 20, 40 e depois a cada 60 segundos. | Os comandos que trazem o WSL de volta, `--shutdown` e `--terminate`, precisam de um caminho próprio (`RecoverAsync`). |
+| **Poucas leituras por vez** | `ReadingQueue` deixa três entrarem no WSL e divide a resposta das iguais. Uma página só é relida depois de oito vezes o que a leitura dela levou. | Uma página pode esperar a vez. |
+| **Páginas lidas antes** | `ReadAhead` lê Consumo e Portas antes de serem abertas: uma por vez, com a janela em uso, a distribuição ligada e o WSL sem carga. | Algumas leituras nunca são vistas. |
+| **Containers medidos pelos cgroups** | O kernel já tem os números. O `docker stats` leva dois segundos para dar os mesmos. | O motor ainda é consultado quando um container não tem cgroup conhecido. |
+| **Estatísticas só depois de um sim** | Dados de uso ajudam a escolher o que melhorar, e são do usuário. `StatisticsRecorder` só recebe nomes escritos no código-fonte. O instalador pergunta e deixa a resposta em um arquivo, que o app passa para as configurações. Veja [Privacidade](privacy.pt-BR.md). | Os números cobrem só quem aceitou. |
 | **restic** na cópia de arquivos | Já resolve criptografia e deduplicação. Versão e hash são fixos. | Um download no primeiro uso. Atualizá-los exige uma nova versão do app. |
 | **Arquivos JSON em vez de banco de dados** | Poucos dados e um só processo. A gravação vai para um arquivo temporário, depois renomeado. | O arquivo inteiro é regravado a cada vez. O histórico de auditoria é a exceção: cada ação acrescenta uma linha. |
 | **ConPTY com xterm.js** no terminal embutido | O ConPTY é o pseudoterminal do Windows. O xterm.js entende cores, programas de tela cheia e links. | Precisa do WebView2, que vem com o Windows 11. Sem ele, o painel avisa e os comandos podem rodar em outro terminal. |
 | **Ferramentas instaladas dos sites oficiais** | As distribuições costumam trazer versões antigas ou nenhuma. O hash publicado pelos autores é conferido, menos o da AWS CLI, que não tem hash publicado. | Uma receita por ferramenta em `install-tool.sh`. |
 | **Auditoria nos serviços** | Quem faz o trabalho o registra, então nenhuma página esquece. Uma ação formada por outras é um registro só. | Os serviços recebem o `AuditTrail`. |
-| **Um timer, várias tarefas** | `VmWatcher` mede a cada 5 segundos. Histórico de uso, observação do WSL, verificação de versão, início com o Windows, backup e cópia implementam `IBackgroundJob`, e `BackgroundJobs` os executa após cada medição. A bandeja escuta a mesma medição. | Uma tarefa precisa ser registrada com `AddBackgroundJob`. |
+| **Um timer, várias tarefas** | `VmWatcher` mede a cada 5 segundos. Conexão com o WSL, histórico de uso, observação do WSL, estatísticas, verificação de versão, início com o Windows, backup e cópia implementam `IBackgroundJob`, e `BackgroundJobs` os executa após cada medição. A bandeja escuta a mesma medição. | Uma tarefa precisa ser registrada com `AddBackgroundJob`. |
 | **Relógio injetado** | Toda classe lê a hora do `TimeProvider`. Agendamentos e validades são testados com um relógio falso. | Um parâmetro a mais no construtor. |
 | **Uma operação longa por vez** | Exportar, mover e compactar disputam o mesmo disco. `Notifier` bloqueia a segunda. | Não há fila: o usuário tenta de novo. |
 | **Nenhuma falha é silenciosa** | `SplashWindow` cobre o início. Sem a janela principal, `ErrorWindow` mostra a falha, com detalhes para copiar. Se o início falhar, o app é encerrado em seguida. | As falhas exigem um segundo lugar para aparecer, além do `Notifier`. |
@@ -144,7 +150,7 @@ Um view model chama um serviço quando há regra a aplicar. Quando não há, cha
 | Facade | `SnapshotSetup`: pasta, opções e conexão em uma chamada |
 | Strategy | `ICommandLauncher`: um para Linux, um para Linux como administrador, um para Windows |
 | Repository | `ISettingsStore`, `IUsageStore`, `IAuditStore` |
-| Observer | `IBackgroundJob`, executado por `BackgroundJobs` após cada medição. Eventos de `VmWatcher` e `DistributionSession` para a interface |
+| Observer | `IBackgroundJob`, executado por `BackgroundJobs` após cada medição. Eventos de `VmWatcher`, `WslConnection` e `DistributionSession` para a interface |
 | Template method | `ListPageViewModel`, e `LiveListPageViewModel` para páginas lidas ao vivo. |
 
 ## Fluxos
@@ -158,7 +164,7 @@ sequenceDiagram
     participant Timer as Timer (5 s)
     participant Watcher as VmWatcher
     participant Monitor as IVmMonitor
-    participant Jobs as Tarefas de segundo plano<br/>UsageRecorder, WslObserver, UpdateChecker, DistributionStarter,<br/>BackupScheduler, SnapshotRunner
+    participant Jobs as Tarefas de segundo plano<br/>WslConnection, UsageRecorder, WslObserver,<br/>StatisticsRecorder, UpdateChecker, DistributionStarter,<br/>BackupScheduler, SnapshotRunner
     participant Tray as Ícone da bandeja
 
     Timer->>Watcher: Tick
@@ -260,7 +266,7 @@ sequenceDiagram
 
 | Onde | O quê | Proteção |
 | --- | --- | --- |
-| `%APPDATA%\Distrodeck\settings.json` | Preferências, comandos salvos, agendamentos, última leitura | Texto puro |
+| `%APPDATA%\Distrodeck\settings.json` | Preferências, ordem das colunas, comandos salvos, agendamentos, última leitura | Texto puro |
 | `%APPDATA%\Distrodeck\usage.json` | Horas de uso, 90 dias | Texto puro |
 | `%APPDATA%\Distrodeck\audit.jsonl` | Histórico de auditoria, uma linha por ação, 90 dias se não for alterado em Configurações. Inclui o texto dos comandos | Texto puro |
 | `%LOCALAPPDATA%\Distrodeck\WebView2` | Cache do terminal embutido, apagado pelo desinstalador | Nenhuma |
@@ -293,6 +299,8 @@ sequenceDiagram
 
 ## Limites conhecidos
 
+- Com o WSL mudo, só `wsl --shutdown` ou reiniciar o Windows pode trazê-lo de volta. O app oferece o primeiro, e o força.
+- Um programa é reconhecido pela linha de comando. O que o app não conhece aparece com o nome do processo.
 - O histórico de uso cobre só o tempo em que o app esteve aberto.
 - A verificação do backup prova que o arquivo está completo. Não prova que a distribuição inicia a partir dele.
 - A cópia automática de arquivos cobre uma distribuição.

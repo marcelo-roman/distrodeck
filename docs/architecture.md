@@ -82,17 +82,18 @@ Inside each project, files are grouped by feature, and the namespace follows the
 
 | Feature | Domain | Application | Presentation |
 | --- | --- | --- | --- |
-| `Activity` | Processes, ports | `IActivityGateway` | Activity and Ports pages |
+| `Activity` | Processes, what program each one is, ports | `IActivityGateway` | Activity and Ports pages |
 | `Audit` | Entries, actions, results | `AuditTrail`, `WslObserver`, `IAuditStore` | Audit page, export to CSV |
 | `Backups` | | `BackupService`, `IBackupFiles`, the plan | Backups page, `BackupScheduler` |
 | `Commands` | Saved commands | `CommandService`, `ICommandLauncher` | Commands page, `CommandRunner` |
 | `Distributions` | Distributions and their names | `DistributionService`, `TemplateService`, their ports | Distributions page, `DistributionSession`, `DistributionStarter` |
 | `Maintenance` | Cleanup and health rules | `IMaintenanceGateway`, `IVirtualDisk`, `IDiskSpace` | Cleanup and Health pages |
+| `Statistics` | | `StatisticsRecorder`, `IStatisticsSender` | The question on the Home page and the switch in Settings |
 | `Snapshots` | File copies | `SnapshotService`, `ISnapshotGateway`, the plan | File copies page, `SnapshotRunner`, `SnapshotSetup` |
 | `Terminals` | | `ITerminalHost`, `TerminalTranscript` | Terminal panel and its sessions |
 | `Tools` | Catalog, versions, what can be updated | `ToolService`, `IToolGateway`, `IVersionFeed` | Tools page, `ToolJobs`, `ToolInstaller` |
 | `Updates` | | `UpdateChecker`, `WslUpdates`, `IReleaseFeed`, `IAppInstaller` | Updates page |
-| `VirtualMachine` | Samples, limits, profiles, options, idle time | `VmWatcher`, `UsageRecorder`, `ProfileService`, background jobs | Profiles page, `ProfileSwitcher`, `VmOptionsEditor` |
+| `VirtualMachine` | Samples, limits, profiles, options, idle time | `VmWatcher`, `WslConnection`, `UsageRecorder`, `ProfileService`, background jobs | Profiles page, `ProfileSwitcher`, `VmOptionsEditor` |
 | `Workspaces` | Repositories, containers, aliases, templates | `WorkspaceService`, its ports | Repositories and Aliases pages |
 
 The other folders:
@@ -100,8 +101,8 @@ The other folders:
 | Project | Folders |
 | --- | --- |
 | `Distrodeck.Application` | `Desktop` (ports to Windows programs), `Settings`, `Errors` (expected failures) |
-| `Distrodeck.Presentation` | `Pages` (base classes of pages and rows), `Tables` (columns, filters, pages of rows), `Shell` (window, search, list of pages), `Home`, `Settings`, `About`, `Dialogs`, `Notifications`, `Common`, `Resources` |
-| `Distrodeck.Infrastructure` | By what the adapter talks to: `Wsl`, `Machine`, `Desktop`, `Settings`, `Updates` |
+| `Distrodeck.Presentation` | `Pages` (base classes of pages and rows), `Tables` (columns, filters, pages of rows), `Shell` (window, search, list of pages, reading ahead), `Home`, `Settings`, `About`, `Dialogs`, `Notifications`, `Common`, `Resources` |
+| `Distrodeck.Infrastructure` | By what the adapter talks to: `Wsl`, `Machine`, `Desktop`, `Settings`, `Statistics`, `Updates` |
 | `Distrodeck.App` | `Views`, `Controls`, `Services`, `Terminal` (the page of the embedded terminal and its bridge) |
 
 A port stays beside the use case that needs it, one interface per file. Only entry points stay in the root of a project: `DependencyInjection.cs` and `App.xaml`.
@@ -124,12 +125,17 @@ A view model calls a service when there is a rule to apply. When there is none, 
 | **Distribution measured from the inside** | All distributions share one virtual machine, so Windows cannot tell them apart. | Only while the start page is in use and the distribution is on, because it delays its shutdown. |
 | **A distribution turns itself off** before it is deleted, or to change its default user | WSL locks every distribution while it waits up to ten seconds for one to stop. | The services do not stop one by one, so it is only for distributions without work to lose. The default user goes to `/etc/wsl.conf`. |
 | **Last reading kept in `settings.json`** | Repositories, tools and aliases can be browsed while WSL is off. | Data may be out of date until the next reading. |
+| **The app never waits for WSL** | WSL can hang as a whole. A reading without an answer makes `WslConnection` ask WSL something trivial. If that fails too, WSL is *silent*: no other command starts, pages keep their last reading and the window and the tray say so. It is asked again after 10, 20, 40 and then every 60 seconds. | The commands that bring WSL back, `--shutdown` and `--terminate`, need a path of their own (`RecoverAsync`). |
+| **Few readings at a time** | `ReadingQueue` lets three into WSL and shares the answer of equal ones. A page is read again only after eight times what its reading took. | A page may wait for its turn. |
+| **Pages read ahead** | `ReadAhead` reads Usage and Ports before they are opened: one at a time, with the window in use, the distribution on and WSL not busy. | Some readings are never seen. |
+| **Containers measured by their cgroups** | The kernel already has the numbers. `docker stats` takes two seconds to give the same ones. | The engine is still asked when a container has no known cgroup. |
+| **Statistics only after a yes** | Usage data helps to choose what to improve, and belongs to the user. `StatisticsRecorder` takes only names written in the source code. The installer asks and leaves the answer in a file, which the app moves to its settings. See [Privacy](privacy.md). | Numbers cover only who agreed. |
 | **restic** for file copies | Encryption and deduplication are already solved there. Version and hash are fixed. | A download on first use. Updates need a new version of the app. |
 | **JSON files instead of a database** | Little data and one process. Files are written to a temporary one and then renamed. | The whole file is rewritten on each save. The audit history is the exception: one line is added for each action. |
 | **ConPTY with xterm.js** for the embedded terminal | ConPTY is the pseudo terminal of Windows. xterm.js understands colors, full-screen programs and links. | Needs WebView2, which comes with Windows 11. Without it, the panel says so and commands can run in another terminal. |
 | **Tools installed from their official sites** | Distributions often ship old versions or none. The hash published by the authors is checked, except for the AWS CLI, whose authors publish none. | One recipe for each tool in `install-tool.sh`. |
 | **Audit in the services** | The service that does the work records it, so no page can forget. An action made of others is one entry. | Services receive `AuditTrail`. |
-| **One timer, many jobs** | `VmWatcher` samples every 5 seconds. Usage history, WSL observer, version check, start with Windows, backup and copy implement `IBackgroundJob`, and `BackgroundJobs` runs them after each sample. The tray listens to the same sample. | A job must be registered with `AddBackgroundJob`. |
+| **One timer, many jobs** | `VmWatcher` samples every 5 seconds. The connection with WSL, usage history, WSL observer, statistics, version check, start with Windows, backup and copy implement `IBackgroundJob`, and `BackgroundJobs` runs them after each sample. The tray listens to the same sample. | A job must be registered with `AddBackgroundJob`. |
 | **Injected clock** | Every class reads the time from `TimeProvider`. Schedules and expirations are tested with a fake clock. | One more constructor parameter. |
 | **One long operation at a time** | Export, move and compact compete for the same disk. `Notifier` blocks the second one. | No queue: the user tries again. |
 | **A failure is never silent** | `SplashWindow` covers the start. Without the main window, `ErrorWindow` shows the failure, with details to copy. A failed start then ends the app. | Failures need a second place to appear, besides `Notifier`. |
@@ -144,21 +150,21 @@ A view model calls a service when there is a rule to apply. When there is none, 
 | Facade | `SnapshotSetup`: folder, options and connection in one call |
 | Strategy | `ICommandLauncher`: one for Linux, one for Linux as administrator, one for Windows |
 | Repository | `ISettingsStore`, `IUsageStore`, `IAuditStore` |
-| Observer | `IBackgroundJob`, run by `BackgroundJobs` after each sample. Events of `VmWatcher` and `DistributionSession` for the interface |
+| Observer | `IBackgroundJob`, run by `BackgroundJobs` after each sample. Events of `VmWatcher`, `WslConnection` and `DistributionSession` for the interface |
 | Template method | `ListPageViewModel`, and `LiveListPageViewModel` for pages read live. |
 
 ## Flows
 
 ### Monitoring
 
-Works with the window closed. It never enters WSL.
+Works with the window closed. It never enters WSL, except to ask whether it is back after it stopped responding.
 
 ```mermaid
 sequenceDiagram
     participant Timer as Timer (5 s)
     participant Watcher as VmWatcher
     participant Monitor as IVmMonitor
-    participant Jobs as Background jobs<br/>UsageRecorder, WslObserver, UpdateChecker, DistributionStarter,<br/>BackupScheduler, SnapshotRunner
+    participant Jobs as Background jobs<br/>WslConnection, UsageRecorder, WslObserver,<br/>StatisticsRecorder, UpdateChecker, DistributionStarter,<br/>BackupScheduler, SnapshotRunner
     participant Tray as Tray icon
 
     Timer->>Watcher: Tick
@@ -260,7 +266,7 @@ sequenceDiagram
 
 | Where | What | Protection |
 | --- | --- | --- |
-| `%APPDATA%\Distrodeck\settings.json` | Preferences, saved commands, plans, last reading | Plain text |
+| `%APPDATA%\Distrodeck\settings.json` | Preferences, order of the columns, saved commands, plans, last reading | Plain text |
 | `%APPDATA%\Distrodeck\usage.json` | Hours of use, 90 days | Plain text |
 | `%APPDATA%\Distrodeck\audit.jsonl` | Audit history, one line for each action, 90 days unless changed in Settings. Includes the text of the commands | Plain text |
 | `%LOCALAPPDATA%\Distrodeck\WebView2` | Cache of the embedded terminal, deleted by the uninstaller | None |
@@ -293,6 +299,8 @@ sequenceDiagram
 
 ## Known limits
 
+- While WSL is silent, only `wsl --shutdown` or a restart of Windows may bring it back. The app offers the first, and forces it.
+- A program is recognized by its command line. One that the app does not know appears with the name of its process.
 - Usage history covers only the time the app was open.
 - Checking a backup proves the file is complete. It does not prove the distribution starts from it.
 - The automatic file copy covers one distribution.

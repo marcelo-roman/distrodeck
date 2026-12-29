@@ -15,6 +15,7 @@ internal sealed class JsonSettingsStore : ISettingsStore
     {
         _file = Path.Combine(folder, "settings.json");
         Current = Load();
+        TakeAnswerOfInstaller(Path.Combine(folder, "statistics-answer"));
     }
 
     public UserSettings Current { get; }
@@ -36,6 +37,15 @@ internal sealed class JsonSettingsStore : ISettingsStore
             File.Move(_file, _file + ".invalid", overwrite: true);
             return new UserSettings { Commands = LoadDefaultCommands() };
         }
+    }
+
+    // The installer asks about the statistics before there are settings to keep the answer in.
+    private void TakeAnswerOfInstaller(string file)
+    {
+        if (!File.Exists(file)) return;
+        Current.SharesStatistics = File.ReadAllText(file).Trim() == "yes";
+        Save();
+        File.Delete(file);
     }
 
     internal static List<SavedCommand> LoadDefaultCommands()

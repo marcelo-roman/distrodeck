@@ -11,6 +11,8 @@ internal static partial class OutputParser
     public static IEnumerable<string> Lines(string text) =>
         text.Split('\n').Select(l => l.TrimEnd('\r')).Where(l => l.Length > 0);
 
+    public static IReadOnlyList<string> Names(string output) => [.. Lines(output).Select(l => l.Trim())];
+
     public static IReadOnlyList<InstalledTool> Tools(string output) =>
         [.. Lines(output).Select(l => l.Split('\t')).Where(p => p.Length == 5 && p[0].Length > 0)
             .Select(p => new InstalledTool(p[0], p[1].Trim(), p[2], p[3].Trim()) { Path = p[4].Trim() })

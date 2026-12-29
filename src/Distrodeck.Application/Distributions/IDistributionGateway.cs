@@ -24,5 +24,5 @@ public interface IDistributionGateway
     Task ImportInPlaceAsync(string name, string filePath);
     Task MoveAsync(string name, string folder);
     Task UnregisterAsync(string name);
-    Task ShutdownAsync();
+    Task ShutdownAsync(bool isForced = false);
 }

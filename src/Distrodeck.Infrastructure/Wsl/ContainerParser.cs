@@ -21,9 +21,10 @@ internal static class ContainerParser
     public static IReadOnlyList<ContainerUsage> Usage(string output) =>
     [
         .. from line in OutputParser.Lines(output)
-           let fields = line.Split('\t')
-           where fields.Length == 4 && Enum.IsDefined(typeof(ContainerEngine), fields[0])
-           select new ContainerUsage(fields[1], ActivityParser.Size(fields[2].Split('/')[0]), ActivityParser.Percentage(fields[3]), Enum.Parse<ContainerEngine>(fields[0])),
+           where line.StartsWith('#')
+           let fields = line[1..].Split('\t')
+           where fields.Length >= 4 && Enum.IsDefined(typeof(ContainerEngine), fields[0])
+           select new ContainerUsage(fields[1], ActivityParser.Size(fields[2].Split('/')[0]), ActivityParser.Percentage(fields[3]), Enum.Parse<ContainerEngine>(fields[0]), fields.ElementAtOrDefault(4) ?? ""),
     ];
 
     private static IReadOnlyList<Container> Sort(IEnumerable<Container> containers) =>

@@ -7,6 +7,11 @@ public sealed class WslTimeoutException(TimeSpan timeout) : WslException($"No an
     public TimeSpan Timeout { get; } = timeout;
 }
 
+public sealed class WslNotRespondingException(DateTimeOffset since) : WslException("WSL is not responding.")
+{
+    public DateTimeOffset Since { get; } = since;
+}
+
 public sealed class NotEnoughSpaceException(long requiredBytes, long freeBytes) : WslException("Not enough disk space.")
 {
     public long RequiredBytes { get; } = requiredBytes;

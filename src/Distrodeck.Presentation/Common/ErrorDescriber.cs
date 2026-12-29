@@ -13,6 +13,7 @@ public static class ErrorDescriber
     public static string Describe(Exception error) => error switch
     {
         WslTimeoutException e => Strings.ErrorTimeout.With(e.Timeout.TotalSeconds),
+        WslNotRespondingException e => Strings.ErrorNotResponding.With(e.Since.LocalDateTime),
         NotEnoughSpaceException e => Strings.ErrorSpace.With(e.RequiredBytes.ToGigabytes(), e.FreeBytes.ToGigabytes()),
         ManagedDistributionException e => Strings.ErrorManaged.With(e.Owner),
         DiskInUseException => Strings.ErrorDiskInUse,

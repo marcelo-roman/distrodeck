@@ -6,8 +6,10 @@ using Distrodeck.Application.Commands;
 using Distrodeck.Application.Desktop;
 using Distrodeck.Application.Distributions;
 using Distrodeck.Application.Maintenance;
+using Distrodeck.Application.Product;
 using Distrodeck.Application.Settings;
 using Distrodeck.Application.Snapshots;
+using Distrodeck.Application.Statistics;
 using Distrodeck.Application.Terminals;
 using Distrodeck.Application.Tools;
 using Distrodeck.Application.Updates;
@@ -16,6 +18,7 @@ using Distrodeck.Application.Workspaces;
 using Distrodeck.Infrastructure.Desktop;
 using Distrodeck.Infrastructure.Machine;
 using Distrodeck.Infrastructure.Settings;
+using Distrodeck.Infrastructure.Statistics;
 using Distrodeck.Infrastructure.Updates;
 using Distrodeck.Infrastructure.Wsl;
 using Microsoft.Extensions.DependencyInjection;
@@ -26,7 +29,9 @@ public static class DependencyInjection
 {
     [SupportedOSPlatform("windows")]
     public static IServiceCollection AddInfrastructure(this IServiceCollection services) => services
-        .AddSingleton(_ => new WslCli())
+        .AddSingleton(_ => new WslProgram())
+        .AddSingleton<WslCli>()
+        .AddSingleton<IWslProbe, WslProbe>()
         .AddSingleton(_ => ProgramFinder.ForThisComputer())
         .AddSingleton<IDistributionGateway, WslDistributionGateway>()
         .AddSingleton<IWorkspaceGateway, WslWorkspaceGateway>()
@@ -54,6 +59,7 @@ public static class DependencyInjection
         .AddSingleton<ITextFiles, TextFiles>()
         .AddSingleton<IReleaseFeed, GitHubReleaseFeed>()
         .AddSingleton<IVersionFeed, WebVersionFeed>()
+        .AddSingleton<IStatisticsSender>(_ => new AptabaseSender(ProductInfo.StatisticsKey))
         .AddSingleton<IWslVersion, WslVersionReader>()
         .AddSingleton<IAppInstaller>(_ => new SetupInstaller(AppContext.BaseDirectory))
         .AddSingleton<IStartupRegistration, RegistryStartup>()

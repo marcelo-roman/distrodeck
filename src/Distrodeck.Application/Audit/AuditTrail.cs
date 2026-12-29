@@ -26,6 +26,8 @@ public sealed class AuditTrail
 
     public event EventHandler? Changed;
 
+    public event EventHandler<AuditEntry>? Recorded;
+
     public IReadOnlyList<AuditEntry> Entries
     {
         get { lock (_lock) return [.. Enumerable.Reverse(_entries)]; }
@@ -116,6 +118,7 @@ public sealed class AuditTrail
             _store.Append(entry);
         }
 
+        Recorded?.Invoke(this, entry);
         Changed?.Invoke(this, EventArgs.Empty);
     }
 

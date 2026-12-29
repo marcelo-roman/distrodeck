@@ -5,19 +5,20 @@ namespace Distrodeck.Infrastructure.Wsl;
 
 internal sealed class WslActivityGateway(WslCli cli) : IActivityGateway
 {
+    private static readonly TimeSpan LoadTimeout = TimeSpan.FromSeconds(10);
+
     public async Task<ActivitySnapshot> ReadAsync(string distribution)
     {
-        var processes = cli.RunScriptAsync(distribution, ShellScripts.ReadActivity);
-        var containers = cli.RunScriptAsync(distribution, ShellScripts.ReadContainerUsage);
-        return new(ActivityParser.Processes(await processes), ContainerParser.Usage(await containers));
+        var output = await cli.ReadScriptAsync(distribution, ShellScripts.ReadActivity);
+        return new(ActivityParser.Processes(output), ContainerParser.Usage(output));
     }
 
     public async Task<DistributionLoad> MeasureAsync(string distribution) =>
-        ActivityParser.Load(await cli.RunScriptAsync(distribution, ShellScripts.ReadLoad));
+        ActivityParser.Load(await cli.ReadScriptAsync(distribution, ShellScripts.ReadLoad, LoadTimeout));
 
     public async Task<PortsSnapshot> ReadPortsAsync(string distribution) =>
-        ActivityParser.Ports(await cli.RunScriptAsync(distribution, ShellScripts.ReadPorts, asRoot: true));
+        ActivityParser.Ports(await cli.ReadScriptAsync(distribution, ShellScripts.ReadPorts, asRoot: true));
 
-    public Task EndProcessAsync(string distribution, int id, string name) =>
-        cli.RunScriptAsync(distribution, ShellScripts.EndProcess(id, name));
+    public Task EndProcessesAsync(string distribution, IReadOnlyList<(int Id, string Name)> processes) =>
+        cli.RunScriptAsync(distribution, ShellScripts.EndProcesses(processes));
 }

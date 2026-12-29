@@ -11,11 +11,12 @@ using Distrodeck.Presentation.Notifications;
 using Distrodeck.Presentation.Pages;
 using Distrodeck.Presentation.Resources;
 using Distrodeck.Presentation.Shell;
+using Distrodeck.Presentation.Statistics;
 
 namespace Distrodeck.Presentation.Settings;
 
 public sealed partial class SettingsViewModel(
-    ISettingsStore settings, IStartupRegistration startup, IInstalledPrograms programs, IAppHost host, IDesktop desktop, IDialogService dialogs, AuditTrail audit, Notifier notifier) : PageViewModel
+    ISettingsStore settings, IStartupRegistration startup, IInstalledPrograms programs, IAppHost host, IDesktop desktop, IDialogService dialogs, AuditTrail audit, StatisticsViewModel statistics, Notifier notifier) : PageViewModel
 {
     public override string Title => Strings.Settings;
     public override string Glyph => Glyphs.Settings;
@@ -43,6 +44,8 @@ public sealed partial class SettingsViewModel(
 
     [ObservableProperty]
     public partial IReadOnlyList<Option<EditorApp>> Editors { get; private set; } = [];
+
+    public StatisticsViewModel Statistics { get; } = statistics;
 
     private UserSettings Current => settings.Current;
 

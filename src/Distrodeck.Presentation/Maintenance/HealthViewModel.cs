@@ -28,10 +28,9 @@ public sealed class HealthViewModel(
         return HealthRules.Evaluate(facts, Clock.GetUtcNow(), diskSpace.GetVolume(disk).FreeBytes, configuration.ReadLimits());
     }
 
-    protected override string DescribePage()
+    protected override string DescribeData(IReadOnlyList<HealthFinding> data)
     {
-        if (Data is null) return "";
-        var problems = Data.Count(f => !f.IsHealthy);
+        var problems = data.Count(f => !f.IsHealthy);
         return problems > 0 ? Strings.HealthProblems.With(problems) : Strings.HealthGood;
     }
 

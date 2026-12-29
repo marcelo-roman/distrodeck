@@ -63,7 +63,7 @@ public sealed class BackupScheduler : IBackgroundJob
 
     private async Task CheckAsync()
     {
-        if (_notifier.IsBusy || _backups.Due is not { Count: > 0 } due) return;
+        if (_notifier.IsBusy || !_session.IsResponding || _backups.Due is not { Count: > 0 } due) return;
         var now = _clock.GetUtcNow();
         if (_watcher.Current.IsRunning)
         {

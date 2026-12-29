@@ -12,7 +12,7 @@ using Distrodeck.Presentation.VirtualMachine;
 namespace Distrodeck.App.Services;
 
 internal sealed class TrayMenu(
-    VmWatcher watcher, DistributionSession session, IDistributionGateway distributions, IDesktop desktop, IDialogService dialogs, Notifier notifier,
+    VmWatcher watcher, WslConnection connection, DistributionSession session, IDistributionGateway distributions, IDesktop desktop, IDialogService dialogs, Notifier notifier,
     WindowManager windows, ProfileService profiles, ProfileSwitcher switcher, TerminalPanelViewModel terminal)
 {
     public ContextMenuStrip Create()
@@ -32,8 +32,8 @@ internal sealed class TrayMenu(
         items.Add(Strings.OpenPanel, null, (_, _) => windows.Show());
         items.Add(BuildTerminalMenu());
         items.Add(BuildProfileMenu());
-        items.Add(new ToolStripMenuItem(Strings.RestartWithEllipsis, null, async (_, _) => await session.RestartWslAsync()) { Enabled = watcher.Current.IsRunning });
-        items.Add(new ToolStripMenuItem(Strings.ShutdownWithEllipsis, null, async (_, _) => await session.ShutdownWslAsync()) { Enabled = watcher.Current.IsRunning });
+        items.Add(new ToolStripMenuItem(Strings.RestartWithEllipsis, null, async (_, _) => await session.RestartWslAsync()) { Enabled = watcher.Current.IsRunning || !connection.IsResponding });
+        items.Add(new ToolStripMenuItem(Strings.ShutdownWithEllipsis, null, async (_, _) => await session.ShutdownWslAsync()) { Enabled = watcher.Current.IsRunning || !connection.IsResponding });
         items.Add(new ToolStripSeparator());
         items.Add(Strings.Exit, null, (_, _) => Exit());
     }

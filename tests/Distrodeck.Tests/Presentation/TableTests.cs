@@ -1,4 +1,5 @@
 using Distrodeck.Presentation.Pages;
+using Distrodeck.Presentation.Resources;
 using Distrodeck.Presentation.Tables;
 
 namespace Distrodeck.Tests;
@@ -72,6 +73,63 @@ public sealed class TableTests
         var widths = TableLayout.Distribute([.. _table.Headers.Select(h => h.Column)], width);
         Assert.Equal(visible, widths.Count(w => w > 0));
         Assert.Equal(width, widths.Sum(), 6);
+    }
+
+    [Fact]
+    public void Moved_column_takes_its_cells_along_and_the_name_stays_first()
+    {
+        var (name, size, kind) = (_table.Headers[0], _table.Headers[1], _table.Headers[2]);
+        _table.MoveTo(kind, size);
+        Assert.Equal([name, kind, size], _table.Headers);
+        var row = _table.Arrange(CreateRows(1))[0];
+        Assert.Equal([row, row.Cells[1], row.Cells[0]], row.Columns);
+
+        _table.MoveBy(kind, -1);
+        _table.MoveBy(name, 1);
+        Assert.Equal([name, kind, size], _table.Headers);
+
+        _table.SortByCommand.Execute(size);
+        Assert.Equal(["n0", "n1", "n2"], _table.Arrange(CreateRows(12)).Take(3).Select(r => r.Name));
+    }
+
+    [Fact]
+    public void Choices_of_the_user_come_back()
+    {
+        var saved = 0;
+        _table.PreferencesChanged += (_, _) => saved++;
+        _table.MoveBy(_table.Headers[1], 1);
+        _table.SortByCommand.Execute(_table.Headers[2]);
+        _table.PageSize = 50;
+        Assert.Equal(3, saved);
+
+        var other = new TableViewModel("Name", new TableColumn("Size"), new TableColumn("Kind"));
+        other.Restore(_table.Preferences);
+        Assert.Equal(["Name", "Kind", "Size"], other.Headers.Select(h => h.Title));
+        Assert.Equal("n0", other.Arrange(CreateRows(60))[0].Name);
+        Assert.Equal(50, other.PageSize);
+    }
+
+    [Theory]
+    [InlineData(new int[0])]
+    [InlineData(new[] { 0, 1 })]
+    [InlineData(new[] { 1, 0, 2 })]
+    [InlineData(new[] { 0, 1, 1 })]
+    public void Choices_made_for_other_columns_are_ignored(int[] columns)
+    {
+        _table.Restore(new() { Columns = [.. columns], SortedColumn = 9 });
+        Assert.Equal(["Name", "Size", "Kind"], _table.Headers.Select(h => h.Title));
+        Assert.Equal(25, _table.Arrange(CreateRows(60)).Count);
+    }
+
+    [Fact]
+    public void Menu_of_a_column_offers_what_it_can_do()
+    {
+        Assert.DoesNotContain(_table.ListActions(_table.Headers[0]), a => a.Label == Strings.MoveColumnRight);
+        Assert.DoesNotContain(_table.ListActions(_table.Headers[1]), a => a.Label == Strings.MoveColumnLeft);
+        _table.ListActions(_table.Headers[1]).Single(a => a.Label == Strings.MoveColumnRight).Command.Execute(null);
+        Assert.Equal(["Name", "Kind", "Size"], _table.Headers.Select(h => h.Title));
+        _table.ListActions(_table.Headers[1]).Single(a => a.Label == Strings.RestoreColumns).Command.Execute(null);
+        Assert.Equal(["Name", "Size", "Kind"], _table.Headers.Select(h => h.Title));
     }
 
     private static List<RowViewModel> CreateRows(int count) =>

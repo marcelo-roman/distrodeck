@@ -51,5 +51,6 @@ public sealed class VmWatcher(IVmMonitor monitor, IVmConfiguration configuration
         if (settings.Current.NotifyWhenBusy) BusyDetected?.Invoke(this, EventArgs.Empty);
     }
 
-    private double ToPercent(double cores) => cores / _processors * 100;
+    // Of all the processors that WSL may use.
+    public double ToPercent(double cores) => cores / _processors * 100;
 }

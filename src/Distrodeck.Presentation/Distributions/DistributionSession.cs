@@ -13,7 +13,7 @@ using Distrodeck.Presentation.Resources;
 namespace Distrodeck.Presentation.Distributions;
 
 public sealed partial class DistributionSession(
-    DistributionService distributions, WorkspaceService workspaces, VmWatcher watcher, ISettingsStore settings, IDialogService dialogs, Notifier notifier)
+    DistributionService distributions, WorkspaceService workspaces, VmWatcher watcher, WslConnection connection, ISettingsStore settings, IDialogService dialogs, Notifier notifier)
     : ObservableObject
 {
     private bool _isRefreshing;
@@ -36,25 +36,31 @@ public sealed partial class DistributionSession(
 
     public Distribution? Selected => Find(SelectedName);
 
+    public bool IsResponding => connection.IsResponding;
+
     public WorkspaceSnapshot Workspace => SelectedName is { } name ? settings.Current.GetWorkspace(name) : new();
 
     public async Task RefreshAsync()
     {
         if (_isRefreshing) return;
         _isRefreshing = true;
+        if (All.Count == 0) ShowRegistered();
         try
         {
             Update(await distributions.GetAllAsync(watcher.Current.IsRunning));
         }
-        catch (WslException e)
+        catch (WslException)
         {
-            notifier.Show(ErrorDescriber.Describe(e), NotificationKind.Error);
+            // The list comes from Windows, so it does not depend on WSL. The window shows when WSL does not respond.
+            ShowRegistered();
         }
         finally
         {
             _isRefreshing = false;
         }
     }
+
+    private void ShowRegistered() => Update([.. distributions.GetRegistered().Select(d => d with { IsRunning = Find(d.Name)?.IsRunning ?? false })]);
 
     private void Update(IReadOnlyList<Distribution> current)
     {
@@ -76,24 +82,28 @@ public sealed partial class DistributionSession(
 
     public bool IsRunning(string name) => watcher.Current.IsRunning && All.Any(d => d.Name == name && d.IsRunning);
 
+    public bool CanRead(string name) => IsResponding && IsRunning(name);
+
     public string? RequestSelected() =>
         SelectedName is { } name && Request(name) ? name : null;
 
     public bool Request(string name) => IsRunning(name) || dialogs.Confirm(Strings.StartTitle.With(name), Strings.StartMessage, Strings.Start);
 
+    public Task RefreshWorkspaceIfOldAsync() => workspaces.IsOld(Workspace) ? RefreshWorkspaceAsync() : Task.CompletedTask;
+
     public async Task RefreshWorkspaceAsync()
     {
-        if (_isReading || SelectedName is not { } name || !IsRunning(name)) return;
+        if (_isReading || SelectedName is not { } name || !CanRead(name)) return;
         _isReading = true;
         var isFirstReading = Workspace.ToolsReadAt is null;
-        await notifier.RunAsync(async () =>
+        await notifier.ReadAsync(async () =>
         {
             await workspaces.RefreshAsync(name);
             WorkspaceChanged?.Invoke(this, EventArgs.Empty);
             if (isFirstReading) await workspaces.RefreshToolsAsync(name);
         }, isFirstReading ? Strings.ReadingDistribution.With(name) : null);
         _isReading = false;
-        if (name != SelectedName) _ = RefreshWorkspaceAsync();
+        if (name != SelectedName) _ = RefreshWorkspaceIfOldAsync();
         WorkspaceChanged?.Invoke(this, EventArgs.Empty);
     }
 
@@ -106,11 +116,16 @@ public sealed partial class DistributionSession(
     }
 
     public Task ShutdownWslAsync(bool isConfirmed = false) => TurnOffAsync(isConfirmed || dialogs.Confirm(Strings.ShutdownTitle, DescribeShutdown(), Strings.Shutdown),
-        distributions.ShutdownAsync, Strings.ShuttingDown, Strings.ShutdownDone);
+        () => distributions.ShutdownAsync(isForced: !IsResponding), Strings.ShuttingDown, Strings.ShutdownDone);
 
-    public Task RestartWslAsync() => SelectedName is not { } name ? Task.CompletedTask : TurnOffAsync(
-        dialogs.Confirm(Strings.RestartTitle.With("WSL"), DescribeShutdown(), Strings.Restart),
-        () => distributions.RestartWslAsync(name), Strings.Restarting.With("WSL"), Strings.RestartDone.With("WSL"));
+    public Task RestartWslAsync()
+    {
+        if (SelectedName is not { } name) return Task.CompletedTask;
+        var isForced = !IsResponding;
+        return TurnOffAsync(
+            dialogs.Confirm(Strings.RestartTitle.With("WSL"), isForced ? Strings.ForceRestartMessage : DescribeShutdown(), Strings.Restart),
+            () => distributions.RestartWslAsync(name, isForced), Strings.Restarting.With("WSL"), Strings.RestartDone.With("WSL"));
+    }
 
     private string DescribeShutdown()
     {
@@ -121,7 +136,7 @@ public sealed partial class DistributionSession(
     private async Task TurnOffAsync(bool isConfirmed, Func<Task> action, string progress, string done)
     {
         if (!isConfirmed) return;
-        if (notifier.IsBusy)
+        if (notifier.IsBusy && IsResponding)
         {
             notifier.Show(Strings.OperationInProgress, NotificationKind.Error);
             return;
@@ -138,6 +153,6 @@ public sealed partial class DistributionSession(
         settings.Current.SelectedDistribution = value;
         settings.Save();
         WorkspaceChanged?.Invoke(this, EventArgs.Empty);
-        _ = RefreshWorkspaceAsync();
+        _ = RefreshWorkspaceIfOldAsync();
     }
 }
