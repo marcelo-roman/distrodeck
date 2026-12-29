@@ -20,7 +20,7 @@ The app is ready for the Microsoft Store.
 
 ### Fixed
 
-- Icons of prompts such as Oh My Zsh, Powerlevel10k and Starship show in the terminal of the app when the font of Windows Terminal has them. They were empty boxes.
+- Icons of prompts such as Oh My Zsh, Powerlevel10k and Starship show in the terminal of the app when the font of Windows Terminal has them. They were empty boxes. The separators and the lines show with any font.
 - A language chosen in Settings that is not the one of Windows now applies to the whole window. Part of it stayed in the language of Windows.
 
 ## [1.1.0] - 2026-12-29

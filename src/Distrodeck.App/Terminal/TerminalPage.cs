@@ -7,7 +7,7 @@ namespace Distrodeck.App.Terminal;
 internal static class TerminalPage
 {
     private static readonly string[] Styles = ["lib.xterm.css", "terminal.css"];
-    private static readonly string[] Scripts = ["lib.xterm.js", "lib.addon-fit.js", "lib.addon-search.js", "lib.addon-web-links.js", "terminal.js"];
+    private static readonly string[] Scripts = ["lib.xterm.js", "lib.addon-fit.js", "lib.addon-search.js", "lib.addon-web-links.js", "lib.addon-webgl.js", "terminal.js"];
 
     public static string Build() => Read("terminal.html")
         .Replace("{nonce}", RandomNumberGenerator.GetHexString(32))

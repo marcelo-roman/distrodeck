@@ -9,11 +9,12 @@ let selected = null;
 const send = (type, fields) => host.postMessage({ type, ...fields });
 const toBytes = text => Uint8Array.from(atob(text), character => character.charCodeAt(0));
 
+const toFontFamily = look => [...look.fontFace.split(',').map(name => `"${name.trim().replace(/["\\]/g, '')}"`), 'monospace'].join(', ');
+
 function toOptions(look) {
   const { purple, brightPurple, cursorColor, ...colors } = look.colors;
-  const fontFamily = [...look.fontFace.split(',').map(name => `"${name.trim().replace(/["\\]/g, '')}"`), 'monospace'].join(', ');
   return {
-    fontFamily,
+    fontFamily: toFontFamily(look),
     fontSize: look.fontPixels,
     fontWeight: look.fontWeight,
     fontWeightBold: look.boldIsThick ? Math.max(look.fontWeight, 700) : look.fontWeight,
@@ -22,17 +23,19 @@ function toOptions(look) {
     cursorBlink: look.cursorBlinks,
     scrollback: look.historyLines,
     ...(look.wordDelimiters && { wordSeparator: look.wordDelimiters }),
-    ...measureCell(look, fontFamily),
     theme: { ...colors, magenta: purple, brightMagenta: brightPurple, cursor: cursorColor, cursorAccent: colors.background, selectionForeground: pickReadable(colors.selectionBackground) },
   };
 }
 
-function measureCell(look, fontFamily) {
-  canvas.font = `${look.fontWeight} ${look.fontPixels}px ${fontFamily}`;
+// Windows Terminal rounds the size of a cell to the nearest pixel of the screen. xterm.js rounds it down.
+function sizeCell({ terminal, look, isDrawnByCard }) {
+  canvas.font = `${look.fontWeight} ${look.fontPixels}px ${toFontFamily(look)}`;
   const { width, fontBoundingBoxAscent, fontBoundingBoxDescent } = canvas.measureText('0');
-  const cellWidth = toPixels(look.cellWidth, look.fontPixels) ?? width;
-  const cellHeight = toPixels(look.cellHeight, look.fontPixels) ?? 0;
-  return { letterSpacing: Math.round(cellWidth - width), lineHeight: Math.max(1, cellHeight / (fontBoundingBoxAscent + fontBoundingBoxDescent)) };
+  const scale = window.devicePixelRatio;
+  const natural = { width: isDrawnByCard ? Math.floor(width * scale) : width * scale, height: Math.ceil((fontBoundingBoxAscent + fontBoundingBoxDescent) * scale) };
+  const wanted = { width: Math.round((toPixels(look.cellWidth, look.fontPixels) ?? width) * scale), height: Math.round((toPixels(look.cellHeight, look.fontPixels) ?? 0) * scale) };
+  terminal.options.letterSpacing = Math.round(wanted.width - natural.width);
+  terminal.options.lineHeight = Math.max(1, (wanted.height + 0.01) / natural.height);
 }
 
 function toPixels(size, fontPixels) {
@@ -64,11 +67,29 @@ function create(id) {
   terminal.attachCustomKeyEventHandler(event => event.type !== 'keydown' || !runKey(event, terminal));
   element.addEventListener('contextmenu', () => copyOrPaste(terminal));
 
-  element.addEventListener('mouseup', () => { if (view.copiesOnSelect && terminal.hasSelection()) send('copy', { text: terminal.getSelection() }); });
+  element.addEventListener('mouseup', () => { if (view.look?.copiesOnSelect && terminal.hasSelection()) send('copy', { text: terminal.getSelection() }); });
 
-  const view = { element, terminal, fit, search, isOpen: false, copiesOnSelect: false, background: '' };
+  const view = { element, terminal, fit, search, isOpen: false, isDrawnByCard: false, look: null };
   views.set(id, view);
   return view;
+}
+
+function open(view) {
+  view.terminal.open(view.element);
+  view.isOpen = true;
+  // Draws lines, blocks and the separators of prompts by itself, like Windows Terminal, because most fonts do not have them.
+  try {
+    const graphics = new WebglAddon.WebglAddon();
+    graphics.onContextLoss(() => {
+      graphics.dispose();
+      view.isDrawnByCard = false;
+      fitSelected();
+    });
+    view.terminal.loadAddon(graphics);
+    view.isDrawnByCard = true;
+  } catch {
+    // Without a graphics card, the browser draws the text.
+  }
 }
 
 function runKey(event, terminal) {
@@ -106,9 +127,14 @@ function readAll(terminal) {
   return lines.join('\n').trimEnd() + '\n';
 }
 
+function fit(view) {
+  if (view.look) sizeCell(view);
+  view.fit.fit();
+}
+
 function fitSelected() {
   const view = views.get(selected);
-  if (view?.isOpen && document.body.clientWidth > 0 && document.body.clientHeight > 0) view.fit.fit();
+  if (view?.isOpen && document.body.clientWidth > 0 && document.body.clientHeight > 0) fit(view);
 }
 
 const actions = {
@@ -116,19 +142,18 @@ const actions = {
     const view = views.get(id) ?? create(id);
     const { left, top, right, bottom } = look.padding;
     Object.assign(view.terminal.options, toOptions(look));
-    Object.assign(view, { copiesOnSelect: look.copiesOnSelect, background: look.colors.background });
+    view.look = look;
     view.element.style.inset = `${top}px ${right}px ${bottom}px ${left}px`;
     if (id !== selected) return;
-    document.body.style.background = view.background;
+    document.body.style.background = view.look?.colors.background ?? '';
     fitSelected();
   },
   select: ({ id }) => {
     selected = id;
     const view = views.get(id) ?? create(id);
     for (const other of views.values()) other.element.hidden = other !== view;
-    document.body.style.background = view.background;
-    if (!view.isOpen) view.terminal.open(view.element);
-    view.isOpen = true;
+    document.body.style.background = view.look?.colors.background ?? '';
+    if (!view.isOpen) open(view);
     fitSelected();
     view.terminal.focus();
   },
