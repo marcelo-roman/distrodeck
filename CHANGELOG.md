@@ -6,9 +6,17 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-29
+
+The app is ready for the Microsoft Store.
+
 ### Added
 
 - Package for the Microsoft Store, for x64 and ARM64. It is the same app, except that the Store updates it, it never asks for administrator rights, so it does not compact the virtual disk, and its data stays in `%USERPROFILE%\.distrodeck`. The first time it opens, it copies the data of the app from the installer, which does not change.
+
+### Fixed
+
+- A language chosen in Settings that is not the one of Windows now applies to the whole window. Part of it stayed in the language of Windows.
 
 ## [1.1.0] - 2026-12-29
 
@@ -63,6 +71,7 @@ First version.
 - Interface in English and Brazilian Portuguese, in light and dark themes. It follows Windows, or the choice in Settings.
 - Installers for x64 and ARM64, with .NET included.
 
-[Unreleased]: https://github.com/marcelo-roman/distrodeck/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/marcelo-roman/distrodeck/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/marcelo-roman/distrodeck/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/marcelo-roman/distrodeck/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/marcelo-roman/distrodeck/releases/tag/v1.0.0

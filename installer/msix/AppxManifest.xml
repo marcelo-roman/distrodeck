@@ -6,7 +6,7 @@
          xmlns:uap10="http://schemas.microsoft.com/appx/manifest/uap/windows10/10"
          xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
          IgnorableNamespaces="uap uap5 uap10 rescap">
-  <Identity Name="MarceloRoman.Distrodeck" Publisher="CN=FA76D59E-4D4A-459A-86C4-7191F93421B0" Version="1.1.0.0" ProcessorArchitecture="x64" />
+  <Identity Name="MarceloRoman.Distrodeck" Publisher="CN=FA76D59E-4D4A-459A-86C4-7191F93421B0" Version="1.2.0.0" ProcessorArchitecture="x64" />
   <Properties>
     <DisplayName>Distrodeck</DisplayName>
     <PublisherDisplayName>Marcelo Roman</PublisherDisplayName>
