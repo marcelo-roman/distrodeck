@@ -55,7 +55,15 @@ try {
 }
 finally { $lock.Dispose() }
 
+# Closing the window leaves the app in the tray. The uninstaller must end it, and not stop because of it.
+$app = Start-Process "$folder/Distrodeck.exe" -PassThru
+Wait-AnyWindow $app
+Start-Sleep 5
+Assert-Window $app
+[void]$app.CloseMainWindow()
+if ($app.WaitForExit(3000)) { throw 'The app ended with its window, so it was not in the tray' }
 Invoke-Setup "$folder/unins000.exe"
 Start-Sleep 3
+if (-not $app.HasExited) { throw 'The app is still open after uninstalling' }
 if (Test-Path "$folder/Distrodeck.exe") { throw 'The app is still there after uninstalling' }
 "Distrodeck $installed installed, opened and was removed."

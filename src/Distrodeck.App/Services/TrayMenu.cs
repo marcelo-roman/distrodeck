@@ -26,6 +26,13 @@ internal sealed class TrayMenu(
         return menu;
     }
 
+    public void Exit()
+    {
+        var warning = terminal.HasJobs ? Strings.CloseWithJobs : Strings.CloseWithOperation;
+        if ((notifier.IsBusy || terminal.HasJobs) && !dialogs.Confirm(Strings.Exit, warning, Strings.Exit)) return;
+        System.Windows.Application.Current.Shutdown();
+    }
+
     private void Fill(ToolStripItemCollection items)
     {
         items.Clear();
@@ -53,12 +60,5 @@ internal sealed class TrayMenu(
         foreach (var profile in profiles.Profiles)
             menu.DropDownItems.Add(new ToolStripMenuItem(profile.Name, null, async (_, _) => await switcher.ApplyAsync(profile)) { Checked = profiles.IsCurrent(profile) });
         return menu;
-    }
-
-    private void Exit()
-    {
-        var warning = terminal.HasJobs ? Strings.CloseWithJobs : Strings.CloseWithOperation;
-        if ((notifier.IsBusy || terminal.HasJobs) && !dialogs.Confirm(Strings.Exit, warning, Strings.Exit)) return;
-        System.Windows.Application.Current.Shutdown();
     }
 }

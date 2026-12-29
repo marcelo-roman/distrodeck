@@ -107,6 +107,15 @@ begin
   Result := WizardSilent and (ExpandConstant('{param:RELAUNCH|0}') = '1');
 end;
 
+{ Closing the window leaves the app in the tray, so the uninstaller ends it. If it stays, for instance in the middle of a backup, Inno Setup asks to close it. }
+procedure CurUninstallStepChanged(Step: TUninstallStep);
+var
+  ExitCode: Integer;
+begin
+  if (Step = usAppMutexCheck) and CheckForMutexes('Distrodeck') then
+    Exec(ExpandConstant('{app}\Distrodeck.exe'), '--exit', '', SW_SHOWNORMAL, ewWaitUntilTerminated, ExitCode);
+end;
+
 #ifdef Privacy
 var
   PrivacyPage: TWizardPage;

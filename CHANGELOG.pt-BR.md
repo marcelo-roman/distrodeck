@@ -22,6 +22,7 @@ O app está pronto para a Microsoft Store.
 
 - Os ícones de prompts como Oh My Zsh, Powerlevel10k e Starship aparecem no terminal do app quando a fonte do Windows Terminal os tem. Eram quadrados vazios. Os separadores e as linhas aparecem com qualquer fonte.
 - Um idioma escolhido em Configurações diferente do idioma do Windows agora vale para a janela inteira. Parte dela continuava no idioma do Windows.
+- Desinstalar fecha o app antes. Com a janela fechada e o app na bandeja, o desinstalador parava e não removia nada.
 
 ## [1.1.0] - 2026-12-29
 
