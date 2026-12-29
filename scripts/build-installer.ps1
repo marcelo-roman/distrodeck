@@ -17,6 +17,7 @@ Set-Location "$PSScriptRoot/.."
 $publish = "publish/$Arch"
 $uninstaller = "signing/$Arch/uninstaller"
 $toSign = "signing/$Arch/app"
+$policy = "publish/policy-$Arch"
 $setup = "dist/Distrodeck-$Version-$Arch-setup.exe"
 $zip = "dist/Distrodeck-$Version-$Arch-portable.zip"
 
@@ -27,11 +28,23 @@ function Reset-Folder([string]$Path) {
 
 function Get-OwnFiles([string]$Folder) { Get-ChildItem $Folder -Recurse -File | Where-Object { $_.Name -like 'Distrodeck*' -and $_.Extension -in '.exe', '.dll' } }
 
+# The installer shows docs/privacy.md, so it needs the text without the marks of Markdown.
+function Export-Policy {
+    Reset-Folder $policy
+    foreach ($language in @{ en = 'docs/privacy.md'; ptbr = 'docs/privacy.pt-BR.md' }.GetEnumerator()) {
+        $text = (Get-Content $language.Value | Where-Object { $_ -notmatch '^\| ---|^\*\*English\*\*|^\[English\]' }) -join "`n"
+        $text = $text -replace '\[([^\]]+)\]\((https:[^)]+)\)', '$1 ($2)' -replace '\[([^\]]+)\]\([^)]+\)', '$1'
+        $text -replace '\*\*|`' -replace '(?m)^#+ ' -replace '(?m)^\| |( \|)+$' -replace ' \| ', ' - ' -replace "\n{3,}", "`n`n" |
+            Set-Content "$policy/$($language.Key).txt" -Encoding utf8BOM
+    }
+}
+
 function Invoke-Compiler {
     $project = ([xml](Get-Content Directory.Build.props)).Project.PropertyGroup
     $compiler = "${env:ProgramFiles(x86)}/Inno Setup 6/ISCC.exe", "$env:LOCALAPPDATA/Programs/Inno Setup 6/ISCC.exe" | Where-Object { Test-Path $_ } | Select-Object -First 1
     $options = "/DAppVersion=$Version", "/DArch=$Arch", "/DPublisher=$($project.Authors)", "/DRepository=$($project.RepositoryUrl)", "/DSource=$((Resolve-Path $publish).Path)", "/O$((Resolve-Path dist).Path)"
     if ($Signed) { $options += "/DSignedUninstallerDir=$((Resolve-Path $uninstaller).Path)" }
+    if ($env:StatisticsKey) { Export-Policy; $options += "/DPrivacy=$((Resolve-Path $policy).Path)" }
     & $compiler /Qp @options installer/distrodeck.iss
 }
 

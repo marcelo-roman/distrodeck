@@ -8,6 +8,9 @@
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <!-- Releases take the version from the tag. -->
     <Version>1.1.0</Version>
+    <!-- The signing service checks that every file has the name of the product and exactly the version of the release. -->
+    <Product>Distrodeck</Product>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <NeutralLanguage>en</NeutralLanguage>
     <Authors>Marcelo Roman</Authors>
     <Copyright>Copyright (c) 2026 Marcelo Roman</Copyright>

@@ -6,7 +6,7 @@ O Distrodeck não tem conta nem anúncios. O que ele sabe sobre o seu computador
 
 ## Estatísticas de uso
 
-Elas ficam **desligadas até você dizer sim**. O app pergunta uma vez, no Início, e funciona igual com qualquer resposta. Mude de ideia quando quiser em **Configurações > Histórico e dados > Estatísticas anônimas de uso**: ao desligar, o que esperava para ser enviado também é descartado.
+Elas ficam **desligadas até você dizer sim**. O instalador pergunta, ou o app pergunta uma vez no Início, e tudo funciona igual com qualquer resposta. Mude de ideia quando quiser em **Configurações > Histórico e dados > Estatísticas anônimas de uso**: ao desligar, o que esperava para ser enviado também é descartado.
 
 Elas respondem a três perguntas: quantas pessoas abrem o app, quais recursos vale a pena melhorar e quais erros acontecem por aí.
 
@@ -28,7 +28,7 @@ Nomes de distribuições, projetos, containers, usuários ou computadores; pasta
 
 ### Para onde vai
 
-Para o [Aptabase](https://aptabase.com), um serviço de código aberto feito para estatísticas com privacidade, em servidores na União Europeia. Ele descobre o país e a região pelo endereço da conexão e não guarda o endereço. Veja a [política de privacidade](https://aptabase.com/legal/privacy) dele.
+Para o [Aptabase](https://aptabase.com), um serviço de código aberto feito para estatísticas com privacidade, em servidores na União Europeia. Ele descobre o país e a região pelo endereço da conexão e não guarda o endereço. Para contar quantas pessoas usaram o app em um dia, transforma o endereço em um código, com um segredo que muda todo dia e depois é apagado: a partir daí, o código não pode ser ligado a você nem a outro dia. Os eventos são guardados por até 5 anos e, como ninguém sabe de quem são, não podem ser apagados um a um. Veja a [política de privacidade](https://aptabase.com/legal/privacy) dele.
 
 O código está em [StatisticsRecorder.cs](../src/Distrodeck.Application/Statistics/StatisticsRecorder.cs) e [AptabaseSender.cs](../src/Distrodeck.Infrastructure/Statistics/AptabaseSender.cs). Um teste falha se um evento faltar nesta página. O app que você compila do código-fonte não tem chave, então não pergunta nem envia nada.
 

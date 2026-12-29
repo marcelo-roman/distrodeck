@@ -47,12 +47,18 @@ Requer Windows 11 e WSL 2. Os comandos rodam no terminal do app, ou no que você
 Baixe o instalador na [versão mais recente](https://github.com/marcelo-roman/distrodeck/releases/latest): `x64` para a maioria dos computadores, `arm64` para Windows em ARM.
 Não exige permissão de administrador.
 
-Os instaladores ainda não são assinados: o Windows pode mostrar um aviso do SmartScreen. Veja a [política de assinatura de código](docs/code-signing.pt-BR.md). Os hashes estão em `SHA256SUMS.txt`.
+Os instaladores ainda não são assinados: o Windows pode mostrar um aviso do SmartScreen. Os hashes estão em `SHA256SUMS.txt`.
 
 Opcionais:
 
 - [VS Code](https://code.visualstudio.com/), VS Code Insiders, Cursor, Windsurf, VSCodium ou Zed, para abrir repositórios
 - [PowerShell 7](https://learn.microsoft.com/pt-br/powershell/scripting/install/installing-powershell-on-windows), para comandos do Windows. Sem ele, rodam no Windows PowerShell.
+
+## Política de assinatura de código
+
+O projeto está pedindo a assinatura de código gratuita oferecida pela [SignPath.io](https://about.signpath.io), com certificado da [SignPath Foundation](https://signpath.org). Até ela ser concedida, as versões não são assinadas.
+
+O que é assinado, como, e quem aprova: [política de assinatura de código](docs/code-signing.pt-BR.md).
 
 ## Privacidade
 

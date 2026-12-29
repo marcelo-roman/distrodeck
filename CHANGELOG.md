@@ -17,7 +17,7 @@ The app no longer stops when WSL does, and the Usage page is new.
 - Usage: actions to end a program, open its folder or a terminal there, copy its command, read the logs of a container and stop it.
 - Tables: drag a column to move it, or use its menu or Ctrl with the arrows. The order, the sorting and the number of rows are kept.
 - Repositories: languages shown as icons, found from the files in Git.
-- Anonymous usage statistics, off until you say yes. See [everything that is sent](docs/privacy.md).
+- Anonymous usage statistics, off until you say yes. The installer shows the privacy policy and asks. See [everything that is sent](docs/privacy.md).
 
 ### Changed
 

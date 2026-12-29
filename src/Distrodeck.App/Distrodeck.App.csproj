@@ -4,7 +4,6 @@
     <TargetFramework>net10.0-windows</TargetFramework>
     <!-- The product name. Shortcuts and saved settings depend on it. -->
     <AssemblyName>Distrodeck</AssemblyName>
-    <Product>Distrodeck</Product>
     <AssemblyTitle>Distrodeck</AssemblyTitle>
     <ApplicationIcon>app.ico</ApplicationIcon>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>

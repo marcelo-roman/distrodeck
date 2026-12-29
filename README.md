@@ -47,12 +47,18 @@ Requires Windows 11 and WSL 2. Commands run in the terminal of the app, or in th
 Download the installer from the [latest release](https://github.com/marcelo-roman/distrodeck/releases/latest): `x64` for most computers, `arm64` for Windows on ARM.
 It needs no administrator rights.
 
-The installers are not signed yet: Windows may show a SmartScreen warning. See the [code signing policy](docs/code-signing.md). Hashes are in `SHA256SUMS.txt`.
+The installers are not signed yet: Windows may show a SmartScreen warning. Hashes are in `SHA256SUMS.txt`.
 
 Optional:
 
 - [VS Code](https://code.visualstudio.com/), VS Code Insiders, Cursor, Windsurf, VSCodium or Zed, to open repositories
 - [PowerShell 7](https://learn.microsoft.com/powershell/scripting/install/installing-powershell-on-windows), for Windows commands. Without it, they run in Windows PowerShell.
+
+## Code signing policy
+
+The project is applying for free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org). Until it is granted, the releases are not signed.
+
+What is signed, how, and who approves it: [code signing policy](docs/code-signing.md).
 
 ## Privacy
 

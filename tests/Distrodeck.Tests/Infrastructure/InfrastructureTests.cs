@@ -108,6 +108,21 @@ public sealed class InfrastructureTests : IDisposable
         Assert.Equal("b", new JsonSettingsStore(_home).Current.GetWorkspace("Ubuntu").Projects.Single().Name);
     }
 
+    [Theory]
+    [InlineData("yes", true)]
+    [InlineData("no", false)]
+    public void The_answer_given_in_the_installer_goes_to_the_settings_once(string answer, bool isShared)
+    {
+        var file = $"{_home}/statistics-answer";
+        File.WriteAllText(file, answer);
+        Assert.Equal(isShared, new JsonSettingsStore(_home).Current.SharesStatistics);
+        Assert.False(File.Exists(file));
+
+        // The installer looks for this text to know that there is already an answer.
+        Assert.Contains($"\"sharesStatistics\": {(isShared ? "true" : "false")}", File.ReadAllText($"{_home}/settings.json"));
+        Assert.Equal(isShared, new JsonSettingsStore(_home).Current.SharesStatistics);
+    }
+
     [Fact]
     public void Broken_settings_are_kept_aside()
     {

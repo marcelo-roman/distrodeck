@@ -35,15 +35,18 @@ O workflow assina o app, o desinstalador e o instalador quando o repositório te
 
 Para ligar:
 
-1. [Inscreva o projeto](https://signpath.org/apply) na SignPath Foundation, gratuita para código aberto. É preciso ter autenticação em dois fatores no GitHub e na SignPath.
+1. [Inscreva o projeto](https://signpath.org/apply) na SignPath Foundation, gratuita para código aberto. Ela pede autenticação em dois fatores no GitHub e na SignPath, e alguma reputação pública: um projeto novo pode ser recusado, e pode tentar de novo depois. Os [termos](https://signpath.org/terms) são cumpridos pela política de assinatura no README, pelo link para ela em cada release e pela página de privacidade do instalador. Mantenha os três.
 2. Na SignPath, crie o projeto `distrodeck`, a política de assinatura `release-signing` e as configurações de artefato `app` e `setup`, a partir dos arquivos em [`installer/signpath`](../installer/signpath). Ligue o projeto ao GitHub como sistema de build confiável.
 3. No repositório, crie a variável `SIGNPATH_ORGANIZATION_ID` e o segredo `SIGNPATH_API_TOKEN`.
+4. Atualize o texto sobre assinatura no README e na política.
+
+A SignPath recusa um arquivo cujo nome de produto não seja *Distrodeck* ou cuja versão de produto não seja a da release. Os pré-lançamentos não são assinados.
 
 A release passa a esperar duas aprovações na SignPath: a do app e a do instalador. O job falha se algum arquivo ficar sem assinatura válida. Um certificado novo ainda precisa ganhar reputação, então o SmartScreen pode avisar nos primeiros downloads assinados.
 
 ## Estatísticas
 
-A variável `STATISTICS_KEY` do repositório tem a chave do app no [Aptabase](https://aptabase.com). Sem ela, o app não pergunta nem envia nada. O que pode ser enviado está em [Privacidade](privacy.pt-BR.md).
+A variável `STATISTICS_KEY` do repositório tem a chave do app no [Aptabase](https://aptabase.com). Sem ela, nem o instalador nem o app perguntam, e nada é enviado. A chave não é segredo: ela está dentro do app que todo mundo baixa. O que pode ser enviado está em [Privacidade](privacy.pt-BR.md).
 
 `scripts/downloads.sh` mostra quantas vezes cada arquivo foi baixado.
 

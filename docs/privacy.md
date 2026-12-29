@@ -6,7 +6,7 @@ Distrodeck has no account and no ads. What it knows about your computer stays on
 
 ## Usage statistics
 
-They are **off until you say yes**. The app asks once, on the Home page, and works the same whatever you answer. Change your mind at any time in **Settings > History and data > Anonymous usage statistics**: turning it off also discards what was waiting to be sent.
+They are **off until you say yes**. The installer asks, or the app asks once on the Home page, and everything works the same whatever you answer. Change your mind at any time in **Settings > History and data > Anonymous usage statistics**: turning it off also discards what was waiting to be sent.
 
 They answer three questions: how many people open the app, which features are worth improving, and which errors happen out there.
 
@@ -28,7 +28,7 @@ Names of distributions, projects, containers, users or computers; folders and fi
 
 ### Where it goes
 
-To [Aptabase](https://aptabase.com), an open source service made for private statistics, on servers in the European Union. It works out the country and the region from the address of the connection and does not keep the address. See its [privacy policy](https://aptabase.com/legal/privacy).
+To [Aptabase](https://aptabase.com), an open source service made for private statistics, on servers in the European Union. It works out the country and the region from the address of the connection and does not keep the address. To count how many people used the app in a day, it turns the address into a code with a secret that changes every day and is then deleted: after that, the code cannot be linked to you, nor to any other day. The events are kept for up to 5 years and, as nobody can tell whose they are, they cannot be deleted one by one. See its [privacy policy](https://aptabase.com/legal/privacy).
 
 The code is in [StatisticsRecorder.cs](../src/Distrodeck.Application/Statistics/StatisticsRecorder.cs) and [AptabaseSender.cs](../src/Distrodeck.Infrastructure/Statistics/AptabaseSender.cs). A test fails if an event is missing from this page. The app that you build from the source code has no key, so it neither asks nor sends anything.
 

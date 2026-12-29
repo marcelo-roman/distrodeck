@@ -17,7 +17,7 @@ O app não para mais quando o WSL para, e a página Consumo é nova.
 - Consumo: ações para encerrar um programa, abrir a pasta dele ou um terminal nela, copiar o comando, ler os logs de um container e pará-lo.
 - Tabelas: arraste uma coluna para mudá-la de lugar, ou use o menu dela ou Ctrl com as setas. A ordem, a ordenação e o número de linhas ficam guardados.
 - Repositórios: linguagens mostradas como ícones, descobertas pelos arquivos no Git.
-- Estatísticas anônimas de uso, desligadas até você dizer sim. Veja [tudo o que é enviado](docs/privacy.pt-BR.md).
+- Estatísticas anônimas de uso, desligadas até você dizer sim. O instalador mostra a política de privacidade e pergunta. Veja [tudo o que é enviado](docs/privacy.pt-BR.md).
 
 ### Alterado
 
