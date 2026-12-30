@@ -70,7 +70,7 @@ No password is kept: GitHub signs a token for the job, and Microsoft Entra accep
    | Subject identifier | `repo:marcelo-roman@195764956/distrodeck@1515758392:environment:microsoft-store` |
    | Audience | `api://AzureADTokenExchange` |
 
-4. In Partner Center, under **User management > Microsoft Entra applications**, add the application with the **Manager** role. The seller ID is in **Account settings > Identifiers**.
+4. In Partner Center, under **User management > Microsoft Entra applications**, add the application with the **Manager** role. The seller ID is in **Account settings > Legal info**.
 5. Run `./scripts/setup-repository.sh`, which creates the environment, and save the three identifiers:
 
    ```bash
