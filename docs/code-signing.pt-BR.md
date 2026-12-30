@@ -2,9 +2,9 @@
 
 [English](code-signing.md) · **Português**
 
-**Estado atual:** os instaladores ainda não são assinados. O [workflow de release](../.github/workflows/release.yml) passa a assiná-los assim que o projeto tiver um certificado.
+**Estado atual:** o pacote da [Microsoft Store](https://apps.microsoft.com/detail/9N5KKPGDDBL4) é assinado pela Microsoft. Os instaladores não são assinados. O projeto se inscreveu na SignPath Foundation, que pediu um mais conhecido, e vai se inscrever de novo. O [workflow de release](../.github/workflows/release.yml) passa a assinar os instaladores assim que houver um certificado.
 
-Releases assinadas: assinatura gratuita fornecida pela [SignPath.io](https://about.signpath.io), certificado da [SignPath Foundation](https://signpath.org). O Windows mostra *SignPath Foundation* como fornecedor.
+Com um certificado, os instaladores têm assinatura gratuita fornecida pela [SignPath.io](https://about.signpath.io), certificado da [SignPath Foundation](https://signpath.org). O Windows mostra *SignPath Foundation* como fornecedor.
 
 ## O que é assinado
 

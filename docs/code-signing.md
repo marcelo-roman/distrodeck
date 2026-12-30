@@ -2,9 +2,9 @@
 
 **English** · [Português](code-signing.pt-BR.md)
 
-**Current state:** the installers are not signed yet. The [release workflow](../.github/workflows/release.yml) signs them as soon as the project has a certificate.
+**Current state:** the package of the [Microsoft Store](https://apps.microsoft.com/detail/9N5KKPGDDBL4) is signed by Microsoft. The installers are not signed. The project applied to SignPath Foundation, which asked for one that is better known, and will apply again. The [release workflow](../.github/workflows/release.yml) signs the installers as soon as there is a certificate.
 
-Signed releases: free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org). Windows shows *SignPath Foundation* as the publisher.
+With a certificate, the installers have free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org). Windows shows *SignPath Foundation* as the publisher.
 
 ## What is signed
 
