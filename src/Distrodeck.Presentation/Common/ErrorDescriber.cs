@@ -19,12 +19,22 @@ public static class ErrorDescriber
         DiskInUseException => Strings.ErrorDiskInUse,
         ProgramNotFoundException e => Strings.ErrorProgramNotFound.With(e.Program),
         DamagedBackupException => Strings.ErrorDamagedBackup,
+        SessionStepException e => Describe(e),
+        SessionNotClosedException e => Strings.SessionNotClosed.With(string.Join(", ", e.Running), Describe(e.Cause)),
+        CommandFailedException e => Strings.ErrorCommandFailed.With(e.ExitCode),
+        DistributionStoppedException e => Strings.ErrorDistributionStopped.With(e.Distribution),
         SnapshotException e => Describe(e.Failure),
         InvalidTemplateException => Strings.ErrorTemplate,
         HttpRequestException => Strings.ErrorDownload,
         InvalidDataException => Strings.ErrorDamagedDownload,
         _ => Strings.ErrorGeneric.With(error.Message),
     };
+
+    private static string Describe(SessionStepException error)
+    {
+        var text = error.Step is null ? Describe(error.Cause) : Strings.SessionStepFailed.With(error.Step, Describe(error.Cause));
+        return error.Running.Count == 0 ? text : $"{text}\n{Strings.RunningNow.With(string.Join(", ", error.Running))}";
+    }
 
     private static string Describe(SnapshotFailure failure) => failure switch
     {

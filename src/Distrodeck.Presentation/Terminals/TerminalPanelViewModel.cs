@@ -58,7 +58,7 @@ public sealed partial class TerminalPanelViewModel(
 
     public TerminalSession Run(string title, string distribution, IReadOnlyList<TerminalStep> steps, bool isJob = false)
     {
-        var tab = new TerminalSession(host, title, [.. steps.Select(s => commands.BuildCommandLine(s, distribution))]) { Distribution = distribution, IsShell = steps is [{ Text: "" }], IsJob = isJob };
+        var tab = new TerminalSession(host, title, [.. steps.Select(s => commands.BuildCommandLine(s, distribution))]) { Distribution = distribution, Steps = steps, IsShell = steps is [{ Text: "" }], IsJob = isJob };
         ForgetOldTabs();
         Sessions.Add(tab);
         (Selected, IsOpen) = (tab, true);

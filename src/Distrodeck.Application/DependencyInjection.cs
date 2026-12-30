@@ -3,6 +3,7 @@ using Distrodeck.Application.Audit;
 using Distrodeck.Application.Backups;
 using Distrodeck.Application.Commands;
 using Distrodeck.Application.Distributions;
+using Distrodeck.Application.Sessions;
 using Distrodeck.Application.Snapshots;
 using Distrodeck.Application.Statistics;
 using Distrodeck.Application.Tools;
@@ -33,6 +34,8 @@ public static class DependencyInjection
         .AddSingleton<BackupService>()
         .AddSingleton<TemplateService>()
         .AddSingleton<SnapshotService>()
+        .AddSingleton<SessionRecords>()
+        .AddSingleton<WorkSessionService>()
         .AddBackgroundJob<StatisticsRecorder>()
         .AddBackgroundJob<UpdateChecker>();
 

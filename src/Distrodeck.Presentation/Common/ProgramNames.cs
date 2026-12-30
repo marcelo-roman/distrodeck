@@ -1,4 +1,5 @@
 using Distrodeck.Application.Desktop;
+using Distrodeck.Domain.Workspaces;
 using Distrodeck.Presentation.Resources;
 
 namespace Distrodeck.Presentation.Common;
@@ -19,5 +20,13 @@ public static class ProgramNames
         EditorApp.VisualStudioCodeInsiders => "VS Code Insiders",
         EditorApp.VsCodium => "VSCodium",
         _ => $"{editor}",
+    };
+
+    // Docker goes without a name.
+    public static string? Describe(ContainerEngine engine) => engine switch
+    {
+        ContainerEngine.Docker => null,
+        ContainerEngine.Wsl => "WSL",
+        _ => $"{engine}",
     };
 }

@@ -1,4 +1,5 @@
 using Distrodeck.Application;
+using Distrodeck.Application.Sessions;
 using Distrodeck.Presentation.About;
 using Distrodeck.Presentation.Activity;
 using Distrodeck.Presentation.Audit;
@@ -8,6 +9,7 @@ using Distrodeck.Presentation.Distributions;
 using Distrodeck.Presentation.Home;
 using Distrodeck.Presentation.Maintenance;
 using Distrodeck.Presentation.Notifications;
+using Distrodeck.Presentation.Sessions;
 using Distrodeck.Presentation.Settings;
 using Distrodeck.Presentation.Shell;
 using Distrodeck.Presentation.Snapshots;
@@ -38,6 +40,9 @@ public static class DependencyInjection
         .AddSingleton<DistributionSession>()
         .AddSingleton<TerminalPanelViewModel>()
         .AddSingleton<CommandRunner>()
+        .AddSingleton<ISessionTerminal, SessionTerminal>()
+        .AddSingleton<SessionForm>()
+        .AddSingleton<SessionActions>()
         .AddSingleton<ToolJobs>()
         .AddSingleton<ToolInstaller>()
         .AddSingleton<AppUpdate>()

@@ -59,6 +59,8 @@
   <data name="AuditPackagesUpdated" xml:space="preserve"><value>Update packages: {0}</value></data>
   <data name="AuditProcessEnded" xml:space="preserve"><value>End {0}</value></data>
   <data name="AuditRepaired" xml:space="preserve"><value>Fix {0}</value></data>
+  <data name="AuditSessionClosed" xml:space="preserve"><value>Close the session of {0}</value></data>
+  <data name="AuditSessionOpened" xml:space="preserve"><value>Open the session of {0}</value></data>
   <data name="AuditSubtitle" xml:space="preserve"><value>Last {0} days, only on this computer</value></data>
   <data name="AuditTemplateApplied" xml:space="preserve"><value>Apply template to {0}</value></data>
   <data name="AuditToolInstalled" xml:space="preserve"><value>Install {0}</value></data>
@@ -131,9 +133,12 @@
   <data name="Cloning" xml:space="preserve"><value>Cloning {0}…</value></data>
   <data name="Close" xml:space="preserve"><value>Close</value></data>
   <data name="ClosePanel" xml:space="preserve"><value>Close panel</value></data>
+  <data name="CloseSession" xml:space="preserve"><value>Close session</value></data>
   <data name="CloseTab" xml:space="preserve"><value>Close tab</value></data>
   <data name="CloseWithJobs" xml:space="preserve"><value>An installation is running in the terminal.</value></data>
   <data name="CloseWithOperation" xml:space="preserve"><value>An operation is in progress.</value></data>
+  <data name="ClosingSession" xml:space="preserve"><value>Closing the session…</value></data>
+  <data name="ClosingSessionOf" xml:space="preserve"><value>Closing the session of {0}…</value></data>
   <data name="Command" xml:space="preserve"><value>Command</value></data>
   <data name="CommandRequired" xml:space="preserve"><value>Enter the command.</value></data>
   <data name="Commands" xml:space="preserve"><value>Commands</value></data>
@@ -143,6 +148,7 @@
   <data name="CompactNothing" xml:space="preserve"><value>Nothing to free up.</value></data>
   <data name="CompactTitle" xml:space="preserve"><value>Compact the virtual disk?</value></data>
   <data name="Compacting" xml:space="preserve"><value>Compacting {0}…</value></data>
+  <data name="ConfigureSession" xml:space="preserve"><value>Set up session…</value></data>
   <data name="ConfigureSnapshots" xml:space="preserve"><value>Set up copies</value></data>
   <data name="ConfigureWithEllipsis" xml:space="preserve"><value>Set up…</value></data>
   <data name="Connecting" xml:space="preserve"><value>Connecting to {0}…</value></data>
@@ -220,10 +226,12 @@
   <data name="EndProjectProcesses" xml:space="preserve"><value>End its processes</value></data>
   <data name="EndingProcess" xml:space="preserve"><value>Ending {0}…</value></data>
   <data name="Error" xml:space="preserve"><value>Error</value></data>
+  <data name="ErrorCommandFailed" xml:space="preserve"><value>Ended with code {0}. See the terminal.</value></data>
   <data name="ErrorDamagedBackup" xml:space="preserve"><value>Damaged backup deleted. Earlier ones were kept.</value></data>
   <data name="ErrorDamagedDownload" xml:space="preserve"><value>The downloaded file is not the published one, so it was deleted.</value></data>
   <data name="ErrorDetails" xml:space="preserve"><value>Error details</value></data>
   <data name="ErrorDiskInUse" xml:space="preserve"><value>Virtual disk in use. Try again.</value></data>
+  <data name="ErrorDistributionStopped" xml:space="preserve"><value>{0} is stopped, and Distrodeck does not start it to close a session. Start it and close the session again.</value></data>
   <data name="ErrorDownload" xml:space="preserve"><value>Download failed. Check your connection.</value></data>
   <data name="ErrorGeneric" xml:space="preserve"><value>Failed: {0}</value></data>
   <data name="ErrorHelp" xml:space="preserve"><value>Report it at {0}</value></data>
@@ -301,6 +309,7 @@
   <data name="Importing" xml:space="preserve"><value>Importing {0}…</value></data>
   <data name="InProgress" xml:space="preserve"><value>In progress</value></data>
   <data name="InUse" xml:space="preserve"><value>In use</value></data>
+  <data name="InYourTerminal" xml:space="preserve"><value>{0} (in your terminal)</value></data>
   <data name="Install" xml:space="preserve"><value>Install</value></data>
   <data name="InstallTitle" xml:space="preserve"><value>Install {0}</value></data>
   <data name="Installed" xml:space="preserve"><value>Installed</value></data>
@@ -411,12 +420,15 @@
   <data name="OpenInEditor" xml:space="preserve"><value>Open in {0}</value></data>
   <data name="OpenInExplorer" xml:space="preserve"><value>Open in Explorer</value></data>
   <data name="OpenPanel" xml:space="preserve"><value>Open Distrodeck</value></data>
+  <data name="OpenSession" xml:space="preserve"><value>Open session</value></data>
   <data name="OpenSite" xml:space="preserve"><value>Open website</value></data>
   <data name="OpenTerminal" xml:space="preserve"><value>Open terminal</value></data>
   <data name="OpenTerminalHere" xml:space="preserve"><value>Open terminal here</value></data>
   <data name="OpenWindowsSettings" xml:space="preserve"><value>Open Windows Settings</value></data>
   <data name="OpenedInTerminal" xml:space="preserve"><value>{0}: opened in Terminal.</value></data>
   <data name="OpeningEditor" xml:space="preserve"><value>Opening {0}…</value></data>
+  <data name="OpeningSession" xml:space="preserve"><value>Opening the session…</value></data>
+  <data name="OpeningSessionOf" xml:space="preserve"><value>Opening the session of {0}…</value></data>
   <data name="OpeningTerminal" xml:space="preserve"><value>Opening the terminal…</value></data>
   <data name="OperationInProgress" xml:space="preserve"><value>Another operation is in progress.</value></data>
   <data name="OptionsApplied" xml:space="preserve"><value>Options saved.</value></data>
@@ -471,6 +483,9 @@
   <data name="ReclaimNever" xml:space="preserve"><value>Do not return</value></data>
   <data name="Remove" xml:space="preserve"><value>Remove</value></data>
   <data name="RemoveFromHome" xml:space="preserve"><value>Remove from Home</value></data>
+  <data name="RemoveSession" xml:space="preserve"><value>Remove session…</value></data>
+  <data name="RemoveSessionMessage" xml:space="preserve"><value>Only the setup is deleted. What is running goes on.</value></data>
+  <data name="RemoveSessionTitle" xml:space="preserve"><value>Remove the session of {0}?</value></data>
   <data name="RemoveTitle" xml:space="preserve"><value>Remove {0}</value></data>
   <data name="RemoveToolMessage" xml:space="preserve"><value>Removes {1} from {0}. Its settings and data stay.</value></data>
   <data name="RemoveToolTitle" xml:space="preserve"><value>Remove {0}?</value></data>
@@ -481,6 +496,7 @@
   <data name="RepairTitle" xml:space="preserve"><value>Fix: {0}?</value></data>
   <data name="Repairing" xml:space="preserve"><value>Fixing…</value></data>
   <data name="Repository" xml:space="preserve"><value>Repository</value></data>
+  <data name="RepositoryNotFound" xml:space="preserve"><value>not found</value></data>
   <data name="Restart" xml:space="preserve"><value>Restart</value></data>
   <data name="RestartAppMessage" xml:space="preserve"><value>The new language applies after the restart.</value></data>
   <data name="RestartAppTitle" xml:space="preserve"><value>Restart Distrodeck now?</value></data>
@@ -546,6 +562,23 @@
   <data name="SectionNotifications" xml:space="preserve"><value>Notifications</value></data>
   <data name="SectionPrograms" xml:space="preserve"><value>Programs</value></data>
   <data name="SectionTerminal" xml:space="preserve"><value>Terminal in the window</value></data>
+  <data name="SessionClosed" xml:space="preserve"><value>Session of {0} closed.</value></data>
+  <data name="SessionCommands" xml:space="preserve"><value>Commands, one per line</value></data>
+  <data name="SessionEmpty" xml:space="preserve"><value>Choose a container, a command or the editor.</value></data>
+  <data name="SessionIsIncomplete" xml:space="preserve"><value>Session incomplete</value></data>
+  <data name="SessionIsOpen" xml:space="preserve"><value>Session open</value></data>
+  <data name="SessionKeptCommands" xml:space="preserve"><value>If still running, stop in your terminal: {0}.</value></data>
+  <data name="SessionLeftInUse" xml:space="preserve"><value>Still running, because another session uses them: {0}. The last one to close stops them.</value></data>
+  <data name="SessionLeftNotKnown" xml:space="preserve"><value>Still running, because it is not known if this session started them: {0}.</value></data>
+  <data name="SessionLeftStartedAgain" xml:space="preserve"><value>Still running, because they were started again: {0}.</value></data>
+  <data name="SessionMessage" xml:space="preserve"><value>Open starts the containers, then the commands, then the editor. Close stops the containers and commands that the session started. A container that a session started and other open ones use is stopped by the last one to close. Containers that a command creates, such as docker compose up -d, are only stopped if they are also turned on here. The editor stays open.</value></data>
+  <data name="SessionNotClosed" xml:space="preserve"><value>Not stopped: {0}. {1}</value></data>
+  <data name="SessionOpened" xml:space="preserve"><value>Session of {0} open.</value></data>
+  <data name="SessionOutsideMessage" xml:space="preserve"><value>The commands open in your terminal, where Close cannot stop them.</value></data>
+  <data name="SessionReceived" xml:space="preserve"><value>Closing it also stops: {0}</value></data>
+  <data name="SessionStarted" xml:space="preserve"><value>Started: {0}</value></data>
+  <data name="SessionStepFailed" xml:space="preserve"><value>Failed step: {0}. {1}</value></data>
+  <data name="SessionTitle" xml:space="preserve"><value>Session of {0}</value></data>
   <data name="Settings" xml:space="preserve"><value>Settings</value></data>
   <data name="Shortcuts" xml:space="preserve"><value>Shortcuts</value></data>
   <data name="ShowEachProcess" xml:space="preserve"><value>Show each process</value></data>

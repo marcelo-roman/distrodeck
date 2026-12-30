@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 using CommunityToolkit.Mvvm.ComponentModel;
+using Distrodeck.Application.Commands;
 using Distrodeck.Application.Terminals;
 using Distrodeck.Domain.Audit;
 using Distrodeck.Presentation.Common;
@@ -29,6 +30,7 @@ public sealed partial class TerminalSession : ObservableObject, IDisposable
     public string Id { get; } = Guid.NewGuid().ToString("N");
     public string Title { get; }
     public string Distribution { get; init; } = "";
+    public IReadOnlyList<TerminalStep> Steps { get; init; } = [];
 
     public bool IsShell { get; init; }
 

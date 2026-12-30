@@ -7,7 +7,7 @@ public enum AuditAction
     DistributionExported, DistributionMoved, DistributionDeleted, DefaultDistributionChanged, DiskGrown, DiskCompacted,
     BackupMade, BackupDeleted, FilesCopied, FilesRestored,
     ToolInstalled, ToolUpdated, ToolRemoved, PackagesUpdated, TemplateApplied,
-    CommandRun, ContainerStarted, ContainerStopped, ProcessEnded, Cleaned, Repaired, AliasSaved, AliasDeleted,
+    CommandRun, SessionOpened, SessionClosed, ContainerStarted, ContainerStopped, ProcessEnded, Cleaned, Repaired, AliasSaved, AliasDeleted,
     AppUpdated, HistoryCleared,
 }
 

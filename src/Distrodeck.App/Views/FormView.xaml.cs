@@ -62,7 +62,7 @@ public partial class FormView : UserControl
 
     private static StackPanel CreateCell(string label, Control input, Func<string?>? browse)
     {
-        (input.MinHeight, input.FontSize, input.VerticalContentAlignment) = (InputHeight, InputFontSize, VerticalAlignment.Center);
+        (input.MinHeight, input.FontSize, input.VerticalContentAlignment) = (InputHeight, InputFontSize, input is TextBox { AcceptsReturn: true } ? VerticalAlignment.Top : VerticalAlignment.Center);
         var text = new TextBlock { Text = label, FontSize = LabelFontSize, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap };
         return new()
         {
@@ -99,12 +99,24 @@ public partial class FormView : UserControl
     {
         if (field.IsSwitch) return CreateSwitch(FormField.ReadSwitch(field.Value));
         if (field.IsSecret) return new PasswordBox { Password = field.Value };
+        if (field.IsMultiline) return CreateLines(field.Value);
         if (field.Choices is null) return new TextBox { Text = field.Value, IsReadOnly = field.Browse is not null };
         List<FormChoice> choices = [.. field.Choices.Select((text, index) => new FormChoice(text, field.Logos?[index]))];
         var list = new ComboBox { ItemsSource = choices, SelectedItem = choices.Find(c => c.Text == field.Value), HorizontalAlignment = HorizontalAlignment.Stretch };
         list.SetResourceReference(ItemsControl.ItemTemplateProperty, "ChoiceTemplate");
         return list;
     }
+
+    // Enter writes a new line. Tab leaves the field.
+    private static TextBox CreateLines(string text) => new()
+    {
+        Text = text,
+        AcceptsReturn = true,
+        MinLines = 3,
+        MaxLines = 8,
+        VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+        HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
+    };
 
     private void UseGallery(FrameworkElement cell, ComboBox list, string label)
     {

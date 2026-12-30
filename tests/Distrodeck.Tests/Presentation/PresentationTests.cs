@@ -739,6 +739,7 @@ public sealed class PresentationTests
         public int Asked { get; private set; }
         public Task<IReadOnlyList<Container>> GetContainersAsync(string distribution) { Asked++; throw new Application.Errors.WslException("down"); }
         public Task<IReadOnlyList<Container>> GetWslContainersAsync() { Asked++; return Task.FromResult<IReadOnlyList<Container>>([new("web", "running", "Up", "nginx", ContainerEngine.Wsl)]); }
+        public Task<string?> FindStartAsync(string distribution, ContainerEngine engine, string container) => Task.FromResult<string?>(null);
         public Task StartAsync(string distribution, ContainerEngine engine, string container) => Task.CompletedTask;
         public Task StopAsync(string distribution, ContainerEngine engine, string container) => Task.CompletedTask;
     }
@@ -792,7 +793,8 @@ public sealed class PresentationTests
     internal sealed class FakeDesktop : IDesktop
     {
         public void OpenTerminal(string distribution, string? directory = null, string? title = null) { }
-        public void OpenEditor(string distribution, string directory) { }
+        public Action<string> OnEditor { get; set; } = _ => { };
+        public void OpenEditor(string distribution, string directory) => OnEditor(directory);
         public void OpenFolder(string distribution, string directory) { }
         public void EditVmConfiguration() { }
         public void OpenDataFolder() { }
