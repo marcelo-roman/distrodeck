@@ -2,13 +2,16 @@
 #
 # The Store signs the package, so it leaves here unsigned. Windows only installs an unsigned package from its folder, with Developer Mode on:
 #   Add-AppxPackage -Register publish/msix/x64/AppxManifest.xml
-param([ValidateSet('x64', 'arm64')][string[]]$Arch = @('x64', 'arm64'))
+param(
+    [string]$Version, # the one of Directory.Build.props, when empty
+    [ValidateSet('x64', 'arm64')][string[]]$Arch = @('x64', 'arm64')
+)
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
 $env:WINAPP_CLI_TELEMETRY_OPTOUT = '1'
 Set-Location "$PSScriptRoot/.."
 
-$version = ([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.Version | Select-Object -First 1
+if (!$Version) { $Version = ([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.Version | Select-Object -First 1 }
 $source = 'installer/msix'
 
 function Reset-Folder([string]$Path) {
@@ -20,7 +23,7 @@ function Export-Manifest([string]$Architecture, [string]$Folder) {
     $manifest = [xml]::new()
     $manifest.PreserveWhitespace = $true
     $manifest.Load("$PWD/$source/AppxManifest.xml")
-    if ($manifest.Package.Identity.Version -ne "$version.0") { throw "The manifest has version $($manifest.Package.Identity.Version), and Directory.Build.props has $version" }
+    $manifest.Package.Identity.Version = "$Version.0"
     $manifest.Package.Identity.ProcessorArchitecture = $Architecture
     $manifest.Save("$PWD/$Folder/AppxManifest.xml")
 }
@@ -43,13 +46,13 @@ New-Item dist -ItemType Directory -Force | Out-Null
 $folders = @(foreach ($architecture in $Arch) {
     $folder = "publish/msix/$architecture"
     Reset-Folder $folder
-    dotnet publish src/Distrodeck.App -c Release -r "win-$architecture" --self-contained -p:DebugType=none -o $folder | Out-Host
+    dotnet publish src/Distrodeck.App -c Release -r "win-$architecture" --self-contained -p:Version=$Version -p:DebugType=none -o $folder | Out-Host
     Export-Manifest $architecture $folder
     Export-Resources $folder
     $folder
 })
 
-$output = "dist/Distrodeck-$version-store.$(if ($Arch.Count -gt 1) { 'msixbundle' } else { 'msix' })"
+$output = "dist/Distrodeck-$Version-store.$(if ($Arch.Count -gt 1) { 'msixbundle' } else { 'msix' })"
 if (Test-Path $output) { Remove-Item $output }
 winapp package @folders --no-sign --skip-pri --output $output
 Get-Item $output | ForEach-Object { '{0}  {1:N1} MB' -f $_.Name, ($_.Length / 1MB) }

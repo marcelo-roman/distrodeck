@@ -23,10 +23,12 @@ flowchart LR
     notes --> installer
     installer --> test[Instala, abre e<br/>desinstala o x64]
     test --> publish[Publica a versão<br/>e SHA256SUMS.txt]
+    publish -->|com STORE_CLIENT_ID| store[Envia o pacote<br/>à Microsoft Store]
     publish -->|com WINGET_TOKEN| winget[Abre o pull request<br/>no winget-pkgs]
 ```
 
 - As notas da versão vêm do `CHANGELOG.md`, em inglês.
+- A linha abaixo do título da versão, nos dois changelogs, é o que a Microsoft Store mostra como novidade.
 - Uma tag com sufixo, como `v1.1.0-beta.1`, cria uma pré-versão. Sem seção própria, ela usa as notas da versão final ou as de `Unreleased`.
 - Nunca mova nem reutilize uma tag. Se uma versão estiver com defeito, publique outra.
 
@@ -47,20 +49,50 @@ A release passa a esperar duas aprovações na SignPath: a do app e a do instala
 
 ## Microsoft Store
 
-O pacote é gerado no Windows e enviado à mão no [Partner Center](https://aka.ms/submitwindowsapp). O workflow de release não mexe nele.
+O workflow de release envia cada versão à [Store](https://apps.microsoft.com/detail/9N5KKPGDDBL4) quando o repositório tem o segredo `STORE_CLIENT_ID`. Os textos, as imagens e o preço ficam como estão lá: só mudam o pacote e as novidades. Depois vem a certificação da Microsoft, que pode levar dias.
 
-1. Defina a versão em `Directory.Build.props` e, com `.0` no fim, em [`installer/msix/AppxManifest.xml`](../installer/msix/AppxManifest.xml). Um teste falha quando elas diferem. A Store só aceita uma versão maior que a última, com zero na quarta parte.
+- Sem o segredo, ou em uma pré-versão, os jobs são pulados.
+- Uma falha aparece no job. A release continua publicada e o workflow não falha.
+- O job apaga um rascunho aberto no Partner Center. Termine ou descarte o seu antes da tag.
+- As versões e os hashes do winapp e do msstore são fixos no workflow.
+
+### Como ligar
+
+Nenhuma senha fica guardada: o GitHub assina um token para o job, e o Microsoft Entra só aceita o deste repositório, no ambiente `microsoft-store`, que só uma tag pode usar.
+
+1. No [Partner Center](https://partner.microsoft.com/dashboard/account/v3/tenantmanagement), crie ou associe um locatário do Microsoft Entra. É gratuito.
+2. No [Microsoft Entra](https://entra.microsoft.com), dentro desse locatário, registre um aplicativo. Copie a **ID do aplicativo (cliente)** e a **ID do diretório (locatário)**.
+3. No aplicativo, abra **Certificados e segredos > Credenciais federadas**, adicione uma do tipo **Outro emissor** e preencha:
+
+   | Campo | Valor |
+   | --- | --- |
+   | Emissor | `https://token.actions.githubusercontent.com` |
+   | Identificador do assunto | `repo:marcelo-roman@195764956/distrodeck@1515758392:environment:microsoft-store` |
+   | Público | `api://AzureADTokenExchange` |
+
+4. No Partner Center, em **Gerenciamento de usuários > Aplicativos do Microsoft Entra**, adicione o aplicativo com a função **Desenvolvedor**, a menor que envia versões. O ID do vendedor está em **Configurações da conta > Informações legais**.
+5. Rode `./scripts/setup-repository.sh`, que cria o ambiente, e guarde os três identificadores:
+
+   ```bash
+   gh secret set STORE_TENANT_ID
+   gh secret set STORE_SELLER_ID
+   gh secret set STORE_CLIENT_ID
+   ```
+
+### À mão
+
+1. Escolha uma versão maior que a última na Store.
 2. Confira se `Identity` e `PublisherDisplayName` no manifesto são os de **Gerenciamento de produto > Identidade do produto** no Partner Center.
 3. Gere com o SDK do .NET e o [winapp](https://github.com/microsoft/winappcli):
 
    ```powershell
    winget install Microsoft.winappcli --source winget
-   ./scripts/build-package.ps1
+   ./scripts/build-package.ps1 -Version 1.3.0
    ```
 
    Ele deixa `dist/Distrodeck-<versão>-store.msixbundle`, para x64 e ARM64. Para ligar a pergunta sobre estatísticas, ponha antes a chave na variável de ambiente `StatisticsKey`.
 4. Experimente. Com o Modo de Desenvolvedor ligado, `Add-AppxPackage -Register publish/msix/x64/AppxManifest.xml` instala a partir da pasta. Feche antes o Distrodeck instalado: só um abre por vez.
-5. Envie o `.msixbundle`. Ele não é assinado, porque quem assina é a Store.
+5. Envie o `.msixbundle` no [Partner Center](https://aka.ms/submitwindowsapp). Ele não é assinado, porque quem assina é a Store.
 
 Depois de mudar o logo, gere os ícones de novo com `winapp manifest update-assets docs/images/logo.svg --manifest installer/msix/AppxManifest.xml`, e apague o `app.ico` que ele acrescenta.
 

@@ -41,6 +41,31 @@ public sealed class StorePackageTests : IDisposable
         Assert.Equal(2, texts.Distinct().Count());
     }
 
+    // The workflow sends the line below the title of the version to the Store, in the language of each page.
+    [Theory]
+    [InlineData("CHANGELOG.md")]
+    [InlineData("CHANGELOG.pt-BR.md")]
+    public void Every_version_says_in_one_line_what_is_new(string changelog)
+    {
+        var lines = File.ReadAllLines(Path.Combine(ArchitectureTests.FindRepository(), changelog));
+        var versions = Enumerable.Range(0, lines.Length).Where(i => lines[i].StartsWith("## [") && char.IsAsciiDigit(lines[i][4])).ToList();
+        Assert.NotEmpty(versions);
+        Assert.All(versions, i => Assert.Matches("^[^#-].+", lines[i + 2]));
+        Assert.All(versions, i => Assert.Equal(("", ""), (lines[i + 1], lines[i + 3])));
+    }
+
+    // Who builds runs the code of others, so it cannot ask for the token that opens the Store.
+    [Fact]
+    public void Only_the_job_that_sends_the_package_can_ask_for_the_token_of_the_store()
+    {
+        var release = File.ReadAllText(Path.Combine(ArchitectureTests.FindRepository(), ".github", "workflows", "release.yml"));
+        string ReadJob(string name) => release[release.IndexOf($"\n  {name}:\n", StringComparison.Ordinal)..].Split("\n\n  ")[0];
+        Assert.DoesNotContain("id-token", ReadJob("package"));
+        Assert.Contains("id-token: write", ReadJob("store"));
+        Assert.DoesNotContain("dotnet", ReadJob("store"));
+        Assert.All(["package", "store"], job => Assert.Contains("\n    continue-on-error: true", ReadJob(job)));
+    }
+
     // Uninstalling a package deletes what it wrote in AppData, and WSL does not see it there.
     [Fact]
     public void The_package_keeps_nothing_in_the_folder_that_windows_deletes()
