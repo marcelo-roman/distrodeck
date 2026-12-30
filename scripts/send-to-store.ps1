@@ -29,8 +29,8 @@ function Invoke-Store {
 $news = @{}
 foreach ($language in $changelogs.Keys) { $news[$language] = Read-News $changelogs[$language] }
 
-Invoke-Store settings --enableTelemetry false
 Invoke-Store reconfigure --tenantId $env:STORE_TENANT_ID --sellerId $env:STORE_SELLER_ID --clientId $env:STORE_CLIENT_ID --clientAssertion
+Invoke-Store settings --enableTelemetry false # it refuses any other command before the one above
 
 # Starts a draft from the published version. A draft that was already there is deleted.
 Invoke-Store publish "dist/Distrodeck-$Version-store.msixbundle" --appId $ProductId --noCommit
