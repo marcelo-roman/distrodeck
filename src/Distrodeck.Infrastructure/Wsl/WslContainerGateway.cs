@@ -17,9 +17,22 @@ internal sealed class WslContainerGateway(WslCli cli) : IContainerGateway
     public async Task<IReadOnlyList<Container>> GetWslContainersAsync() =>
         File.Exists(WslcPath) ? ContainerParser.WslContainers(await RunWslcAsync(["container", "list", "--all", "--format", "json"], ListTimeout)) : [];
 
+    public async Task<string?> FindStartAsync(string distribution, ContainerEngine engine, string container)
+    {
+        if (engine is ContainerEngine.Wsl) return await FindWslStartAsync(container);
+        var start = await cli.RunScriptAsync(distribution, ShellScripts.ReadContainerStart(engine.Command(), container), ListTimeout);
+        return start.Trim() is { Length: > 0 } id ? id : null;
+    }
+
     public Task StartAsync(string distribution, ContainerEngine engine, string container) => ChangeAsync(distribution, engine, "start", container);
 
     public Task StopAsync(string distribution, ContainerEngine engine, string container) => ChangeAsync(distribution, engine, "stop", container);
+
+    private async Task<string?> FindWslStartAsync(string container)
+    {
+        var isRunning = (await GetWslContainersAsync()).Any(c => c.Name == container && c.IsRunning);
+        return isRunning ? ContainerParser.WslStart(await RunWslcAsync(["container", "inspect", container], ListTimeout)) : null;
+    }
 
     private Task ChangeAsync(string distribution, ContainerEngine engine, string action, string container) => engine == ContainerEngine.Wsl
         ? RunWslcAsync(["container", action, container], ChangeTimeout)

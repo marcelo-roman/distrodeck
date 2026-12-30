@@ -88,6 +88,7 @@ Inside each project, files are grouped by feature, and the namespace follows the
 | `Commands` | Saved commands | `CommandService`, `ICommandLauncher` | Commands page, `CommandRunner` |
 | `Distributions` | Distributions and their names | `DistributionService`, `TemplateService`, their ports | Distributions page, `DistributionSession`, `DistributionStarter` |
 | `Maintenance` | Cleanup and health rules | `IMaintenanceGateway`, `IVirtualDisk`, `IDiskSpace` | Cleanup and Health pages |
+| `Sessions` | What a session of a repository has, what an open one started | `WorkSessionService`, `SessionRecords`, `ISessionTerminal` | Actions and form of the Repositories page, `SessionTerminal` |
 | `Statistics` | | `StatisticsRecorder`, `IStatisticsSender` | The question on the Home page and the switch in Settings |
 | `Snapshots` | File copies | `SnapshotService`, `ISnapshotGateway`, the plan | File copies page, `SnapshotRunner`, `SnapshotSetup` |
 | `Terminals` | | `ITerminalHost`, `ITerminalLooks`, `TerminalTranscript` | Terminal panel and its sessions |
@@ -267,7 +268,7 @@ sequenceDiagram
 
 | Where | What | Protection |
 | --- | --- | --- |
-| `%APPDATA%\Distrodeck\settings.json` | Preferences, order of the columns, saved commands, plans, last reading | Plain text |
+| `%APPDATA%\Distrodeck\settings.json` | Preferences, order of the columns, saved commands, plans, last reading, sessions of the repositories and what the open ones started | Plain text |
 | `%APPDATA%\Distrodeck\usage.json` | Hours of use, 90 days | Plain text |
 | `%APPDATA%\Distrodeck\audit.jsonl` | Audit history, one line for each action, 90 days unless changed in Settings. Includes the text of the commands | Plain text |
 | `%LOCALAPPDATA%\Distrodeck\WebView2` | Cache of the embedded terminal, deleted by the uninstaller | None |
@@ -315,6 +316,12 @@ The same code runs from the installer and from an MSIX package. `PackageIdentity
 - [`snapshot-excludes.txt`](../src/Distrodeck.Infrastructure/Wsl/Scripts/snapshot-excludes.txt) lists what is left out of the copies.
 - Aliases are written to a file the shell loads: `~/.config/aliases.zsh`, `~/.bash_aliases`, `~/.config/fish/conf.d/aliases.fish`, or `~/.config/aliases.sh` for `sh`, `dash`, `ash`, `ksh` and `mksh`. The previous version stays beside it.
 - An environment template holds aliases and `apt` packages. Applying it never changes an existing alias.
+- A session starts its containers, then its commands, then the editor. A command counts as started when it ends without an error or is still running after 3 seconds. A step that fails stops the next ones.
+- Closing a session stops only what it started. It leaves running a container that was started again after that, also by its own restart policy (`restart: always`), and one whose start the app could not read.
+- A container that a session started and other open sessions use is stopped by the last one to close. A container that was on before the sessions is stopped by none.
+- A session ends when WSL turns off. One that started containers of WSL, which run in another virtual machine, ends when they are off too.
+- A session belongs to the folder of the repository. A renamed repository must be set up again.
+- Closing a session never starts a distribution. The containers of a stopped distribution may still be running in Docker Desktop, Rancher Desktop or a machine of Podman. While one of them is on, a session that started containers stays open until its distribution is on. For containers of Podman, only the machine of Podman counts.
 
 ## Known limits
 
@@ -325,5 +332,6 @@ The same code runs from the installer and from an MSIX package. `PackageIdentity
 - The automatic file copy covers one distribution.
 - The automatic backup waits for WSL to be off. With distributions kept on, it only reminds the user.
 - Containers of WSL need a version of WSL with `wslc.exe`.
+- Closing a session does not stop commands that opened in a terminal outside the app, nor containers that a command created, such as `docker compose up -d`, unless they are chosen as containers of the session.
 - Aliases do not work in shells with another syntax, such as `tcsh`, `nu` and `rc`. Commands run in `bash` for them.
 - The app updates itself only when it was installed by the installer. Otherwise the Updates page offers the download.

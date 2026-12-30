@@ -6,6 +6,10 @@ Formato: [Mantenha um Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Vers�
 
 ## [Não lançado]
 
+### Adicionado
+
+- Sessões de trabalho: cada repositório pode ter os containers, os comandos e o editor de que precisa. Ao abrir, eles iniciam nesta ordem. Ao encerrar, só o que a sessão iniciou é parado, também depois de reiniciar o app. Um container usado por mais de uma sessão é parado pela última a encerrar.
+
 ## [1.2.0] - 2026-12-29
 
 O app está pronto para a Microsoft Store.

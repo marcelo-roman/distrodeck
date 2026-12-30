@@ -6,6 +6,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ## [Unreleased]
 
+### Added
+
+- Work sessions: each repository can have the containers, commands and editor that it needs. Open starts them in this order, and Close stops only what the session started, also after the app restarts. The last session to close stops a container that others use.
+
 ## [1.2.0] - 2026-12-29
 
 The app is ready for the Microsoft Store.

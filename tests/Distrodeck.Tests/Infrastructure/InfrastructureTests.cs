@@ -52,6 +52,40 @@ public sealed class InfrastructureTests : IDisposable
             Assert.Equal((expectedExitCode, expected), Run($"PATH={_home}/bin:{ToolsWithoutEngines()}\n" + ShellScripts.ReadContainers, shell));
     }
 
+    [Theory]
+    [InlineData("web", "0f1 2026-12-28T10:00:00Z", 0)]
+    [InlineData("web-2", "0f2 2026-12-28T10:00:00Z", 0)]
+    [InlineData("we", "", 0)]
+    [InlineData("w.b", "", 0)]
+    [InlineData("it's; touch x", "", 0)]
+    [InlineData("web", "", 1)]
+    public void The_start_of_a_container_is_found_by_its_whole_name(string container, string expected, int expectedExitCode)
+    {
+        var answer = expectedExitCode > 0 ? "exit 1" : "case $1 in ps) echo '0f1 web'; echo '0f2 web-2';; inspect) echo 2026-12-28T10:00:00Z;; esac";
+        Directory.CreateDirectory($"{_home}/bin");
+        File.WriteAllText($"{_home}/bin/podman", $"#!/bin/sh\n{answer}\n");
+        Run($"chmod +x '{_home}/bin/podman'");
+        foreach (var shell in new[] { "bash", "sh" })
+        {
+            var (exitCode, output) = Run($"PATH={_home}/bin:$PATH\n" + ShellScripts.ReadContainerStart("podman", container), shell);
+            Assert.Equal((expectedExitCode, expected), (exitCode, output.Trim()));
+        }
+    }
+
+    [Theory]
+    [InlineData("""[{"Id":"1a","Name":"web","State":{"Running":true,"StartedAt":"2026-12-28T10:00:00Z"}}]""", "1a 2026-12-28T10:00:00Z")]
+    [InlineData("""{"Id":"1a","State":{"StartedAt":"2026-12-28T10:00:00Z"}}""", "1a 2026-12-28T10:00:00Z")]
+    [InlineData("""[{"Id":"1a"}]""", "")]
+    [InlineData("""[{"Id":"1a","State":{"StartedAt":null}}]""", "")]
+    [InlineData("[]", "")]
+    [InlineData("wslc: a warning", "")]
+    [InlineData("", "")]
+    public void The_start_of_a_container_of_wsl_is_read_or_unknown(string output, string expected)
+    {
+        Assert.Equal(expected, ContainerParser.WslStart(output));
+        Assert.Equal(expected, ContainerParser.WslStart(string.Concat(output.Select(c => $"{c}\0"))));
+    }
+
     private void InstallEngine(string engine)
     {
         var version = engine == "docker-is-podman" ? "podman version 5" : "Docker version 29";
