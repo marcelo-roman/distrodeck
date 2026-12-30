@@ -135,6 +135,7 @@ public sealed class HomeTests : IDisposable
     {
         public Task<IReadOnlyList<Container>> GetContainersAsync(string distribution) => Task.FromResult<IReadOnlyList<Container>>([]);
         public Task<IReadOnlyList<Container>> GetWslContainersAsync() => Task.FromResult<IReadOnlyList<Container>>([]);
+        public Task<string?> FindStartAsync(string distribution, ContainerEngine engine, string container) => Task.FromResult<string?>(null);
         public Task StartAsync(string distribution, ContainerEngine engine, string container) => Task.CompletedTask;
         public Task StopAsync(string distribution, ContainerEngine engine, string container) => Task.CompletedTask;
     }

@@ -21,7 +21,7 @@ App para Windows 11 que monitora, faz backup e gerencia distribuições WSL.
 - **Perfis:** troca os limites de memória e processadores do WSL, a rede e quando ele devolve memória.
 - **Diagnóstico:** verifica DNS, relógio, interoperabilidade, Docker, observação de arquivos e espaço em disco. Corrige relógio, interoperabilidade, Docker e observação de arquivos.
 - **Distribuições:** criar, clonar, abrir, reiniciar, parar, exportar, importar, mover, aumentar o disco e excluir. Cada uma pode ter uma anotação e iniciar com o Windows. As do Docker Desktop, Rancher Desktop e Podman são protegidas.
-- **Repositórios:** branch, linguagens e último uso de cada repositório Git. Abre no editor, no terminal ou no navegador.
+- **Repositórios:** branch, linguagens e último uso de cada repositório Git. Abre no editor, no terminal ou no navegador. Uma sessão inicia juntos os containers, os comandos e o editor. Ao encerrar, o que ela iniciou é parado.
 - **Ferramentas:** instala, atualiza e remove Docker, kubectl, Node.js, Go, .NET, Terraform e outras. Funciona com `apt`, `dnf`, `pacman`, `zypper` e `apk`.
 - **Atualizações:** novas versões do app, do WSL, das ferramentas e dos pacotes da distribuição, em uma página.
 - **Terminal:** dentro da janela, com a fonte e as cores do seu Windows Terminal, abas, busca e os logs dos containers e do sistema. Ctrl+J abre.

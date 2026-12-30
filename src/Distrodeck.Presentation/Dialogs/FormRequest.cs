@@ -9,6 +9,7 @@ public sealed record FormField(string Label, string Value = "", IReadOnlyList<st
 
     public IReadOnlyList<Logo>? Logos { get; init; }
     public bool IsSecret { get; init; }
+    public bool IsMultiline { get; init; }
     public Func<string?>? Browse { get; init; }
     public bool IsSwitch { get; init; }
 

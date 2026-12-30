@@ -18,6 +18,21 @@ internal static class ContainerParser
             .Where(r => r.Names.Length > 0)
             .Select(r => new Container(r.Names, r.State, r.Status, r.Image, ContainerEngine.Wsl)));
 
+    // Empty when the answer does not have it.
+    public static string WslStart(string output)
+    {
+        var text = output.Replace("\0", "").Trim();
+        try
+        {
+            var details = JsonSerializer.Deserialize<WslcDetails[]>(text.StartsWith('{') ? $"[{text}]" : text, JsonFile.Options);
+            return details is [{ Id.Length: > 0, State.StartedAt.Length: > 0 } container, ..] ? $"{container.Id} {container.State.StartedAt}" : "";
+        }
+        catch (JsonException)
+        {
+            return "";
+        }
+    }
+
     public static IReadOnlyList<ContainerUsage> Usage(string output) =>
     [
         .. from line in OutputParser.Lines(output)
@@ -41,6 +56,10 @@ internal static class ContainerParser
             return null;
         }
     }
+
+    private sealed record WslcDetails(string Id = "", WslcState? State = null);
+
+    private sealed record WslcState(string StartedAt = "");
 
     private sealed record WslcRow(string Names = "", string State = "", string Status = "", string Image = "");
 }
