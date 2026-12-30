@@ -43,8 +43,9 @@ public sealed class WorkSessionService(
         await InTurnAsync(async () =>
         {
             if (records.FindOpen(place) is not { } open) return;
+            var commands = open.Commands.Where(IsRunning).Select(c => c.Text).ToList();
             await audit.TrackAsync(AuditAction.SessionClosed, place.Name, async () => closing = await StopAsync(place, open),
-                Describe(place, open.ListContainersToStop().Select(c => c.Container.Name), open.Commands.Where(IsRunning).Select(c => c.Text)));
+                () => Describe(place, open.ListContainersToStop().Select(c => c.Container.Name).Except(closing.Containers.Select(c => c.Name)), commands));
         });
         return closing;
     }
@@ -239,9 +240,12 @@ public sealed class WorkSessionService(
     }
 
     // Saved before this session is forgotten, so that there is always one that stops the container.
+    // A distribution removed outside the app leaves sessions that nobody can close.
     private bool HandOver(SessionPlace place, SessionContainer container)
     {
-        var (heir, session) = records.ListOpen().FirstOrDefault(o => o.Place != place && o.Session.Uses(container, o.Place.Distribution == place.Distribution));
+        var registered = distributions.GetRegistered().Select(d => d.Name).ToHashSet();
+        var (heir, session) = records.ListOpen().FirstOrDefault(o =>
+            o.Place != place && registered.Contains(o.Place.Distribution) && o.Session.Uses(container, o.Place.Distribution == place.Distribution));
         if (heir is null) return false;
         records.Keep(heir, session.Receive(container));
         return true;

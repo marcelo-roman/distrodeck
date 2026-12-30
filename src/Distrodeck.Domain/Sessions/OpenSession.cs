@@ -6,8 +6,13 @@ namespace Distrodeck.Domain.Sessions;
 // Received: another session started it, closed first and left this one to stop it.
 public enum ContainerOrigin { AlreadyOn, Started, Received }
 
-// The StartId tells one start of a container from another. It is empty when the engine did not say it, and null when the container was not seen running.
-public sealed record SessionContainer(ContainerReference Container, string? StartId, ContainerOrigin Origin);
+// The StartId has the id of the container and the time of the start. It is empty when the engine did not say it, and null when the container was not seen running.
+public sealed record SessionContainer(ContainerReference Container, string? StartId, ContainerOrigin Origin)
+{
+    private string? ContainerId => StartId?.Split(' ')[0];
+
+    public bool HasSameId(SessionContainer other) => ContainerId is { Length: > 0 } id && id == other.ContainerId;
+}
 
 // Without a tab, the command opened in a terminal outside the app.
 public sealed record SessionCommand(string Text, string? TabId);
@@ -28,9 +33,9 @@ public sealed record OpenSession(DateTimeOffset LastStartAt)
 
     public OpenSession Without(SessionCommand command) => this with { Commands = [.. Commands.Where(c => c != command)] };
 
-    // Two distributions may have different containers with the same name, but not with the same start.
+    // Two distributions may have different containers with the same name, but not with the same id.
     public bool Uses(SessionContainer container, bool isSameDistribution) =>
-        Containers.Any(c => c.Container == container.Container && (isSameDistribution || c.StartId == container.StartId));
+        Containers.Any(c => c.Container == container.Container && (isSameDistribution || c.HasSameId(container)));
 
     public OpenSession Receive(SessionContainer container) =>
         Containers.Contains(container with { Origin = ContainerOrigin.Started }) ? this : With(container with { Origin = ContainerOrigin.Received });

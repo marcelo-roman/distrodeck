@@ -17,6 +17,7 @@ public sealed class WorkSessionTests : IDisposable
 {
     private static readonly SessionPlace App = new("Ubuntu", "/home/ana/projects/app");
     private static readonly SessionPlace Site = new("Ubuntu", "/home/ana/projects/site");
+    private static readonly SessionPlace InDebian = Site with { Distribution = "Debian" };
 
     // Only a test that fails waits for this long.
     private static readonly TimeSpan Patience = TimeSpan.FromSeconds(10);
@@ -430,21 +431,42 @@ public sealed class WorkSessionTests : IDisposable
         Assert.Empty(_engine.Running);
     }
 
-    [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public async Task A_container_of_another_distribution_is_the_same_only_with_the_same_start(bool isSame)
+    [Fact]
+    public async Task A_container_that_another_session_started_again_is_stopped_by_that_one()
     {
-        var other = Site with { Distribution = "Debian" };
         Define(App, ["db"], []);
+        Define(Site, ["db"], []);
         await OpenAsync(App);
-        var container = _records.FindOpen(App)!.Containers.Single();
-        _settings.Current.GetPreferences(other.Distribution).OpenSessions[other.Directory] = new(_clock.Now)
-        {
-            Containers = [container with { Origin = ContainerOrigin.AlreadyOn, StartId = isSame ? container.StartId : "of Debian" }],
-        };
+        _engine.StopOutside("db");
+        await OpenAsync(Site);
+
+        Assert.Equal([new LeftContainer("db", LeftReason.StartedAgain)], (await _sessions.CloseAsync(App)).Containers);
+        Assert.Equal(["db"], _engine.Running);
+        await _sessions.CloseAsync(Site);
+        Assert.Empty(_engine.Running);
+    }
+
+    [Theory]
+    [InlineData("db-id 1", true)]
+    [InlineData("db-id 0", true)]
+    [InlineData("id-in-debian 1", false)]
+    [InlineData("", false)]
+    [InlineData(null, false)]
+    public async Task A_container_of_another_distribution_is_the_same_only_with_the_same_id(string? startId, bool isSame)
+    {
+        _gateway.Registered.Add(Fakes.Distribution(InDebian.Distribution));
+        await OpenWithDebianAsync(startId);
         await _sessions.CloseAsync(App);
         Assert.Equal(isSame ? ["db"] : [], _engine.Running);
+    }
+
+    [Fact]
+    public async Task A_session_of_a_removed_distribution_does_not_receive_a_container()
+    {
+        await OpenWithDebianAsync("db-id 1");
+        Assert.Contains(InDebian, _records.ListOpen().Select(o => o.Place));
+        await _sessions.CloseAsync(App);
+        Assert.Empty(_engine.Running);
     }
 
     [Fact]
@@ -711,6 +733,18 @@ public sealed class WorkSessionTests : IDisposable
     }
 
     [Fact]
+    public async Task The_audit_of_a_close_does_not_list_the_containers_left_on()
+    {
+        await OpenBothAsync("db", "cache");
+        _engine.StopOutside("cache");
+        _engine.StartOutside("cache");
+        await _sessions.CloseAsync(App);
+        Assert.Equal($"Ubuntu: {App.Directory}", _audit.Entries[0].Detail);
+        await _sessions.CloseAsync(Site);
+        Assert.Equal("Ubuntu: db", _audit.Entries[0].Detail);
+    }
+
+    [Fact]
     public void Commands_are_written_one_per_line() =>
         Assert.Equal(["docker compose up -d", "npm run web"], WorkSession.ReadCommands("docker compose up -d\r\n\r\n  npm run web  \n"));
 
@@ -721,6 +755,16 @@ public sealed class WorkSessionTests : IDisposable
             Define(place, containers, []);
             await OpenAsync(place);
         }
+    }
+
+    private async Task OpenWithDebianAsync(string? startId)
+    {
+        Define(App, ["db"], []);
+        await OpenAsync(App);
+        _settings.Current.GetPreferences(InDebian.Distribution).OpenSessions[InDebian.Directory] = new(_clock.Now)
+        {
+            Containers = [new(new("db"), startId, ContainerOrigin.AlreadyOn)],
+        };
     }
 
     private ContainerOrigin OriginOfDb(SessionPlace place) => _records.FindOpen(place)!.Containers.Single(c => c.Container.Name == "db").Origin;

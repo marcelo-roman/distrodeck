@@ -333,5 +333,7 @@ O mesmo código roda a partir do instalador e de um pacote MSIX. `PackageIdentit
 - O backup automático espera o WSL desligar. Com as distribuições mantidas ligadas, ele só lembra o usuário.
 - Containers do WSL precisam de uma versão do WSL com `wslc.exe`.
 - Encerrar uma sessão não interrompe comandos abertos em um terminal fora do app, nem containers criados por um comando, como `docker compose up -d`, a não ser que sejam escolhidos como containers da sessão.
+- Quando um container leva mais de 1 minuto para iniciar, o passo falha. Se ele ligar depois, nenhuma sessão o para.
+- As sessões de uma distribuição removida não podem ser encerradas. Os containers que elas teriam que parar no Docker Desktop, no Rancher Desktop, em uma máquina do Podman ou no WSL continuam ligados.
 - Aliases não funcionam em shells com outra sintaxe, como `tcsh`, `nu` e `rc`. Neles, os comandos rodam no `bash`.
 - O app só se atualiza sozinho quando foi instalado pelo instalador. Nos outros casos, a página Atualizações oferece o download.
