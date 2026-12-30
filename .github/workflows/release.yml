@@ -174,16 +174,16 @@ jobs:
         with:
           global-json-file: global.json
       - name: Download winapp
-        shell: bash
+        shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: v0.9.0
           SHA256: 6532dd5f90eadc348f9a781dd181ef12a5ccb090e561497c6b754d30ba235915
         run: |
-          gh release download "$VERSION" --repo microsoft/winappcli --pattern winappcli-x64.zip
-          echo "$SHA256  winappcli-x64.zip" | sha256sum --check
-          unzip -q winappcli-x64.zip -d "$RUNNER_TEMP/winapp"
-          echo "$RUNNER_TEMP/winapp" >> "$GITHUB_PATH"
+          gh release download $env:VERSION --repo microsoft/winappcli --pattern winappcli-x64.zip
+          if ((Get-FileHash winappcli-x64.zip).Hash -ne $env:SHA256) { throw 'winappcli-x64.zip is not the file expected' }
+          Expand-Archive winappcli-x64.zip "$env:RUNNER_TEMP/winapp"
+          Add-Content $env:GITHUB_PATH "$env:RUNNER_TEMP/winapp"
       - run: ./scripts/build-package.ps1 -Version $env:GITHUB_REF_NAME.TrimStart('v')
         shell: pwsh
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -211,16 +211,16 @@ jobs:
           name: store-package
           path: dist
       - name: Download msstore
-        shell: bash
+        shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: v0.4.5
           SHA256: a47aac4fc8e48ea7a46d9ac6e99988a881000eb9750ecdc9632b90cd05389060
         run: |
-          gh release download "$VERSION" --repo microsoft/msstore-cli --pattern MSStoreCLI-win-x64.zip
-          echo "$SHA256  MSStoreCLI-win-x64.zip" | sha256sum --check
-          unzip -q MSStoreCLI-win-x64.zip -d "$RUNNER_TEMP/msstore"
-          echo "$RUNNER_TEMP/msstore" >> "$GITHUB_PATH"
+          gh release download $env:VERSION --repo microsoft/msstore-cli --pattern MSStoreCLI-win-x64.zip
+          if ((Get-FileHash MSStoreCLI-win-x64.zip).Hash -ne $env:SHA256) { throw 'MSStoreCLI-win-x64.zip is not the file expected' }
+          Expand-Archive MSStoreCLI-win-x64.zip "$env:RUNNER_TEMP/msstore"
+          Add-Content $env:GITHUB_PATH "$env:RUNNER_TEMP/msstore"
       - name: Send
         shell: pwsh
         env:
