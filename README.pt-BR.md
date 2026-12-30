@@ -8,6 +8,7 @@ App para Windows 11 que monitora, faz backup e gerencia distribuições WSL.
 
 [![CI](https://github.com/marcelo-roman/distrodeck/actions/workflows/ci.yml/badge.svg)](https://github.com/marcelo-roman/distrodeck/actions/workflows/ci.yml)
 [![Versão](https://img.shields.io/github/v/release/marcelo-roman/distrodeck?label=vers%C3%A3o)](https://github.com/marcelo-roman/distrodeck/releases/latest)
+[![Microsoft Store](https://img.shields.io/badge/Microsoft_Store-Distrodeck-blue)](https://apps.microsoft.com/detail/9N5KKPGDDBL4)
 [![Licença: MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue)](LICENSE)
 
 ## Recursos
@@ -44,12 +45,12 @@ Comandos e aliases usam o shell do usuário: `bash`, `zsh`, `sh`, `dash`, `ash`,
 
 Requer Windows 11 e WSL 2. Os comandos rodam no terminal do app, ou no que você escolher: Windows Terminal, WezTerm, Alacritty ou Console do Windows.
 
-Baixe o instalador na [versão mais recente](https://github.com/marcelo-roman/distrodeck/releases/latest): `x64` para a maioria dos computadores, `arm64` para Windows em ARM.
+**[Microsoft Store](https://apps.microsoft.com/detail/9N5KKPGDDBL4)**, ou `winget install 9N5KKPGDDBL4 --source msstore`. Assinado pela Microsoft e atualizado pela Store. Ele [difere em alguns pontos](docs/architecture.pt-BR.md#pacote-da-microsoft-store) do app do instalador.
+
+**Instalador:** baixe na [versão mais recente](https://github.com/marcelo-roman/distrodeck/releases/latest): `x64` para a maioria dos computadores, `arm64` para Windows em ARM.
 Não exige permissão de administrador.
 
-Os instaladores ainda não são assinados: o Windows pode mostrar um aviso do SmartScreen. Os hashes estão em `SHA256SUMS.txt`.
-
-Um pacote para a Microsoft Store está sendo preparado. Ele [difere em alguns pontos](docs/architecture.pt-BR.md#pacote-da-microsoft-store) do app do instalador.
+Os instaladores não são assinados: o Windows pode mostrar um aviso do SmartScreen. Os hashes estão em `SHA256SUMS.txt`.
 
 Opcionais:
 
@@ -58,7 +59,7 @@ Opcionais:
 
 ## Política de assinatura de código
 
-O projeto está pedindo a assinatura de código gratuita oferecida pela [SignPath.io](https://about.signpath.io), com certificado da [SignPath Foundation](https://signpath.org). Até ela ser concedida, as versões não são assinadas.
+O pacote da [Microsoft Store](https://apps.microsoft.com/detail/9N5KKPGDDBL4) é assinado pela Microsoft. Os instaladores não são assinados: a [SignPath Foundation](https://signpath.org), que assina código aberto de graça, pede um projeto mais conhecido. O projeto vai se inscrever de novo.
 
 O que é assinado, como, e quem aprova: [política de assinatura de código](docs/code-signing.pt-BR.md).
 

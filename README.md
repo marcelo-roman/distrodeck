@@ -8,6 +8,7 @@ Windows 11 app to monitor, back up and manage WSL distributions.
 
 [![CI](https://github.com/marcelo-roman/distrodeck/actions/workflows/ci.yml/badge.svg)](https://github.com/marcelo-roman/distrodeck/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/marcelo-roman/distrodeck)](https://github.com/marcelo-roman/distrodeck/releases/latest)
+[![Microsoft Store](https://img.shields.io/badge/Microsoft_Store-Distrodeck-blue)](https://apps.microsoft.com/detail/9N5KKPGDDBL4)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 ## Features
@@ -44,12 +45,12 @@ Commands and aliases use the shell of the user: `bash`, `zsh`, `sh`, `dash`, `as
 
 Requires Windows 11 and WSL 2. Commands run in the terminal of the app, or in the one you choose: Windows Terminal, WezTerm, Alacritty or Windows Console.
 
-Download the installer from the [latest release](https://github.com/marcelo-roman/distrodeck/releases/latest): `x64` for most computers, `arm64` for Windows on ARM.
+**[Microsoft Store](https://apps.microsoft.com/detail/9N5KKPGDDBL4)**, or `winget install 9N5KKPGDDBL4 --source msstore`. Signed by Microsoft and updated by the Store. It [differs in a few points](docs/architecture.md#package-of-the-microsoft-store) from the app of the installer.
+
+**Installer:** download it from the [latest release](https://github.com/marcelo-roman/distrodeck/releases/latest): `x64` for most computers, `arm64` for Windows on ARM.
 It needs no administrator rights.
 
-The installers are not signed yet: Windows may show a SmartScreen warning. Hashes are in `SHA256SUMS.txt`.
-
-A package for the Microsoft Store is being prepared. It [differs in a few points](docs/architecture.md#package-of-the-microsoft-store) from the app of the installer.
+The installers are not signed: Windows may show a SmartScreen warning. Hashes are in `SHA256SUMS.txt`.
 
 Optional:
 
@@ -58,7 +59,7 @@ Optional:
 
 ## Code signing policy
 
-The project is applying for free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org). Until it is granted, the releases are not signed.
+The package of the [Microsoft Store](https://apps.microsoft.com/detail/9N5KKPGDDBL4) is signed by Microsoft. The installers are not signed: [SignPath Foundation](https://signpath.org), which signs open source for free, asks for a project that is better known. The project will apply again.
 
 What is signed, how, and who approves it: [code signing policy](docs/code-signing.md).
 
