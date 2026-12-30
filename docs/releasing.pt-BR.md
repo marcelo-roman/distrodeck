@@ -23,6 +23,7 @@ flowchart LR
     notes --> installer
     installer --> test[Instala, abre e<br/>desinstala o x64]
     test --> publish[Publica a versão<br/>e SHA256SUMS.txt]
+    publish -->|com WINGET_TOKEN| winget[Abre o pull request<br/>no winget-pkgs]
 ```
 
 - As notas da versão vêm do `CHANGELOG.md`, em inglês.
@@ -62,6 +63,57 @@ O pacote é gerado no Windows e enviado à mão no [Partner Center](https://aka.
 5. Envie o `.msixbundle`. Ele não é assinado, porque quem assina é a Store.
 
 Depois de mudar o logo, gere os ícones de novo com `winapp manifest update-assets docs/images/logo.svg --manifest installer/msix/AppxManifest.xml`, e apague o `app.ico` que ele acrescenta.
+
+## winget
+
+Cada versão vai para o [microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs) em um pull request. O [`scripts/winget-manifests.sh`](../scripts/winget-manifests.sh) escreve os manifestos, para x64 e ARM64, com os hashes do `SHA256SUMS.txt` da release. Ele recusa uma pré-versão.
+
+O identificador do pacote é definido nesse script. Ele não muda depois da primeira publicação.
+
+### Primeira versão
+
+Ela é enviada à mão:
+
+1. Escreva os manifestos. O script mostra a pasta deles:
+
+   ```bash
+   gh release download v1.2.0 --pattern SHA256SUMS.txt --dir dist --clobber
+   ./scripts/winget-manifests.sh 1.2.0 dist/SHA256SUMS.txt dist
+   ```
+
+2. No Windows, confira os manifestos e instale a partir deles. `wslpath -w <pasta>` mostra o caminho que o Windows usa. O primeiro comando precisa de um terminal como administrador. Feche o Distrodeck antes de instalar: o instalador silencioso para enquanto ele está aberto.
+
+   ```powershell
+   winget settings --enable LocalManifestFiles
+   winget validate --manifest <pasta>
+   winget install --manifest <pasta>
+   ```
+
+3. Envie. O [wingetcreate](https://github.com/microsoft/winget-create) pede o login no GitHub, cria o fork do `winget-pkgs` e abre o pull request:
+
+   ```powershell
+   winget install Microsoft.WingetCreate --source winget
+   wingetcreate submit <pasta>
+   ```
+
+4. No pull request, preencha a lista de verificação, aceite o Contributor License Agreement se o bot pedir e acompanhe a validação até o merge.
+
+### Próximas versões
+
+O job `winget` do workflow de release as envia quando o repositório tem o segredo `WINGET_TOKEN`. Crie o segredo depois do merge do primeiro pull request:
+
+1. Na conta que tem o fork, crie um [token de acesso pessoal (classic)](https://github.com/settings/tokens/new) só com o escopo `public_repo`. Um token fine-grained não consegue abrir um pull request no `winget-pkgs`.
+2. Guarde com `gh secret set WINGET_TOKEN`.
+
+O `public_repo` permite escrever em todos os repositórios públicos da conta, inclusive neste se a conta puder escrever nele. Uma conta usada só para o fork limita o token ao fork.
+
+Depois que a release é publicada, o job escreve os manifestos, confere se o winget já tem o pacote e abre o pull request a partir de um branch novo do fork. Ele não acompanha o pull request: a validação e a aprovação acontecem no `winget-pkgs`.
+
+- Sem o segredo, ou em uma pré-versão, o job é pulado.
+- Uma falha, como um token vencido, aparece no job. A release continua publicada e o workflow não falha.
+- Se o job disser que não conseguiu sincronizar o fork, clique em **Sync fork** na página do fork no GitHub e rode o job outra vez. O GitHub recusa a sincronização por um token sem o escopo `workflow` quando o `winget-pkgs` mudou os workflows dele.
+- Para tentar de novo, confira se não há um pull request aberto para a versão e rode o job outra vez. Os passos da primeira versão também servem.
+- A versão e o hash do wingetcreate são fixos no workflow.
 
 ## Estatísticas
 

@@ -123,6 +123,8 @@ jobs:
     needs: installer
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    outputs:
+      sends-to-winget: ${{ secrets.WINGET_TOKEN != '' && !contains(github.ref_name, '-') }} # the condition of a job cannot read secrets
     permissions:
       contents: write
       id-token: write
@@ -152,3 +154,44 @@ jobs:
           printf '\n---\n\n[Code signing policy](%s/code-signing.md) · [Privacy](%s/privacy.md)\n' "$docs" "$docs" >> notes.md
           case $GITHUB_REF_NAME in *-*) kind=--prerelease ;; *) kind=--latest ;; esac
           gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --title "Distrodeck ${GITHUB_REF_NAME#v}" --notes-file notes.md "$kind"
+
+  winget:
+    name: winget
+    needs: publish
+    if: needs.publish.outputs.sends-to-winget == 'true'
+    continue-on-error: true # the release is already published
+    runs-on: windows-2025 # wingetcreate only runs on Windows
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Write the manifests
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "$GITHUB_REF_NAME" --pattern SHA256SUMS.txt
+          folder=$(./scripts/winget-manifests.sh "${GITHUB_REF_NAME#v}" SHA256SUMS.txt .)
+          echo "MANIFESTS=${folder#./}" >> "$GITHUB_ENV"
+      - name: Check that winget already has the package
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --silent "repos/microsoft/winget-pkgs/contents/$(dirname "$MANIFESTS")" ||
+            { echo '::error::The package was not found in winget-pkgs. The first version is sent by hand. See docs/releasing.md.'; exit 1; }
+      - name: Download wingetcreate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: v1.28.1.0
+          SHA256: 63d980ba79e97042395bd6eb5992c2db9e01e9e7a8a22958a95c288f27310413
+        run: |
+          gh release download "$VERSION" --repo microsoft/winget-create --pattern wingetcreate.exe
+          echo "$SHA256  wingetcreate.exe" | sha256sum --check
+      - name: Open the pull request
+        env:
+          WINGET_CREATE_GITHUB_TOKEN: ${{ secrets.WINGET_TOKEN }}
+          DOTNET_ROLL_FORWARD: Major # it asks for .NET 9
+        run: ./wingetcreate.exe submit --no-open "$MANIFESTS"
