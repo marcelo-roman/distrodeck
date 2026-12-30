@@ -11,7 +11,7 @@ $PSNativeCommandUseErrorActionPreference = $true
 [Console]::OutputEncoding = [Text.UTF8Encoding]::new() # the one msstore writes in
 Set-Location "$PSScriptRoot/.."
 
-$changelogs = @{ 'en-us' = 'CHANGELOG.md'; 'pt-br' = 'CHANGELOG.pt-BR.md' }
+$changelogs = @{ en = 'CHANGELOG.md'; pt = 'CHANGELOG.pt-BR.md' }
 
 # The line below the title of the version.
 function Read-News([string]$Changelog) {
@@ -37,8 +37,9 @@ Invoke-Store publish "dist/Distrodeck-$Version-store.msixbundle" --appId $Produc
 
 $submission = [Text.Json.Nodes.JsonNode]::Parse((Invoke-Store submission get $ProductId | Out-String))
 foreach ($listing in $submission['Listings'].GetEnumerator()) {
-    if (!$news.ContainsKey($listing.Key)) { throw "The Store has a page in $($listing.Key), and there is no changelog for it" }
-    $listing.Value['BaseListing']['ReleaseNotes'] = [string]$news[$listing.Key]
+    $language = $listing.Key.Split('-')[0] # the Store may add a country, as in en-us
+    if (!$news.ContainsKey($language)) { throw "The Store has a page in $($listing.Key), and there is no changelog for it" }
+    $listing.Value['BaseListing']['ReleaseNotes'] = [string]$news[$language]
 }
 $draft = New-TemporaryFile
 Set-Content $draft $submission.ToJsonString()
