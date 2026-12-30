@@ -88,6 +88,7 @@ Em cada projeto, os arquivos ficam em pastas por funcionalidade, e o namespace s
 | `Commands` | Comandos salvos | `CommandService`, `ICommandLauncher` | Página Comandos, `CommandRunner` |
 | `Distributions` | Distribuições e seus nomes | `DistributionService`, `TemplateService`, suas portas | Página Distribuições, `DistributionSession`, `DistributionStarter` |
 | `Maintenance` | Limpeza e regras de diagnóstico | `IMaintenanceGateway`, `IVirtualDisk`, `IDiskSpace` | Páginas Limpeza e Diagnóstico |
+| `Sessions` | O que a sessão de um repositório tem, o que uma aberta iniciou | `WorkSessionService`, `SessionRecords`, `ISessionTerminal` | Ações e formulário da página Repositórios, `SessionTerminal` |
 | `Statistics` | | `StatisticsRecorder`, `IStatisticsSender` | A pergunta no Início e a chave em Configurações |
 | `Snapshots` | Cópias de arquivos | `SnapshotService`, `ISnapshotGateway`, o agendamento | Página Cópia de arquivos, `SnapshotRunner`, `SnapshotSetup` |
 | `Terminals` | | `ITerminalHost`, `ITerminalLooks`, `TerminalTranscript` | Painel do terminal e suas sessões |
@@ -267,7 +268,7 @@ sequenceDiagram
 
 | Onde | O quê | Proteção |
 | --- | --- | --- |
-| `%APPDATA%\Distrodeck\settings.json` | Preferências, ordem das colunas, comandos salvos, agendamentos, última leitura | Texto puro |
+| `%APPDATA%\Distrodeck\settings.json` | Preferências, ordem das colunas, comandos salvos, agendamentos, última leitura, sessões dos repositórios e o que as abertas iniciaram | Texto puro |
 | `%APPDATA%\Distrodeck\usage.json` | Horas de uso, 90 dias | Texto puro |
 | `%APPDATA%\Distrodeck\audit.jsonl` | Histórico de auditoria, uma linha por ação, 90 dias se não for alterado em Configurações. Inclui o texto dos comandos | Texto puro |
 | `%LOCALAPPDATA%\Distrodeck\WebView2` | Cache do terminal embutido, apagado pelo desinstalador | Nenhuma |
@@ -315,6 +316,12 @@ O mesmo código roda a partir do instalador e de um pacote MSIX. `PackageIdentit
 - [`snapshot-excludes.txt`](../src/Distrodeck.Infrastructure/Wsl/Scripts/snapshot-excludes.txt) lista o que fica fora das cópias.
 - Aliases são gravados em um arquivo que o shell carrega: `~/.config/aliases.zsh`, `~/.bash_aliases`, `~/.config/fish/conf.d/aliases.fish`, ou `~/.config/aliases.sh` para `sh`, `dash`, `ash`, `ksh` e `mksh`. A versão anterior fica ao lado.
 - Um modelo de ambiente guarda aliases e pacotes `apt`. Aplicá-lo nunca altera um alias existente.
+- Uma sessão inicia os containers, depois os comandos, depois o editor. Um comando conta como iniciado quando termina sem erro ou ainda está rodando depois de 3 segundos. Um passo que falha impede os seguintes.
+- Ao encerrar uma sessão, só o que ela iniciou é parado. Continuam rodando um container que foi iniciado de novo depois disso, também pela própria política de reinício (`restart: always`), e um cujo início o app não conseguiu ler.
+- Um container que uma sessão iniciou e que outras sessões abertas usam é parado pela última a encerrar. Um que já estava ligado antes das sessões não é parado por nenhuma.
+- Uma sessão termina quando o WSL desliga. A que iniciou containers do WSL, que rodam em outra máquina virtual, termina quando eles também estão desligados.
+- Uma sessão é da pasta do repositório. Um repositório renomeado precisa ser configurado de novo.
+- Encerrar uma sessão nunca inicia uma distribuição. Os containers de uma distribuição parada ainda podem estar rodando no Docker Desktop, no Rancher Desktop ou em uma máquina do Podman. Enquanto um deles está ligado, uma sessão que iniciou containers continua aberta até a distribuição estar ligada. Para containers do Podman, só a máquina do Podman conta.
 
 ## Limites conhecidos
 
@@ -325,5 +332,6 @@ O mesmo código roda a partir do instalador e de um pacote MSIX. `PackageIdentit
 - A cópia automática de arquivos cobre uma distribuição.
 - O backup automático espera o WSL desligar. Com as distribuições mantidas ligadas, ele só lembra o usuário.
 - Containers do WSL precisam de uma versão do WSL com `wslc.exe`.
+- Encerrar uma sessão não interrompe comandos abertos em um terminal fora do app, nem containers criados por um comando, como `docker compose up -d`, a não ser que sejam escolhidos como containers da sessão.
 - Aliases não funcionam em shells com outra sintaxe, como `tcsh`, `nu` e `rc`. Neles, os comandos rodam no `bash`.
 - O app só se atualiza sozinho quando foi instalado pelo instalador. Nos outros casos, a página Atualizações oferece o download.

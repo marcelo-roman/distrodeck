@@ -43,6 +43,8 @@ internal static class AuditTexts
         AuditAction.PackagesUpdated => Strings.AuditPackagesUpdated,
         AuditAction.TemplateApplied => Strings.AuditTemplateApplied,
         AuditAction.CommandRun => Strings.AuditCommandRun,
+        AuditAction.SessionOpened => Strings.AuditSessionOpened,
+        AuditAction.SessionClosed => Strings.AuditSessionClosed,
         AuditAction.ContainerStarted => Strings.AuditContainerStarted,
         AuditAction.ContainerStopped => Strings.AuditContainerStopped,
         AuditAction.ProcessEnded => Strings.AuditProcessEnded,

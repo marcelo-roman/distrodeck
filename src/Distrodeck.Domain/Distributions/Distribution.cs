@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using Distrodeck.Domain.Workspaces;
 
 namespace Distrodeck.Domain.Distributions;
 
@@ -7,12 +8,17 @@ public enum DistributionNameError { InvalidCharacters, AlreadyExists }
 public sealed partial record Distribution(
     string Name, int WslVersion, bool IsDefault, bool IsRunning, string OperatingSystem, string DiskPath, long DiskBytes, string? IconPath = null)
 {
+    private const string Podman = "Podman";
+
     private static readonly (string Prefix, string Owner)[] KnownOwners =
-        [("docker-desktop", "Docker Desktop"), ("rancher-desktop", "Rancher Desktop"), ("podman-", "Podman")];
+        [("docker-desktop", "Docker Desktop"), ("rancher-desktop", "Rancher Desktop"), ("podman-", Podman)];
 
     public string? ManagedBy => KnownOwners.FirstOrDefault(o => Name.StartsWith(o.Prefix, StringComparison.OrdinalIgnoreCase)).Owner;
 
     public bool CanModify => ManagedBy is null;
+
+    // The containers of the other distributions may be running in this one.
+    public bool Shares(ContainerEngine engine) => engine is ContainerEngine.Podman ? ManagedBy == Podman : ManagedBy is not null;
 
     public static DistributionNameError? ValidateName(string name, IEnumerable<string> existingNames)
     {

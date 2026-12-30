@@ -111,9 +111,77 @@ internal sealed class FakeBackupFiles : IBackupFiles
 
 internal sealed class FakeClock : TimeProvider
 {
-    public DateTimeOffset Now { get; set; } = new(2026, 12, 28, 12, 0, 0, TimeSpan.Zero);
+    // Only a test that fails waits for this long.
+    private static readonly TimeSpan Patience = TimeSpan.FromSeconds(10);
+
+    private readonly Lock _lock = new();
+    private readonly List<Timer> _timers = [];
+    private TaskCompletionSource _hasTimer = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+    public DateTimeOffset Now
+    {
+        get;
+        set
+        {
+            field = value;
+            foreach (var timer in TakeDue(value)) timer.Fire();
+        }
+    } = new(2026, 12, 28, 12, 0, 0, TimeSpan.Zero);
+
     public override TimeZoneInfo LocalTimeZone => TimeZoneInfo.Utc;
     public override DateTimeOffset GetUtcNow() => Now;
+
+    public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period)
+    {
+        var timer = new Timer(this, () => callback(state), Now + dueTime);
+        lock (_lock)
+        {
+            _timers.Add(timer);
+            _hasTimer.TrySetResult();
+        }
+
+        return timer;
+    }
+
+    // Moves the time each time the work waits for it.
+    public async Task FinishAsync(Task work, TimeSpan step)
+    {
+        while (await Task.WhenAny(work, WaitForTimer()).WaitAsync(Patience) != work) Now += step;
+        await work;
+    }
+
+    private Task WaitForTimer()
+    {
+        lock (_lock) return _hasTimer.Task;
+    }
+
+    private List<Timer> TakeDue(DateTimeOffset now)
+    {
+        lock (_lock)
+        {
+            var due = _timers.FindAll(t => t.DueAt <= now);
+            due.ForEach(Remove);
+            return due;
+        }
+    }
+
+    private void Remove(Timer timer)
+    {
+        lock (_lock)
+        {
+            if (_timers.Remove(timer) && _timers.Count == 0) _hasTimer = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        }
+    }
+
+    // Fires once, when the time is moved past it.
+    private sealed class Timer(FakeClock clock, Action callback, DateTimeOffset dueAt) : ITimer
+    {
+        public DateTimeOffset DueAt => dueAt;
+        public void Fire() => callback();
+        public bool Change(TimeSpan dueTime, TimeSpan period) => throw new NotSupportedException();
+        public void Dispose() => clock.Remove(this);
+        public ValueTask DisposeAsync() { Dispose(); return ValueTask.CompletedTask; }
+    }
 }
 
 internal sealed class FakeProbe : IWslProbe

@@ -28,6 +28,9 @@ internal static class ShellScripts
 
     public static string ReadContainers { get; } = Load("container-engines.sh") + Load("read-containers.sh");
 
+    public static string ReadContainerStart(string engine, string container) =>
+        $"ENGINE='{engine}'\nCONTAINER='{ToBase64(container)}'\n" + Load("read-container-start.sh");
+
     public static string ReadDiskCapacity { get; } = "device=$(df -P / | awk 'NR == 2 { print $1 }')\nsectors=$(cat \"/sys/class/block/${device##*/}/size\") && echo $((sectors * 512))";
 
     public static string EndProcesses(IReadOnlyList<(int Id, string Name)> processes) =>
