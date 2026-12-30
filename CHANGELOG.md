@@ -6,6 +6,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ## [Unreleased]
 
+## [1.3.1] - 2026-12-30
+
+Each repository can have a work session, now also in the Microsoft Store.
+
+### Changed
+
+- From this version on, each release also goes to the Microsoft Store. The app is the same as 1.3.0.
+
 ## [1.3.0] - 2026-12-30
 
 Each repository can have a work session.
@@ -85,7 +93,8 @@ First version.
 - Interface in English and Brazilian Portuguese, in light and dark themes. It follows Windows, or the choice in Settings.
 - Installers for x64 and ARM64, with .NET included.
 
-[Unreleased]: https://github.com/marcelo-roman/distrodeck/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/marcelo-roman/distrodeck/compare/v1.3.1...HEAD
+[1.3.1]: https://github.com/marcelo-roman/distrodeck/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/marcelo-roman/distrodeck/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/marcelo-roman/distrodeck/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/marcelo-roman/distrodeck/compare/v1.0.0...v1.1.0
