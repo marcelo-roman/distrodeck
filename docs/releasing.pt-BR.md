@@ -70,7 +70,7 @@ Nenhuma senha fica guardada: o GitHub assina um token para o job, e o Microsoft 
    | Identificador do assunto | `repo:marcelo-roman@195764956/distrodeck@1515758392:environment:microsoft-store` |
    | Público | `api://AzureADTokenExchange` |
 
-4. No Partner Center, em **Gerenciamento de usuários > Aplicativos do Microsoft Entra**, adicione o aplicativo com a função **Gerente**. O ID do vendedor está em **Configurações da conta > Informações legais**.
+4. No Partner Center, em **Gerenciamento de usuários > Aplicativos do Microsoft Entra**, adicione o aplicativo com a função **Desenvolvedor**, a menor que envia versões. O ID do vendedor está em **Configurações da conta > Informações legais**.
 5. Rode `./scripts/setup-repository.sh`, que cria o ambiente, e guarde os três identificadores:
 
    ```bash
