@@ -6,9 +6,13 @@ Formato: [Mantenha um Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Vers�
 
 ## [Não lançado]
 
+## [1.3.0] - 2026-12-30
+
+Cada repositório pode ter uma sessão de trabalho.
+
 ### Adicionado
 
-- Sessões de trabalho: cada repositório pode ter os containers, os comandos e o editor de que precisa. Ao abrir, eles iniciam nesta ordem. Ao encerrar, só o que a sessão iniciou é parado, também depois de reiniciar o app. Um container usado por mais de uma sessão é parado pela última a encerrar.
+- Sessões de trabalho: cada repositório pode ter os containers, os comandos e o editor de que precisa. Ao abrir, eles iniciam nesta ordem. Ao encerrar, só o que a sessão iniciou é parado, também depois de reiniciar o app. Um container que uma sessão iniciou e outras usam é parado pela última a encerrar.
 
 ## [1.2.0] - 2026-12-29
 
@@ -81,7 +85,8 @@ Primeira versão.
 - Interface em inglês e português do Brasil, nos temas claro e escuro. Segue o Windows, ou a escolha em Configurações.
 - Instaladores para x64 e ARM64, com o .NET incluído.
 
-[Não lançado]: https://github.com/marcelo-roman/distrodeck/compare/v1.2.0...HEAD
+[Não lançado]: https://github.com/marcelo-roman/distrodeck/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/marcelo-roman/distrodeck/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/marcelo-roman/distrodeck/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/marcelo-roman/distrodeck/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/marcelo-roman/distrodeck/releases/tag/v1.0.0

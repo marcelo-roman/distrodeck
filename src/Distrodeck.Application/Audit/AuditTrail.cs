@@ -44,7 +44,10 @@ public sealed class AuditTrail
         return new Scope(() => _isAutomatic.Value = previous);
     }
 
-    public async Task TrackAsync(AuditAction action, string target, Func<Task> work, string detail = "")
+    public Task TrackAsync(AuditAction action, string target, Func<Task> work, string detail = "") => TrackAsync(action, target, work, () => detail);
+
+    // The detail is asked at the end, for work that only then knows what it changed.
+    public async Task TrackAsync(AuditAction action, string target, Func<Task> work, Func<string> describe)
     {
         if (_isTracking.Value)
         {
@@ -53,7 +56,7 @@ public sealed class AuditTrail
         }
 
         _isTracking.Value = true;
-        var pending = Begin(action, target, detail);
+        var pending = Begin(action, target, describe);
         try
         {
             await work();
@@ -81,11 +84,13 @@ public sealed class AuditTrail
         }
     }
 
-    public PendingAudit Begin(AuditAction action, string target, string detail = "")
+    public PendingAudit Begin(AuditAction action, string target, string detail = "") => Begin(action, target, () => detail);
+
+    private PendingAudit Begin(AuditAction action, string target, Func<string> describe)
     {
         var (startedAt, started, origin) = (_clock.GetLocalNow(), _clock.GetTimestamp(), _isAutomatic.Value ? AuditOrigin.Automatic : AuditOrigin.User);
         return new((outcome, error) =>
-            Add(new(startedAt, action, target, outcome, origin, Math.Round(_clock.GetElapsedTime(started).TotalSeconds, 1), Shorten(detail), Shorten(error))));
+            Add(new(startedAt, action, target, outcome, origin, Math.Round(_clock.GetElapsedTime(started).TotalSeconds, 1), Shorten(describe()), Shorten(error))));
     }
 
     public void Observe(AuditAction action) => Add(new(_clock.GetLocalNow(), action, Origin: AuditOrigin.Observed));

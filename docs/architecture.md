@@ -333,5 +333,7 @@ The same code runs from the installer and from an MSIX package. `PackageIdentity
 - The automatic backup waits for WSL to be off. With distributions kept on, it only reminds the user.
 - Containers of WSL need a version of WSL with `wslc.exe`.
 - Closing a session does not stop commands that opened in a terminal outside the app, nor containers that a command created, such as `docker compose up -d`, unless they are chosen as containers of the session.
+- When a container takes more than 1 minute to start, the step fails. If it comes on later, no session stops it.
+- The sessions of a removed distribution cannot be closed. The containers that they had to stop in Docker Desktop, Rancher Desktop, a machine of Podman or WSL stay on.
 - Aliases do not work in shells with another syntax, such as `tcsh`, `nu` and `rc`. Commands run in `bash` for them.
 - The app updates itself only when it was installed by the installer. Otherwise the Updates page offers the download.

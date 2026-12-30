@@ -20,7 +20,7 @@ internal sealed class FakeContainerEngine(List<string> calls) : IContainerGatewa
     public bool TellsStarts { get; set; } = true;
     public IEnumerable<string> Running => _running.Keys.Order();
 
-    public void StartOutside(string container) => _running[container] = $"start {++_starts}";
+    public void StartOutside(string container) => _running[container] = $"{container}-id {++_starts}";
     public void StopOutside(string container) => _running.Remove(container);
 
     public Task<IReadOnlyList<Container>> GetContainersAsync(string distribution) => IsDown

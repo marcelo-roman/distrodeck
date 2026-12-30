@@ -571,7 +571,7 @@
   <data name="SessionLeftInUse" xml:space="preserve"><value>Still running, because another session uses them: {0}. The last one to close stops them.</value></data>
   <data name="SessionLeftNotKnown" xml:space="preserve"><value>Still running, because it is not known if this session started them: {0}.</value></data>
   <data name="SessionLeftStartedAgain" xml:space="preserve"><value>Still running, because they were started again: {0}.</value></data>
-  <data name="SessionMessage" xml:space="preserve"><value>Open starts the containers, then the commands, then the editor. Close stops the containers and commands that the session started. A container that other open sessions use is stopped by the last one to close. Containers that a command creates, such as docker compose up -d, are only stopped if they are also turned on here. The editor stays open.</value></data>
+  <data name="SessionMessage" xml:space="preserve"><value>Open starts the containers, then the commands, then the editor. Close stops the containers and commands that the session started. A container that a session started and other open ones use is stopped by the last one to close. Containers that a command creates, such as docker compose up -d, are only stopped if they are also turned on here. The editor stays open.</value></data>
   <data name="SessionNotClosed" xml:space="preserve"><value>Not stopped: {0}. {1}</value></data>
   <data name="SessionOpened" xml:space="preserve"><value>Session of {0} open.</value></data>
   <data name="SessionOutsideMessage" xml:space="preserve"><value>The commands open in your terminal, where Close cannot stop them.</value></data>

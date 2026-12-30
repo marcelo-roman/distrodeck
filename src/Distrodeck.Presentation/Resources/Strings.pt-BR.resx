@@ -571,7 +571,7 @@
   <data name="SessionLeftInUse" xml:space="preserve"><value>Continuam rodando, porque outra sessão os usa: {0}. A última a encerrar os interrompe.</value></data>
   <data name="SessionLeftNotKnown" xml:space="preserve"><value>Continuam rodando, porque não se sabe se foi esta sessão que os iniciou: {0}.</value></data>
   <data name="SessionLeftStartedAgain" xml:space="preserve"><value>Continuam rodando, porque foram iniciados de novo: {0}.</value></data>
-  <data name="SessionMessage" xml:space="preserve"><value>Ao abrir, iniciam primeiro os containers, depois os comandos, depois o editor. Ao encerrar, os containers e comandos que a sessão iniciou são parados. Um container que outras sessões abertas usam é parado pela última a encerrar. Containers criados por um comando, como docker compose up -d, só são parados se também estiverem ligados aqui. O editor continua aberto.</value></data>
+  <data name="SessionMessage" xml:space="preserve"><value>Ao abrir, iniciam primeiro os containers, depois os comandos, depois o editor. Ao encerrar, os containers e comandos que a sessão iniciou são parados. Um container que uma sessão iniciou e outras abertas usam é parado pela última a encerrar. Containers criados por um comando, como docker compose up -d, só são parados se também estiverem ligados aqui. O editor continua aberto.</value></data>
   <data name="SessionNotClosed" xml:space="preserve"><value>Não parou: {0}. {1}</value></data>
   <data name="SessionOpened" xml:space="preserve"><value>Sessão de {0} aberta.</value></data>
   <data name="SessionOutsideMessage" xml:space="preserve"><value>Os comandos abrem no seu terminal, e encerrar a sessão não os interrompe.</value></data>

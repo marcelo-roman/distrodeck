@@ -6,9 +6,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-30
+
+Each repository can have a work session.
+
 ### Added
 
-- Work sessions: each repository can have the containers, commands and editor that it needs. Open starts them in this order, and Close stops only what the session started, also after the app restarts. The last session to close stops a container that others use.
+- Work sessions: each repository can have the containers, commands and editor that it needs. Open starts them in this order, and Close stops only what the session started, also after the app restarts. A container that a session started and others use is stopped by the last one to close.
 
 ## [1.2.0] - 2026-12-29
 
@@ -81,7 +85,8 @@ First version.
 - Interface in English and Brazilian Portuguese, in light and dark themes. It follows Windows, or the choice in Settings.
 - Installers for x64 and ARM64, with .NET included.
 
-[Unreleased]: https://github.com/marcelo-roman/distrodeck/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/marcelo-roman/distrodeck/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/marcelo-roman/distrodeck/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/marcelo-roman/distrodeck/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/marcelo-roman/distrodeck/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/marcelo-roman/distrodeck/releases/tag/v1.0.0
