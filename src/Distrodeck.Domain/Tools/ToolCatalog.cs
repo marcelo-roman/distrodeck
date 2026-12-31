@@ -9,6 +9,7 @@ public static class ToolCatalog
     [
         new("docker", "Docker", Containers, "https://docs.docker.com/engine/"),
         new("podman", "Podman", Containers, "https://podman.io"),
+        new("lazydocker", "lazydocker", Containers, "https://github.com/jesseduffield/lazydocker", GitHub("jesseduffield/lazydocker")),
         new("kubectl", "kubectl", Containers, "https://kubernetes.io/docs/reference/kubectl/", Text("https://dl.k8s.io/release/stable.txt")),
         new("helm", "Helm", Containers, "https://helm.sh", GitHub("helm/helm")),
         new("k9s", "K9s", Containers, "https://k9scli.io", GitHub("derailed/k9s")),
