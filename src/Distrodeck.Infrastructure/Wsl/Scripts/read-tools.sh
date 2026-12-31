@@ -70,6 +70,7 @@ tool checkov "checkov --version" &
 wait
 tool git "git --version" &
 tool lazygit "lazygit --version" &
+tool lazydocker "lazydocker --version" &
 tool fzf "fzf --version" &
 tool zoxide "zoxide --version" &
 tool starship "starship --version" &

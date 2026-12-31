@@ -6,6 +6,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ## [Unreleased]
 
+### Added
+
+- You can install and update lazydocker from the Containers category in Tools.
+
 ## [1.3.1] - 2026-12-30
 
 Each repository can have a work session, now also in the Microsoft Store.

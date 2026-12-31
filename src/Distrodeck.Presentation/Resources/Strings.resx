@@ -699,6 +699,7 @@
   <data name="ToolK3d" xml:space="preserve"><value>Local Kubernetes inside Docker</value></data>
   <data name="ToolK9s" xml:space="preserve"><value>Kubernetes in the terminal</value></data>
   <data name="ToolKubectl" xml:space="preserve"><value>Controls Kubernetes clusters</value></data>
+  <data name="ToolLazydocker" xml:space="preserve"><value>Containers with a visual interface</value></data>
   <data name="ToolLazygit" xml:space="preserve"><value>Git with a visual interface</value></data>
   <data name="ToolNeovim" xml:space="preserve"><value>Text editor</value></data>
   <data name="ToolNode" xml:space="preserve"><value>JavaScript, with npm (LTS)</value></data>

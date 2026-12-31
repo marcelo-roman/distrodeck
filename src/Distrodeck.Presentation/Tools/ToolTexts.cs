@@ -25,6 +25,7 @@ internal static class ToolTexts
     {
         "docker" => Strings.ToolDocker,
         "podman" => Strings.ToolPodman,
+        "lazydocker" => Strings.ToolLazydocker,
         "kubectl" => Strings.ToolKubectl,
         "helm" => Strings.ToolHelm,
         "k9s" => Strings.ToolK9s,

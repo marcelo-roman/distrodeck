@@ -8,8 +8,8 @@ work=$(mktemp -d "$TOOLS/.new.XXXXXX")
 trap 'rm -rf "$work"' EXIT
 
 case $(uname -m) in
-  x86_64 | amd64) go_arch=amd64 rust_arch=x86_64 node_arch=x64 lazygit_arch=x86_64 ;;
-  aarch64 | arm64) go_arch=arm64 rust_arch=aarch64 node_arch=arm64 lazygit_arch=arm64 ;;
+  x86_64 | amd64) go_arch=amd64 rust_arch=x86_64 node_arch=x64 lazygit_arch=x86_64 lazydocker_arch=x86_64 ;;
+  aarch64 | arm64) go_arch=arm64 rust_arch=aarch64 node_arch=arm64 lazygit_arch=arm64 lazydocker_arch=arm64 ;;
   *) fail "$SAY_PROCESSOR" "$(uname -m)" ;;
 esac
 
@@ -98,6 +98,7 @@ case $TOOL in
   k9s) from_github derailed/k9s "k9s_Linux_$go_arch\.tar\.gz" k9s ;;
   k3d) from_github k3d-io/k3d "k3d-linux-$go_arch" k3d ;;
   lazygit) from_github jesseduffield/lazygit "lazygit_[0-9.]*_linux_$lazygit_arch\.tar\.gz" lazygit ;;
+  lazydocker) from_github jesseduffield/lazydocker "lazydocker_[0-9.]*_Linux_$lazydocker_arch\.tar\.gz" lazydocker ;;
   fzf) from_github junegunn/fzf "fzf-[0-9.]*-linux_$go_arch\.tar\.gz" fzf ;;
   zoxide) from_github ajeetdsouza/zoxide "zoxide-[0-9.]*-$rust_arch-unknown-linux-musl\.tar\.gz" zoxide ;;
   starship) from_github starship/starship "starship-$rust_arch-unknown-linux-musl\.tar\.gz" starship ;;
